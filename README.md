@@ -1,5 +1,25 @@
 # Triple Triad TUI (TTT / 九宫幻卡 TUI)
 
+<p align="center"><img src="docs/media/banner.svg" alt="Triple Triad — Terminal Edition" width="100%"></p>
+
+<p align="center"><strong>The original Final Fantasy VIII card game, reimagined for your terminal.</strong></p>
+
+<p align="center">
+  <a href="https://github.com/Zaxaerith/ff8-TripleTriadTUI/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/Zaxaerith/ff8-TripleTriadTUI?style=flat-square"></a>
+  <a href="https://github.com/Zaxaerith/ff8-TripleTriadTUI/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Zaxaerith/ff8-TripleTriadTUI/actions/workflows/ci.yml/badge.svg?branch=main"></a>
+  <a href="LICENSE"><img alt="Code license: GPL-3.0-only" src="https://img.shields.io/badge/code%20license-GPL--3.0--only-506779?style=flat-square"></a>
+  <img alt="Rust" src="https://img.shields.io/badge/language-Rust-b7410e?style=flat-square&amp;logo=rust">
+</p>
+<p align="center">
+  <img alt="Windows x86-64" src="https://img.shields.io/badge/Windows-x86__64-0078D4?style=flat-square">
+  <img alt="Linux x86-64" src="https://img.shields.io/badge/Linux-x86__64-596675?style=flat-square&amp;logo=linux">
+  <img alt="macOS ARM64" src="https://img.shields.io/badge/macOS-ARM64-555555?style=flat-square&amp;logo=apple">
+</p>
+<p align="center"><a href="https://github.com/Zaxaerith/ff8-TripleTriadTUI/releases/latest"><strong>Download</strong></a> · <a href="https://github.com/Zaxaerith/ff8-TripleTriadTUI/releases">Release notes</a> · <a href="https://github.com/Zaxaerith/ff8-TripleTriadTUI/issues">Report an issue</a></p>
+<p align="center">110 cards · Canonical PS1 rules · Eight regions · Pixel art · Replay analysis</p>
+
+---
+
 **Triple Triad TUI (TTT)** is a native Rust terminal recreation of **Triple Triad** from the 1999 PlayStation 1 classic *Final Fantasy VIII* (`SLUS-008.92`), built as the sister project to [Queen's Blood TUI (QBT)](https://github.com/Zaxaerith/ff7-QueensBloodTUI).
 
 It ships as standalone single-file portable binaries (**`ttt`** and zero-TUI-dependency **`ttt-engine`**) for Windows, Linux, and macOS.
