@@ -1,0 +1,35 @@
+Triple Triad TUI (TTT)
+======================
+
+Unofficial Fan Project & Third-Party IP Disclaimer
+--------------------------------------------------
+Triple Triad TUI (TTT) is an unofficial, non-commercial, open-source fan
+project inspired by the Triple Triad minigame from Final Fantasy VIII (1999).
+It is not affiliated with, endorsed by, sponsored by, or associated with
+Square Enix Co., Ltd. or DeNA Co., Ltd.
+
+Final Fantasy, Final Fantasy VIII, Triple Triad, Final Fantasy Record Keeper,
+and all related character names, Guardian Forces, monsters, locations, and
+trademarks are the property of Square Enix Co., Ltd. (and DeNA Co., Ltd. where
+applicable).
+
+License Scope Separation
+------------------------
+1. Original source code (`crates/**`, `tools/**`), build scripts, documentation,
+   and original `.px v3` assets explicitly marked `source: original-ttt` are
+   licensed under the GNU General Public License v3.0 only (`GPL-3.0-only`).
+2. Adapted pixel grids marked `source: adapted-ffrk` (converted offline from
+   Final Fantasy Record Keeper reference sprites on The Spriters Resource) are
+   NOT licensed under GPL-3.0-only; rights in the underlying character/sprite
+   artwork remain with their respective owners. These files are isolated via
+   `assets/MANIFEST.toml` for immediate removal/replacement upon rights-holder
+   request.
+
+Acknowledgments & Primary Research References
+---------------------------------------------
+- Queen's Blood TUI (QBT v2.0.1, GPL-3.0-only): sibling Rust TUI project from
+  which terminal/gamepad/ButtonBar/Halfblock infrastructure patterns were adapted.
+- roengstrom/ff8-decomp (CC0-1.0): PS1 SLUS-008.92 Triple Triad mechanics and
+  rendering reference verification.
+- ff8-speedruns/ff8-memory (GPL-3.0) & myst6re/hyne (GPL-3.0): FFVIII region,
+  trade-rule, and card-inventory structure verification.

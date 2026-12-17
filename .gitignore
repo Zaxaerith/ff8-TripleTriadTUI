@@ -1,0 +1,13 @@
+/target
+/target-ttt-*
+/target-worker-*
+/.cargo/
+/local_art_scratch/
+/assets_override/
+/docs
+/AGENTS.md
+__pycache__/
+*.pyc
+*.pdb
+.DS_Store
+Thumbs.db

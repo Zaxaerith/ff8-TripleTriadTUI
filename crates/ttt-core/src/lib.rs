@@ -1,0 +1,65 @@
+// SPDX-License-Identifier: GPL-3.0-only
+//! Core deterministic rules engine, canonical card/world data, `BotView`
+//! isolation, `TTPos` serialization, replay records, and i18n for Triple Triad TUI.
+
+pub mod bot_view;
+pub mod cards;
+pub mod career;
+pub mod i18n;
+pub mod puzzles;
+pub mod replay;
+pub mod rng;
+pub mod rules;
+pub mod state;
+pub mod ttpos;
+pub mod tutorial;
+pub mod types;
+pub mod world;
+
+// Frozen Wave 1 foundational exports (MUST remain backwards-compatible).
+pub use i18n::{I18nError, I18nTable, Locale, LocalizedEntry, pick4};
+pub use types::{CardId, CellIdx, Dir, Element, Owner, RuleFlags, RuleProfile, TradeRule};
+
+// Wave 1 Track A (`ttt core`) public exports.
+pub use bot_view::{BotView, OpponentPoolPrior};
+pub use cards::{
+    CARD_COUNT, CARDS_PER_LEVEL, CardCatalog, CardCatalogError, CardCategory, CardDef, CardRanks,
+    FIRST_RARE_CARD_ID, LEVEL_COUNT, PUPU_CARD_ID,
+};
+pub use replay::{ReplayError, ReplayRecord, ReplayRound};
+pub use rng::Mulberry32;
+pub use rules::{
+    PlacementOutcome, RuleError, TradeSettlement, TradeTransfer, ai_choose_trade_slots,
+    deal_npc_hand, diff_claim_count, draw_random_owned_hand, element_modifier, generate_elements,
+    resolve_placement, resolve_trade,
+};
+pub use state::{
+    BoardCell, CaptureCause, FlipEvent, HandEntry, MatchConfig, MatchError, MatchOutcome,
+    MatchPhase, MatchState, MoveAction, MoveResolution, RoundOutcome, SpecialBanner,
+};
+pub use ttpos::{TTPos, TTPosError, TTPosHandCard};
+
+// Wave 2 Track A (`W2-A1`) canonical world & career exports.
+pub use career::{
+    CAREER_SCHEMA_VERSION, CC_UNLOCK_BALAMB_GARDEN_WINS, COMMON_CARD_COUNT, CareerError,
+    CareerMatchReport, CareerProfile, IFRIT_CARD_ID, MAX_COMMON_COPIES, NPC_BALAMB_RULE_RESETTER,
+    NPC_CC_KING, NPC_DOLLET_ARTIST_SON, NPC_GENERAL_CARAWAY, NPC_MASTER_MARTINE,
+    NPC_QUEEN_CRASH_SITE, NPC_QUEEN_OF_CARDS, NPC_RAGNAROK_CC_DIAMOND, NpcMatchSetup,
+    QUISTIS_CARD_ID, RINOA_CARD_ID, RareHolder, STARTER_HAND_CARD_IDS,
+};
+pub use world::{
+    AiTier, CcGroupMember, FieldRuleConfig, GfTrialDef, NpcDef, NpcRoleTag, QueenQuestStep,
+    REGION_COUNT, RegionDef, RegionId, RuleMixOutcome, SublocationDef, TradeEconomyEvent,
+    WorldCatalog, WorldCatalogError, WorldRulesState, rule_bit_to_name, rule_from_field_byte,
+    rule_name_to_bit,
+};
+
+// Wave 3 Track A (`W3-A1`) endgame puzzles & Balamb Garden 5-lesson tutorial exports.
+pub use puzzles::{
+    LocalizedText, PuzzleCatalog, PuzzleDef, PuzzleDifficulty, PuzzleError, PuzzleGoal,
+    PuzzleProgress, PuzzleSession, PuzzleStatus, PuzzleStepOutcome, verify_puzzle_solvable,
+};
+pub use tutorial::{
+    CoachingFeedback, TUTORIAL_LESSON_COUNT, TutorialCatalog, TutorialError, TutorialLesson,
+    TutorialProgress, TutorialSession, TutorialStep, TutorialStepResult,
+};

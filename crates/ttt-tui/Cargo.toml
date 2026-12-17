@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: GPL-3.0-only
+[package]
+name = "ttt-tui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "ttt"
+path = "src/main.rs"
+
+[dependencies]
+ttt-core = { path = "../ttt-core" }
+ttt-ai = { path = "../ttt-ai" }
+ratatui.workspace = true
+crossterm.workspace = true
+unicode-width.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+gilrs = { version = "0.11", default-features = false, features = ["xinput"] }
+
+[target.'cfg(not(windows))'.dependencies]
+gilrs.workspace = true

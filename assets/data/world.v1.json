@@ -1,0 +1,3412 @@
+{
+  "schema_version": 1,
+  "starter_hand_card_ids": [
+    0,
+    1,
+    3,
+    5,
+    6,
+    7,
+    9
+  ],
+  "regions": [
+    {
+      "id": "balamb",
+      "ps1_index": 0,
+      "initial_rules": [
+        "open"
+      ],
+      "initial_trade_rule": "one",
+      "has_rule_resetter": true,
+      "sublocations": [
+        {
+          "id": "balamb_garden",
+          "name_en": "Balamb Garden"
+        },
+        {
+          "id": "balamb_town",
+          "name_en": "Balamb Town"
+        },
+        {
+          "id": "fire_cavern",
+          "name_en": "Fire Cavern"
+        }
+      ]
+    },
+    {
+      "id": "galbadia",
+      "ps1_index": 1,
+      "initial_rules": [
+        "same"
+      ],
+      "initial_trade_rule": "one",
+      "has_rule_resetter": false,
+      "sublocations": [
+        {
+          "id": "timber",
+          "name_en": "Timber"
+        },
+        {
+          "id": "galbadia_garden",
+          "name_en": "Galbadia Garden"
+        },
+        {
+          "id": "deling_city",
+          "name_en": "Deling City"
+        },
+        {
+          "id": "d_district_prison",
+          "name_en": "D-District Prison"
+        },
+        {
+          "id": "white_seed_ship",
+          "name_en": "White SeeD Ship"
+        },
+        {
+          "id": "tomb_of_unknown_king",
+          "name_en": "Tomb of the Unknown King"
+        }
+      ]
+    },
+    {
+      "id": "dollet",
+      "ps1_index": 4,
+      "initial_rules": [
+        "random",
+        "elemental"
+      ],
+      "initial_trade_rule": "one",
+      "has_rule_resetter": false,
+      "sublocations": [
+        {
+          "id": "dollet_town",
+          "name_en": "Dollet Town"
+        },
+        {
+          "id": "dollet_pub",
+          "name_en": "Dollet Pub & Artist's House"
+        }
+      ]
+    },
+    {
+      "id": "fh",
+      "ps1_index": 5,
+      "initial_rules": [
+        "sudden_death",
+        "elemental"
+      ],
+      "initial_trade_rule": "one",
+      "has_rule_resetter": false,
+      "sublocations": [
+        {
+          "id": "fh_town",
+          "name_en": "Fisherman's Horizon"
+        }
+      ]
+    },
+    {
+      "id": "trabia",
+      "ps1_index": 2,
+      "initial_rules": [
+        "random",
+        "plus"
+      ],
+      "initial_trade_rule": "one",
+      "has_rule_resetter": false,
+      "sublocations": [
+        {
+          "id": "trabia_garden",
+          "name_en": "Trabia Garden"
+        },
+        {
+          "id": "shumi_village",
+          "name_en": "Shumi Village"
+        },
+        {
+          "id": "chocobo_sanctuary",
+          "name_en": "Chocobo Sanctuary"
+        }
+      ]
+    },
+    {
+      "id": "centra",
+      "ps1_index": 3,
+      "initial_rules": [
+        "same",
+        "plus",
+        "random"
+      ],
+      "initial_trade_rule": "one",
+      "has_rule_resetter": false,
+      "sublocations": [
+        {
+          "id": "winhill",
+          "name_en": "Winhill"
+        },
+        {
+          "id": "edeas_house",
+          "name_en": "Edea's House"
+        },
+        {
+          "id": "chocobo_forest",
+          "name_en": "Chocobo Forest of Solitude"
+        },
+        {
+          "id": "centra_ruins",
+          "name_en": "Centra Ruins"
+        }
+      ]
+    },
+    {
+      "id": "esthar",
+      "ps1_index": 7,
+      "initial_rules": [
+        "elemental",
+        "same_wall"
+      ],
+      "initial_trade_rule": "one",
+      "has_rule_resetter": false,
+      "sublocations": [
+        {
+          "id": "seaside_station",
+          "name_en": "Seaside Station"
+        },
+        {
+          "id": "esthar_city",
+          "name_en": "Esthar City"
+        },
+        {
+          "id": "deep_sea_research_center",
+          "name_en": "Deep Sea Research Center"
+        },
+        {
+          "id": "ragnarok_airship",
+          "name_en": "Ragnarok Airship"
+        }
+      ]
+    },
+    {
+      "id": "lunar",
+      "ps1_index": 6,
+      "initial_rules": [
+        "open",
+        "same",
+        "plus",
+        "random",
+        "sudden_death",
+        "same_wall",
+        "elemental"
+      ],
+      "initial_trade_rule": "one",
+      "has_rule_resetter": false,
+      "sublocations": [
+        {
+          "id": "lunar_gate",
+          "name_en": "Lunar Gate"
+        },
+        {
+          "id": "lunar_base",
+          "name_en": "Lunar Base"
+        },
+        {
+          "id": "escape_pod_crash_site",
+          "name_en": "Escape Pod Crash Site"
+        }
+      ]
+    }
+  ],
+  "npcs": [
+    {
+      "id": "bg_yellow_jacket_student",
+      "region_id": "balamb",
+      "sublocation_id": "balamb_garden",
+      "name_en": "Student in Yellow Jacket",
+      "card_levels": [
+        1,
+        2,
+        3,
+        4,
+        6
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "novice",
+      "role_tag": "standard",
+      "unlock_condition": null,
+      "notes": "Running Boy's brother; Disc 1 Lv1-4, Disc 2+ Lv1-3,6; LV8-10 50%."
+    },
+    {
+      "id": "bg_gatekeeper",
+      "region_id": "balamb",
+      "sublocation_id": "balamb_garden",
+      "name_en": "Security Gatekeeper",
+      "card_levels": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "novice",
+      "role_tag": "standard",
+      "unlock_condition": null,
+      "notes": "Front Gate security station; Disc 1 Lv1-3,5, Disc 2+ Lv1,2,4,5; LV8-10 50%."
+    },
+    {
+      "id": "bg_running_boy",
+      "region_id": "balamb",
+      "sublocation_id": "balamb_garden",
+      "name_en": "Running Boy",
+      "card_levels": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "rare_card_ids": [
+        80
+      ],
+      "ai_tier": "novice",
+      "role_tag": "rare_holder",
+      "unlock_condition": null,
+      "notes": "Main Hall ring; holds MiniMog (#80); Disc 1 20% / Disc 2+ 10%."
+    },
+    {
+      "id": "bg_woman_in_brown",
+      "region_id": "balamb",
+      "sublocation_id": "balamb_garden",
+      "name_en": "Woman in Brown Clothes",
+      "card_levels": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "novice",
+      "role_tag": "standard",
+      "unlock_condition": null,
+      "notes": "Main lobby / infirmary hall; Disc 1 Lv1-2, Disc 2+ Lv1-4; LV8-10 80%."
+    },
+    {
+      "id": "bg_lobby_seed",
+      "region_id": "balamb",
+      "sublocation_id": "balamb_garden",
+      "name_en": "SeeD in the Lobby",
+      "card_levels": [
+        1,
+        2,
+        3,
+        5
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "tactician",
+      "role_tag": "standard",
+      "unlock_condition": null,
+      "notes": "Main directory lobby; 3 SeeD models share 1 deck; Disc 1 Lv1-3, Disc 2+ Lv1-3,5; LV8-10 50%."
+    },
+    {
+      "id": "bg_sitting_cadet",
+      "region_id": "balamb",
+      "sublocation_id": "balamb_garden",
+      "name_en": "Sitting Cadet",
+      "card_levels": [
+        1,
+        2,
+        3,
+        5
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "novice",
+      "role_tag": "standard",
+      "unlock_condition": null,
+      "notes": "Bench outside Library; receives Chubby Chocobo (#77) in Queen Quest Step 3 (30%)."
+    },
+    {
+      "id": "bg_zell_dincht",
+      "region_id": "balamb",
+      "sublocation_id": "balamb_garden",
+      "name_en": "Zell Dincht",
+      "card_levels": [
+        1,
+        2,
+        4,
+        6
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "tactician",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_2_mobile_garden",
+      "notes": "Outside Library after FH when not in party; inherits D-District Prison Floor 11 deck; LV8-10 70%."
+    },
+    {
+      "id": "bg_girl_in_pink",
+      "region_id": "balamb",
+      "sublocation_id": "balamb_garden",
+      "name_en": "Girl in Pink Sweater",
+      "card_levels": [
+        1,
+        2,
+        4,
+        6
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "novice",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_2_mobile_garden",
+      "notes": "Library hall backup holder if Running Boy was skipped during Garden Revolt; LV8-10 10%."
+    },
+    {
+      "id": "bg_male_cadet",
+      "region_id": "balamb",
+      "sublocation_id": "balamb_garden",
+      "name_en": "Male Cadet",
+      "card_levels": [
+        1,
+        4,
+        5
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "novice",
+      "role_tag": "standard",
+      "unlock_condition": null,
+      "notes": "Library hall (Disc 1) / 2F classroom hall (Disc 2+); LV8-10 40%-50%."
+    },
+    {
+      "id": "bg_walking_cadet",
+      "region_id": "balamb",
+      "sublocation_id": "balamb_garden",
+      "name_en": "Walking Cadet",
+      "card_levels": [
+        1,
+        3,
+        4,
+        5,
+        6
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "tactician",
+      "role_tag": "standard",
+      "unlock_condition": null,
+      "notes": "Library hall (Disc 1) / main hall (Disc 2+); LV8-10 80%."
+    },
+    {
+      "id": "bg_library_pigtail_girl",
+      "region_id": "balamb",
+      "sublocation_id": "balamb_garden",
+      "name_en": "Library Girl with a Pigtail",
+      "card_levels": [
+        1,
+        2,
+        3
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "novice",
+      "role_tag": "standard",
+      "unlock_condition": null,
+      "notes": "Balamb Garden Library; LV8-10 50%."
+    },
+    {
+      "id": "bg_library_sorceress_cadet",
+      "region_id": "balamb",
+      "sublocation_id": "balamb_garden",
+      "name_en": "Cadet Studying Sorceresses",
+      "card_levels": [
+        1,
+        3,
+        4,
+        5
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "novice",
+      "role_tag": "standard",
+      "unlock_condition": null,
+      "notes": "First library screen; LV8-10 20%."
+    },
+    {
+      "id": "bg_library_crouching_student",
+      "region_id": "balamb",
+      "sublocation_id": "balamb_garden",
+      "name_en": "Crouching Student",
+      "card_levels": [
+        2,
+        3,
+        4
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "novice",
+      "role_tag": "standard",
+      "unlock_condition": null,
+      "notes": "Library bookshelf Esuna draw point screen; LV8-10 90%."
+    },
+    {
+      "id": "bg_reading_room_cadet",
+      "region_id": "balamb",
+      "sublocation_id": "balamb_garden",
+      "name_en": "Reading Room Cadet",
+      "card_levels": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "novice",
+      "role_tag": "standard",
+      "unlock_condition": null,
+      "notes": "Library reading room; LV8-10 30%."
+    },
+    {
+      "id": "bg_dorm_trio",
+      "region_id": "balamb",
+      "sublocation_id": "balamb_garden",
+      "name_en": "Group near Dormitory",
+      "card_levels": [
+        1,
+        2,
+        4,
+        5,
+        6
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "novice",
+      "role_tag": "standard",
+      "unlock_condition": null,
+      "notes": "Three female cadets outside dorm/garage sharing one deck; LV8-10 50%."
+    },
+    {
+      "id": "bg_cafeteria_lady",
+      "region_id": "balamb",
+      "sublocation_id": "balamb_garden",
+      "name_en": "Cafeteria Lady",
+      "card_levels": [
+        1,
+        2,
+        4,
+        5
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "novice",
+      "role_tag": "standard",
+      "unlock_condition": null,
+      "notes": "Left cafeteria counter; shares lost rare cards with her son; LV8-10 10%."
+    },
+    {
+      "id": "bg_cafeteria_ladys_son",
+      "region_id": "balamb",
+      "sublocation_id": "balamb_garden",
+      "name_en": "Cafeteria Lady's Son",
+      "card_levels": [
+        1,
+        2,
+        3,
+        6
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "tactician",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_2_fh_reunion",
+      "notes": "Behind cafeteria counter after finding him in FH; LV8-10 15%."
+    },
+    {
+      "id": "bg_trepe_groupie_1",
+      "region_id": "balamb",
+      "sublocation_id": "balamb_garden",
+      "name_en": "Trepe Groupie #1",
+      "card_levels": [
+        2,
+        5
+      ],
+      "rare_card_ids": [
+        103
+      ],
+      "ai_tier": "tactician",
+      "role_tag": "rare_holder",
+      "unlock_condition": null,
+      "notes": "Cafeteria dining area; holds Quistis (#103, 30%); shares rare card pool with Groupies #2 & #3."
+    },
+    {
+      "id": "bg_trepe_friend",
+      "region_id": "balamb",
+      "sublocation_id": "balamb_garden",
+      "name_en": "Friend of Trepe Groupie #1",
+      "card_levels": [
+        1,
+        2,
+        3
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "novice",
+      "role_tag": "standard",
+      "unlock_condition": null,
+      "notes": "Cafeteria dining area beside Trepe Groupie #1; LV8-10 15%."
+    },
+    {
+      "id": "bg_blond_junior_boy",
+      "region_id": "balamb",
+      "sublocation_id": "balamb_garden",
+      "name_en": "Blond-Haired Junior Classman",
+      "card_levels": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "novice",
+      "role_tag": "standard",
+      "unlock_condition": null,
+      "notes": "Infirmary hall (Disc 1) / main hall (Disc 2+); LV8-10 50%."
+    },
+    {
+      "id": "bg_dr_kadowaki",
+      "region_id": "balamb",
+      "sublocation_id": "balamb_garden",
+      "name_en": "Dr. Kadowaki",
+      "card_levels": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "seed",
+      "role_tag": "cc_group",
+      "unlock_condition": null,
+      "notes": "Infirmary; adaptive deck (Lv1-5 default, Lv4-7 after CC Spade); reveals CC King clue after CC Heart."
+    },
+    {
+      "id": "bg_member_109",
+      "region_id": "balamb",
+      "sublocation_id": "balamb_garden",
+      "name_en": "Member No. 109",
+      "card_levels": [
+        1,
+        3,
+        5,
+        6
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "tactician",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_2_mobile_garden",
+      "notes": "2F outside elevator next to CC Spade; inherits D-District Prison Floor 5 deck; LV8-10 50%."
+    },
+    {
+      "id": "bg_2f_brother",
+      "region_id": "balamb",
+      "sublocation_id": "balamb_garden",
+      "name_en": "2F Hallway Brother",
+      "card_levels": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "novice",
+      "role_tag": "standard",
+      "unlock_condition": null,
+      "notes": "2F classroom hallway; shares rare pool with 2F Sister; LV8-10 50%."
+    },
+    {
+      "id": "bg_2f_sister",
+      "region_id": "balamb",
+      "sublocation_id": "balamb_garden",
+      "name_en": "2F Hallway Sister",
+      "card_levels": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "novice",
+      "role_tag": "standard",
+      "unlock_condition": null,
+      "notes": "2F classroom hallway; shares rare pool with 2F Brother; LV8-10 60%."
+    },
+    {
+      "id": "bg_2f_ponytail_cadet",
+      "region_id": "balamb",
+      "sublocation_id": "balamb_garden",
+      "name_en": "2F Ponytail Cadet",
+      "card_levels": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "novice",
+      "role_tag": "standard",
+      "unlock_condition": null,
+      "notes": "2F classroom hallway talking to brother/sister; LV8-10 70%."
+    },
+    {
+      "id": "bg_2f_random_cadet",
+      "region_id": "balamb",
+      "sublocation_id": "balamb_garden",
+      "name_en": "2F Wandering Cadet",
+      "card_levels": [
+        1,
+        2,
+        3,
+        5
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "novice",
+      "role_tag": "standard",
+      "unlock_condition": null,
+      "notes": "2F classroom hallway; Disc 1 Lv1-3, Disc 2+ Lv1-3,5; LV8-10 90%."
+    },
+    {
+      "id": "bg_trepe_groupie_2",
+      "region_id": "balamb",
+      "sublocation_id": "balamb_garden",
+      "name_en": "Trepe Groupie #2",
+      "card_levels": [
+        1,
+        3,
+        5
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "tactician",
+      "role_tag": "standard",
+      "unlock_condition": null,
+      "notes": "2F Classroom; shares Quistis (#103, 20%) rare pool with Trepe Groupie #1."
+    },
+    {
+      "id": "bg_trepe_groupie_3",
+      "region_id": "balamb",
+      "sublocation_id": "balamb_garden",
+      "name_en": "Trepe Groupie #3",
+      "card_levels": [
+        1,
+        2,
+        4,
+        5
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "tactician",
+      "role_tag": "standard",
+      "unlock_condition": null,
+      "notes": "2F Classroom; shares Quistis (#103, 10%) rare pool with Trepe Groupie #1."
+    },
+    {
+      "id": "bg_3f_cadet",
+      "region_id": "balamb",
+      "sublocation_id": "balamb_garden",
+      "name_en": "3F Office Cadet",
+      "card_levels": [
+        1,
+        2,
+        5,
+        6
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "tactician",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_2_mobile_garden",
+      "notes": "3F former Headmaster's office after Garden becomes mobile; LV8-10 20%."
+    },
+    {
+      "id": "bg_headmaster_cid",
+      "region_id": "balamb",
+      "sublocation_id": "balamb_garden",
+      "name_en": "Headmaster Cid",
+      "card_levels": [
+        1,
+        3,
+        5,
+        6
+      ],
+      "rare_card_ids": [
+        108
+      ],
+      "ai_tier": "seed",
+      "role_tag": "rare_holder",
+      "unlock_condition": "chapter_1_timber_briefing",
+      "notes": "3F Headmaster's office; holds Seifer (#108, 20%-30%); later moves to Edea's House."
+    },
+    {
+      "id": "bg_nida",
+      "region_id": "balamb",
+      "sublocation_id": "balamb_garden",
+      "name_en": "Nida",
+      "card_levels": [
+        1,
+        2,
+        3,
+        5,
+        6
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "tactician",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_2_mobile_garden",
+      "notes": "Infirmary hall (Revolt) / Bridge pilot; LV8-10 30%-50%."
+    },
+    {
+      "id": "bg_traveller_shumi",
+      "region_id": "balamb",
+      "sublocation_id": "balamb_garden",
+      "name_en": "Traveller Shumi",
+      "card_levels": [
+        1,
+        4,
+        5
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "tactician",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_2_battle_of_gardens",
+      "notes": "B1 MD Level near NORG's pod; foreign ruleset: Centra (Same, Plus, Random); LV8-10 50%."
+    },
+    {
+      "id": "cc_jack",
+      "region_id": "balamb",
+      "sublocation_id": "balamb_garden",
+      "name_en": "CC Jack",
+      "card_levels": [
+        3,
+        4,
+        6
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "seed",
+      "role_tag": "cc_group",
+      "unlock_condition": "balamb_garden_15_wins",
+      "notes": "Balamb Garden 1F Lobby; CC Group #1; requires 15 Garden wins; LV8-10 50%."
+    },
+    {
+      "id": "cc_joker",
+      "region_id": "balamb",
+      "sublocation_id": "balamb_garden",
+      "name_en": "CC Magician Joker",
+      "card_levels": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "rare_card_ids": [
+        90
+      ],
+      "ai_tier": "cc_master",
+      "role_tag": "cc_group",
+      "unlock_condition": "defeat_cc_jack",
+      "notes": "Training Center wooden bridge; optional CC member; holds Leviathan (#90, 10%/30%/60%); inherits D-Prison Floor 10."
+    },
+    {
+      "id": "cc_club",
+      "region_id": "balamb",
+      "sublocation_id": "balamb_garden",
+      "name_en": "CC Knight Club",
+      "card_levels": [
+        3,
+        5,
+        6
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "seed",
+      "role_tag": "cc_group",
+      "unlock_condition": "defeat_cc_jack",
+      "notes": "1F Dormitory circular walkway; CC Group #3; LV8-10 40%."
+    },
+    {
+      "id": "cc_diamond",
+      "region_id": "balamb",
+      "sublocation_id": "balamb_garden",
+      "name_en": "CC Princess Diamond",
+      "card_levels": [
+        3,
+        4,
+        5,
+        7
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "cc_master",
+      "role_tag": "cc_group",
+      "unlock_condition": "defeat_cc_club",
+      "notes": "1F Main Lobby directory duo; CC Group #4; LV8-10 60%."
+    },
+    {
+      "id": "cc_spade",
+      "region_id": "balamb",
+      "sublocation_id": "balamb_garden",
+      "name_en": "CC Prince Spade",
+      "card_levels": [
+        3,
+        4,
+        6,
+        7
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "cc_master",
+      "role_tag": "cc_group",
+      "unlock_condition": "defeat_cc_diamond",
+      "notes": "2F Elevator hall (starter deck giver); CC Group #5; LV8-10 50%."
+    },
+    {
+      "id": "cc_heart",
+      "region_id": "balamb",
+      "sublocation_id": "balamb_garden",
+      "name_en": "CC Queen Heart (Xu)",
+      "card_levels": [
+        3,
+        5,
+        6,
+        7
+      ],
+      "rare_card_ids": [
+        88
+      ],
+      "ai_tier": "cc_master",
+      "role_tag": "cc_group",
+      "unlock_condition": "defeat_cc_spade",
+      "notes": "Balamb Garden Bridge; CC Group #6; holds Carbuncle (#88, 30%)."
+    },
+    {
+      "id": "cc_king",
+      "region_id": "balamb",
+      "sublocation_id": "balamb_garden",
+      "name_en": "CC Master King (Quistis)",
+      "card_levels": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "rare_card_ids": [
+        79
+      ],
+      "ai_tier": "grandmaster",
+      "role_tag": "cc_group",
+      "unlock_condition": "talk_kadowaki_after_heart",
+      "notes": "Dormitory night challenge / Bridge rematch; CC Group #8; holds Gilgamesh (#79, 50%)."
+    },
+    {
+      "id": "balamb_red_dress_girl",
+      "region_id": "balamb",
+      "sublocation_id": "balamb_town",
+      "name_en": "Girl in Red Dress",
+      "card_levels": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "novice",
+      "role_tag": "standard",
+      "unlock_condition": null,
+      "notes": "Balamb Town entrance gas station / station steps; LV8-10 50%."
+    },
+    {
+      "id": "balamb_ma_dincht",
+      "region_id": "balamb",
+      "sublocation_id": "balamb_town",
+      "name_en": "Ma Dincht",
+      "card_levels": [
+        1,
+        2,
+        4,
+        5
+      ],
+      "rare_card_ids": [
+        105
+      ],
+      "ai_tier": "tactician",
+      "role_tag": "rare_holder",
+      "unlock_condition": "chapter_1_post_dollet",
+      "notes": "Dincht household; holds Zell (#105); Kitchen 10% / Back room 50%."
+    },
+    {
+      "id": "balamb_big_bad_rascal",
+      "region_id": "balamb",
+      "sublocation_id": "balamb_town",
+      "name_en": "Big Bad Rascal",
+      "card_levels": [
+        1,
+        3,
+        4,
+        5
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "novice",
+      "role_tag": "standard",
+      "unlock_condition": null,
+      "notes": "Dincht living room; LV8-10 50%."
+    },
+    {
+      "id": "balamb_hotel_owner",
+      "region_id": "balamb",
+      "sublocation_id": "balamb_town",
+      "name_en": "Balamb Hotel Owner",
+      "card_levels": [
+        4,
+        5
+      ],
+      "rare_card_ids": [
+        92
+      ],
+      "ai_tier": "tactician",
+      "role_tag": "rare_holder",
+      "unlock_condition": "chapter_2_balamb_liberated",
+      "notes": "Outside Balamb Hotel after town liberation; holds Pandemona (#92, 60%)."
+    },
+    {
+      "id": "balamb_hotel_owners_daughter",
+      "region_id": "balamb",
+      "sublocation_id": "balamb_town",
+      "name_en": "Hotel Owner's Daughter",
+      "card_levels": [
+        1,
+        4,
+        5,
+        6
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "tactician",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_2_balamb_lockdown",
+      "notes": "House next to Dinchts during Balamb lockdown; early alternate for Pandemona (#92, 30%)."
+    },
+    {
+      "id": "balamb_dog_walker",
+      "region_id": "balamb",
+      "sublocation_id": "balamb_town",
+      "name_en": "Woman Walking a Dog",
+      "card_levels": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "novice",
+      "role_tag": "standard",
+      "unlock_condition": null,
+      "notes": "Balamb docks parking lot; LV8-10 10% (50% after talking twice)."
+    },
+    {
+      "id": "balamb_rule_resetter",
+      "region_id": "balamb",
+      "sublocation_id": "balamb_town",
+      "name_en": "Student Skipping Class",
+      "card_levels": [
+        3,
+        4,
+        5
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "tactician",
+      "role_tag": "rule_resetter",
+      "unlock_condition": null,
+      "notes": "Balamb harbor; unique blank ruleset (none); challenging clears all special rules in Balamb; LV8-10 50%."
+    },
+    {
+      "id": "queen_of_cards",
+      "region_id": "balamb",
+      "sublocation_id": "balamb_town",
+      "name_en": "Queen of Cards",
+      "card_levels": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "seed",
+      "role_tag": "queen",
+      "unlock_condition": null,
+      "notes": "Starts at Balamb Station; roams all 8 regions whenever winning/losing a rare card; drives 5-step creation quest & trade rule economy."
+    },
+    {
+      "id": "balamb_conductor",
+      "region_id": "balamb",
+      "sublocation_id": "balamb_town",
+      "name_en": "Balamb Station Conductor",
+      "card_levels": [
+        1,
+        2
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "novice",
+      "role_tag": "standard",
+      "unlock_condition": null,
+      "notes": "Balamb Train Station; LV8-10 80%."
+    },
+    {
+      "id": "balamb_g_soldier",
+      "region_id": "balamb",
+      "sublocation_id": "balamb_town",
+      "name_en": "Galbadian Soldier at Docks",
+      "card_levels": [
+        1,
+        2,
+        4,
+        5
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "tactician",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_2_balamb_lockdown",
+      "notes": "Balamb docks during occupation; foreign ruleset: Galbadia (Same); LV8-10 80%."
+    },
+    {
+      "id": "balamb_dock_chef",
+      "region_id": "balamb",
+      "sublocation_id": "balamb_town",
+      "name_en": "Balamb Harbor Chef",
+      "card_levels": [
+        1,
+        2,
+        4,
+        5
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "tactician",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_2_balamb_liberated",
+      "notes": "Balamb docks after liberation; foreign ruleset: FH (Sudden Death, Elemental); LV8-10 60%."
+    },
+    {
+      "id": "timber_watts",
+      "region_id": "galbadia",
+      "sublocation_id": "timber",
+      "name_en": "Watts",
+      "card_levels": [
+        1,
+        4
+      ],
+      "rare_card_ids": [
+        78
+      ],
+      "ai_tier": "tactician",
+      "role_tag": "rare_holder",
+      "unlock_condition": "chapter_1_timber",
+      "notes": "Forest Owls' Base train car; holds Angelo (#78, 30%)."
+    },
+    {
+      "id": "timber_old_lady",
+      "region_id": "galbadia",
+      "sublocation_id": "timber",
+      "name_en": "Souvenir Old Lady",
+      "card_levels": [
+        1,
+        3
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "novice",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_1_timber",
+      "notes": "Near Timber pet shop and Balamb platform; LV8-10 50%."
+    },
+    {
+      "id": "timber_zone_wannabe",
+      "region_id": "galbadia",
+      "sublocation_id": "timber",
+      "name_en": "Zone Wanna-be",
+      "card_levels": [
+        1,
+        3
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "novice",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_1_timber",
+      "notes": "Man in white at Timber Galbadia station; LV8-10 40%."
+    },
+    {
+      "id": "timber_potion_guy",
+      "region_id": "galbadia",
+      "sublocation_id": "timber",
+      "name_en": "Potion Guy",
+      "card_levels": [
+        1,
+        2,
+        4
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "novice",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_1_timber",
+      "notes": "Overpass above Timber train tracks; LV8-10 20%."
+    },
+    {
+      "id": "timber_square_woman",
+      "region_id": "galbadia",
+      "sublocation_id": "timber",
+      "name_en": "Town Square Woman",
+      "card_levels": [
+        1
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "novice",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_1_timber",
+      "notes": "Outside Timber Maniacs building; LV8-10 50%."
+    },
+    {
+      "id": "timber_bench_couple",
+      "region_id": "galbadia",
+      "sublocation_id": "timber",
+      "name_en": "Bench Couple",
+      "card_levels": [
+        2,
+        3,
+        4
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "novice",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_1_timber",
+      "notes": "Bench above stairs to Aphrora Pub; LV8-10 20%."
+    },
+    {
+      "id": "timber_bridge_boy",
+      "region_id": "galbadia",
+      "sublocation_id": "timber",
+      "name_en": "Boy on Railway Bridge",
+      "card_levels": [
+        1
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "novice",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_1_timber",
+      "notes": "Timber Eastern Station bridge; LV8-10 70%."
+    },
+    {
+      "id": "timber_train_woman",
+      "region_id": "galbadia",
+      "sublocation_id": "timber",
+      "name_en": "Woman Who Knows Trains",
+      "card_levels": [
+        1,
+        4
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "novice",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_1_timber",
+      "notes": "Timber Eastern Station platform; LV8-10 80%."
+    },
+    {
+      "id": "timber_tv_woman",
+      "region_id": "galbadia",
+      "sublocation_id": "timber",
+      "name_en": "Woman Watching TV",
+      "card_levels": [
+        1,
+        2
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "novice",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_1_timber",
+      "notes": "Old man's house (Owls' Tears); LV8-10 60%."
+    },
+    {
+      "id": "timber_bearded_bartender",
+      "region_id": "galbadia",
+      "sublocation_id": "timber",
+      "name_en": "Bearded Bartender",
+      "card_levels": [
+        1,
+        3,
+        4
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "tactician",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_1_timber",
+      "notes": "Aphrora Pub right corner; receives Doomtrain (#97, 10%) in Queen Quest Step 4."
+    },
+    {
+      "id": "timber_drunkard",
+      "region_id": "galbadia",
+      "sublocation_id": "timber",
+      "name_en": "Back Alley Drunkard",
+      "card_levels": [
+        1,
+        2,
+        3
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "novice",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_1_timber",
+      "notes": "Alley behind Aphrora Pub; LV8-10 40%."
+    },
+    {
+      "id": "timber_tv_station_guard",
+      "region_id": "galbadia",
+      "sublocation_id": "timber",
+      "name_en": "TV Station Guard",
+      "card_levels": [
+        2,
+        3
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "novice",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_1_timber",
+      "notes": "Guards Timber TV Station entrance; LV8-10 30%."
+    },
+    {
+      "id": "timber_cat_girl",
+      "region_id": "galbadia",
+      "sublocation_id": "timber",
+      "name_en": "Cat-Loving Girl",
+      "card_levels": [
+        1,
+        2
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "novice",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_1_timber",
+      "notes": "Outside Timber Hotel; LV8-10 60%."
+    },
+    {
+      "id": "timber_model_train_woman",
+      "region_id": "galbadia",
+      "sublocation_id": "timber",
+      "name_en": "Woman Admiring Model Trains",
+      "card_levels": [
+        4
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "novice",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_1_timber",
+      "notes": "Inside Timber Hotel lobby; LV8-10 60%."
+    },
+    {
+      "id": "timber_exit_guard",
+      "region_id": "galbadia",
+      "sublocation_id": "timber",
+      "name_en": "Timber Exit Guard",
+      "card_levels": [
+        1,
+        2,
+        4
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "novice",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_1_timber",
+      "notes": "Left guard at Timber town exit; LV8-10 30%."
+    },
+    {
+      "id": "gg_ponytail_cadet",
+      "region_id": "galbadia",
+      "sublocation_id": "galbadia_garden",
+      "name_en": "G-Garden Ponytail Cadet",
+      "card_levels": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "novice",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_1_galbadia",
+      "notes": "G-Garden entrance / turnstiles; LV8-10 100% (entrance) / 20% (turnstiles)."
+    },
+    {
+      "id": "gg_flying_cadet_1",
+      "region_id": "galbadia",
+      "sublocation_id": "galbadia_garden",
+      "name_en": "Jetpack Cadet (Key 1)",
+      "card_levels": [
+        1,
+        2,
+        5,
+        6
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "tactician",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_1_galbadia",
+      "notes": "G-Garden entrance / classroom / Battle of Gardens Key 1 dorm; LV8-10 70%-90%."
+    },
+    {
+      "id": "gg_flying_cadet_2",
+      "region_id": "galbadia",
+      "sublocation_id": "galbadia_garden",
+      "name_en": "Jetpack Cadet (Key 2)",
+      "card_levels": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "tactician",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_1_galbadia",
+      "notes": "G-Garden entrance / classroom / Battle of Gardens Key 2; LV8-10 80%."
+    },
+    {
+      "id": "gg_fidgeting_cadet",
+      "region_id": "galbadia",
+      "sublocation_id": "galbadia_garden",
+      "name_en": "Sitting Cadet at Entrance",
+      "card_levels": [
+        1,
+        2
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "novice",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_1_galbadia",
+      "notes": "Front plaza of Galbadia Garden; LV8-10 50%."
+    },
+    {
+      "id": "gg_trabia_exchange",
+      "region_id": "galbadia",
+      "sublocation_id": "galbadia_garden",
+      "name_en": "Trabia Exchange Student",
+      "card_levels": [
+        1,
+        2,
+        3
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "tactician",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_1_galbadia",
+      "notes": "Ice rink locker room; foreign ruleset: Trabia (Random, Plus); LV8-10 40%."
+    },
+    {
+      "id": "gg_ice_rink_coach",
+      "region_id": "galbadia",
+      "sublocation_id": "galbadia_garden",
+      "name_en": "Ice Rink Coach",
+      "card_levels": [
+        1,
+        2
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "novice",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_1_galbadia",
+      "notes": "Galbadia Garden ice rink; LV8-10 50%."
+    },
+    {
+      "id": "gg_listening_student",
+      "region_id": "galbadia",
+      "sublocation_id": "galbadia_garden",
+      "name_en": "Classroom Student (Key 3)",
+      "card_levels": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "tactician",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_1_galbadia",
+      "notes": "Classroom opposite gym (earliest Lv6 opponent) / Battle of Gardens Key 3; LV8-10 20%."
+    },
+    {
+      "id": "gg_blond_hall_kid",
+      "region_id": "galbadia",
+      "sublocation_id": "galbadia_garden",
+      "name_en": "Blond Kid in 1F Hall",
+      "card_levels": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "novice",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_1_galbadia",
+      "notes": "1F side-stair hallway; LV8-10 10%."
+    },
+    {
+      "id": "deling_conductor",
+      "region_id": "galbadia",
+      "sublocation_id": "deling_city",
+      "name_en": "Deling Station Conductor",
+      "card_levels": [
+        1,
+        2,
+        4
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "novice",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_1_deling",
+      "notes": "Deling City Train Station middle platform; LV8-10 70%."
+    },
+    {
+      "id": "deling_fh_visitor",
+      "region_id": "galbadia",
+      "sublocation_id": "deling_city",
+      "name_en": "Visitor from FH",
+      "card_levels": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "tactician",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_1_deling",
+      "notes": "Across from Galbadia Hotel; foreign ruleset: FH (Sudden Death, Elemental); LV8-10 100%."
+    },
+    {
+      "id": "deling_hotel_lounge_woman",
+      "region_id": "galbadia",
+      "sublocation_id": "deling_city",
+      "name_en": "Woman in Hotel Lounge",
+      "card_levels": [
+        1
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "novice",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_1_deling",
+      "notes": "Galbadia Hotel lounge; LV8-10 50%."
+    },
+    {
+      "id": "deling_street_shopper",
+      "region_id": "galbadia",
+      "sublocation_id": "deling_city",
+      "name_en": "Shopping Arcade Shopper",
+      "card_levels": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "novice",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_1_deling",
+      "notes": "Near Deling City general store; LV8-10 100%."
+    },
+    {
+      "id": "deling_man_in_black",
+      "region_id": "galbadia",
+      "sublocation_id": "deling_city",
+      "name_en": "Man in Black",
+      "card_levels": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "seed",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_1_deling",
+      "notes": "Shopping arcade across from junk shop; receives Kiros (#100, 100%) in Queen Quest Step 1."
+    },
+    {
+      "id": "deling_gateway_woman",
+      "region_id": "galbadia",
+      "sublocation_id": "deling_city",
+      "name_en": "Woman near Gateway",
+      "card_levels": [
+        1,
+        2
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "novice",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_1_deling",
+      "notes": "Walking near Deling City Archway; LV8-10 100%."
+    },
+    {
+      "id": "deling_gateway_elders",
+      "region_id": "galbadia",
+      "sublocation_id": "deling_city",
+      "name_en": "Elders South of Gateway",
+      "card_levels": [
+        1,
+        2,
+        3
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "novice",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_1_deling",
+      "notes": "Bench south of Gateway; LV8-10 20%."
+    },
+    {
+      "id": "deling_general_caraway",
+      "region_id": "galbadia",
+      "sublocation_id": "deling_city",
+      "name_en": "General Caraway",
+      "card_levels": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "rare_card_ids": [
+        106
+      ],
+      "ai_tier": "seed",
+      "role_tag": "rare_holder",
+      "unlock_condition": "lose_ifrit_to_caraway",
+      "notes": "Caraway Mansion; plays Lv1 until player loses Ifrit (#84) to him, then plays Lv1-4 + Rinoa (#106, 60%)."
+    },
+    {
+      "id": "prison_floor_5",
+      "region_id": "galbadia",
+      "sublocation_id": "d_district_prison",
+      "name_en": "Floor 5 Prisoner",
+      "card_levels": [
+        1,
+        2,
+        3,
+        5,
+        6
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "tactician",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_2_prison",
+      "notes": "D-District Prison Floor 5 cell (500 gil); deck inherited by Member No. 109; LV8-10 50%."
+    },
+    {
+      "id": "prison_floor_10",
+      "region_id": "galbadia",
+      "sublocation_id": "d_district_prison",
+      "name_en": "Floor 10 Prisoner",
+      "card_levels": [
+        1,
+        2,
+        3,
+        5
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "tactician",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_2_prison",
+      "notes": "D-District Prison Floor 10 cell (requires Battle Meter); rare cards inherited by CC Joker; LV8-10 80%."
+    },
+    {
+      "id": "prison_floor_11",
+      "region_id": "galbadia",
+      "sublocation_id": "d_district_prison",
+      "name_en": "Floor 11 Prisoner",
+      "card_levels": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "tactician",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_2_prison",
+      "notes": "D-District Prison Floor 11 cell (200 gil); deck inherited by Zell in Balamb Garden; LV8-10 50%."
+    },
+    {
+      "id": "white_seed_watts",
+      "region_id": "galbadia",
+      "sublocation_id": "white_seed_ship",
+      "name_en": "Watts (White SeeD Ship)",
+      "card_levels": [
+        1,
+        4,
+        5
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "tactician",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_3_white_seed",
+      "notes": "White SeeD Ship; Galbadia rules; upgraded deck & second chance for Angelo (#78, 50%)."
+    },
+    {
+      "id": "dollet_car_rental",
+      "region_id": "dollet",
+      "sublocation_id": "dollet_town",
+      "name_en": "Car Rental Attendant",
+      "card_levels": [
+        4
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "novice",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_1_post_timber",
+      "notes": "Dollet Car Rental desk; LV8-10 30%."
+    },
+    {
+      "id": "dollet_hotel_employee",
+      "region_id": "dollet",
+      "sublocation_id": "dollet_town",
+      "name_en": "Dollet Hotel Employee",
+      "card_levels": [
+        2,
+        3
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "novice",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_1_post_timber",
+      "notes": "Dollet Hotel lobby; LV8-10 60%."
+    },
+    {
+      "id": "dollet_square_old_man",
+      "region_id": "dollet",
+      "sublocation_id": "dollet_town",
+      "name_en": "Old Man at Fountain",
+      "card_levels": [
+        1,
+        3
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "novice",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_1_post_timber",
+      "notes": "Dollet Town Square fountain; LV8-10 40%."
+    },
+    {
+      "id": "dollet_woman_in_yellow",
+      "region_id": "dollet",
+      "sublocation_id": "dollet_town",
+      "name_en": "Woman in Yellow",
+      "card_levels": [
+        1
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "novice",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_1_post_timber",
+      "notes": "Nautilus Street shopper; LV8-10 40%."
+    },
+    {
+      "id": "dollet_harbor_sister",
+      "region_id": "dollet",
+      "sublocation_id": "dollet_town",
+      "name_en": "Sister at Harbor",
+      "card_levels": [
+        1,
+        3
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "novice",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_1_post_timber",
+      "notes": "Dollet Harbor (entered from car rental); shares rare pool with Harbor Green Jacket Guy; LV8-10 20%."
+    },
+    {
+      "id": "dollet_harbor_green_guy",
+      "region_id": "dollet",
+      "sublocation_id": "dollet_town",
+      "name_en": "Guy in Green Jacket",
+      "card_levels": [
+        1,
+        3,
+        4
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "novice",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_1_post_timber",
+      "notes": "Dollet Harbor (entered from beach); shares rare pool with Harbor Sister; LV8-10 30%."
+    },
+    {
+      "id": "dollet_craftsman",
+      "region_id": "dollet",
+      "sublocation_id": "dollet_town",
+      "name_en": "Embankment Craftsman",
+      "card_levels": [
+        3
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "novice",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_1_post_timber",
+      "notes": "Above Lapin Beach stairs repairing X-ATM092 damage; LV8-10 50%."
+    },
+    {
+      "id": "dollet_beach_girl",
+      "region_id": "dollet",
+      "sublocation_id": "dollet_town",
+      "name_en": "Girl at Lapin Beach",
+      "card_levels": [
+        1,
+        2
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "novice",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_1_post_timber",
+      "notes": "Dollet Lapin Beach; LV8-10 50%."
+    },
+    {
+      "id": "dollet_artist_son",
+      "region_id": "dollet",
+      "sublocation_id": "dollet_pub",
+      "name_en": "Kid in the Artist's House",
+      "card_levels": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "tactician",
+      "role_tag": "rare_holder",
+      "unlock_condition": "chapter_1_post_timber",
+      "notes": "Queen of Cards' son across from Pub; holds all quest rare cards lost to Queen (#80,#86,#81,#94,#97) for win-back (50%)."
+    },
+    {
+      "id": "dollet_pub_waiting_woman",
+      "region_id": "dollet",
+      "sublocation_id": "dollet_pub",
+      "name_en": "Woman outside Shining Bomber",
+      "card_levels": [
+        1,
+        2,
+        4
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "novice",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_1_post_timber",
+      "notes": "Outside Dollet Pub; LV8-10 40%."
+    },
+    {
+      "id": "dollet_bartender",
+      "region_id": "dollet",
+      "sublocation_id": "dollet_pub",
+      "name_en": "Shining Bomber Bartender",
+      "card_levels": [
+        2
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "novice",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_1_post_timber",
+      "notes": "Behind Dollet Pub counter; LV8-10 60%."
+    },
+    {
+      "id": "dollet_pub_patron",
+      "region_id": "dollet",
+      "sublocation_id": "dollet_pub",
+      "name_en": "Pub Upstairs Patron",
+      "card_levels": [
+        2,
+        3,
+        4
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "novice",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_1_post_timber",
+      "notes": "2F Dollet Pub old man; LV8-10 20%."
+    },
+    {
+      "id": "dollet_pub_owner",
+      "region_id": "dollet",
+      "sublocation_id": "dollet_pub",
+      "name_en": "Dollet Pub Owner",
+      "card_levels": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "rare_card_ids": [
+        85
+      ],
+      "ai_tier": "seed",
+      "role_tag": "rare_holder",
+      "unlock_condition": "chapter_1_post_timber",
+      "notes": "2F Dollet Pub / VIP room; holds Siren (#85; Pub 10%, VIP room 50%)."
+    },
+    {
+      "id": "fh_master_fisherman",
+      "region_id": "fh",
+      "sublocation_id": "fh_town",
+      "name_en": "Master Fisherman",
+      "card_levels": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "seed",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_2_fh",
+      "notes": "Fishing spot below silo (Lv1-7, 30%) / junk shop (Lv1,6,7, 90%); later moves to Shumi Village."
+    },
+    {
+      "id": "fh_familiar_face_3",
+      "region_id": "fh",
+      "sublocation_id": "fh_town",
+      "name_en": "Familiar Face #3",
+      "card_levels": [
+        1,
+        4,
+        5,
+        6
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "tactician",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_2_fh",
+      "notes": "Near FH town lift; LV8-10 60%."
+    },
+    {
+      "id": "fh_mayor_dobe",
+      "region_id": "fh",
+      "sublocation_id": "fh_town",
+      "name_en": "Mayor Dobe",
+      "card_levels": [
+        1,
+        2,
+        4,
+        5,
+        6
+      ],
+      "rare_card_ids": [
+        82
+      ],
+      "ai_tier": "seed",
+      "role_tag": "rare_holder",
+      "unlock_condition": "chapter_2_fh",
+      "notes": "Mayor's house upstairs; holds Quezacotl (#82, 20%)."
+    },
+    {
+      "id": "fh_flo",
+      "region_id": "fh",
+      "sublocation_id": "fh_town",
+      "name_en": "Flo",
+      "card_levels": [
+        1,
+        2,
+        5,
+        6
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "tactician",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_2_fh",
+      "notes": "Mayor Dobe's wife; receives Irvine (#104, 50%) in Queen Quest Step 2."
+    },
+    {
+      "id": "fh_martine",
+      "region_id": "fh",
+      "sublocation_id": "fh_town",
+      "name_en": "Master Martine",
+      "card_levels": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "seed",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_2_fh",
+      "notes": "Behind Mayor's house; holds Ifrit (#84) after losing it to Caraway & inherits G-Garden lost rare cards; LV8-10 50%."
+    },
+    {
+      "id": "fh_grease_monkey",
+      "region_id": "fh",
+      "sublocation_id": "fh_town",
+      "name_en": "Grease Monkey",
+      "card_levels": [
+        1,
+        2,
+        4,
+        6
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "tactician",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_2_fh",
+      "notes": "Grease Monkey's workshop; LV8-10 10%."
+    },
+    {
+      "id": "fh_square_kid",
+      "region_id": "fh",
+      "sublocation_id": "fh_town",
+      "name_en": "FH Town Square Kid",
+      "card_levels": [
+        1,
+        2,
+        3
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "novice",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_2_fh",
+      "notes": "Plaza below FH station steps; LV8-10 75%."
+    },
+    {
+      "id": "trabia_entrance_guy",
+      "region_id": "trabia",
+      "sublocation_id": "trabia_garden",
+      "name_en": "Guy at Trabia Entrance",
+      "card_levels": [
+        1,
+        2,
+        3,
+        5
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "tactician",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_2_trabia",
+      "notes": "Left side of Trabia Garden entrance; LV8-10 50%."
+    },
+    {
+      "id": "trabia_selphies_friend",
+      "region_id": "trabia",
+      "sublocation_id": "trabia_garden",
+      "name_en": "Selphie's Friend",
+      "card_levels": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "rare_card_ids": [
+        102
+      ],
+      "ai_tier": "seed",
+      "role_tag": "rare_holder",
+      "unlock_condition": "chapter_2_trabia",
+      "notes": "Ruined fountain; holds Selphie (#102, 80%)."
+    },
+    {
+      "id": "trabia_staff_member",
+      "region_id": "trabia",
+      "sublocation_id": "trabia_garden",
+      "name_en": "Trabia Staff Member",
+      "card_levels": [
+        1,
+        2,
+        3,
+        5
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "tactician",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_2_trabia",
+      "notes": "Top-right of fountain area; LV8-10 10%."
+    },
+    {
+      "id": "trabia_sleeping_guy",
+      "region_id": "trabia",
+      "sublocation_id": "trabia_garden",
+      "name_en": "Sleeping Guy",
+      "card_levels": [
+        1,
+        2,
+        3
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "novice",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_2_trabia",
+      "notes": "Makeshift living quarters; LV8-10 80%."
+    },
+    {
+      "id": "trabia_uniform_woman",
+      "region_id": "trabia",
+      "sublocation_id": "trabia_garden",
+      "name_en": "Woman in Trabia Uniform",
+      "card_levels": [
+        1,
+        2,
+        4
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "novice",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_2_trabia",
+      "notes": "Makeshift living quarters; LV8-10 60%."
+    },
+    {
+      "id": "trabia_instructor",
+      "region_id": "trabia",
+      "sublocation_id": "trabia_garden",
+      "name_en": "Trabia Instructor",
+      "card_levels": [
+        1,
+        2,
+        4
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "tactician",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_2_trabia",
+      "notes": "Ruined classroom; LV8-10 30%."
+    },
+    {
+      "id": "trabia_tech_squad",
+      "region_id": "trabia",
+      "sublocation_id": "trabia_garden",
+      "name_en": "Tech Squad Member",
+      "card_levels": [
+        3,
+        4,
+        5
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "tactician",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_2_trabia",
+      "notes": "Monitor desk in ruined classroom; LV8-10 50%."
+    },
+    {
+      "id": "trabia_basketball_freak",
+      "region_id": "trabia",
+      "sublocation_id": "trabia_garden",
+      "name_en": "Basketball Freak",
+      "card_levels": [
+        2,
+        3,
+        5
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "novice",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_2_trabia",
+      "notes": "In front of ruined stage; LV8-10 70%."
+    },
+    {
+      "id": "trabia_student_vp",
+      "region_id": "trabia",
+      "sublocation_id": "trabia_garden",
+      "name_en": "Student V.P.",
+      "card_levels": [
+        1,
+        2,
+        4
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "novice",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_2_trabia",
+      "notes": "Stage beside unexploded missile; LV8-10 50%."
+    },
+    {
+      "id": "trabia_chocokid",
+      "region_id": "trabia",
+      "sublocation_id": "trabia_garden",
+      "name_en": "ChocoKid",
+      "card_levels": [
+        2,
+        4
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "novice",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_2_trabia",
+      "notes": "Running on basketball court; LV8-10 50%."
+    },
+    {
+      "id": "trabia_court_woman",
+      "region_id": "trabia",
+      "sublocation_id": "trabia_garden",
+      "name_en": "Woman at Basketball Court",
+      "card_levels": [
+        1,
+        2,
+        3,
+        5
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "novice",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_2_trabia",
+      "notes": "Edge of ruined basketball court; LV8-10 60%."
+    },
+    {
+      "id": "shumi_middle_guard",
+      "region_id": "trabia",
+      "sublocation_id": "shumi_village",
+      "name_en": "Middle Shumi Guard",
+      "card_levels": [
+        1,
+        2,
+        4,
+        5,
+        6,
+        7
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "seed",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_2_shumi",
+      "notes": "Aboveground Ultima draw point trio (middle); shares rare pool with Elder; LV8-10 80%."
+    },
+    {
+      "id": "shumi_right_guard",
+      "region_id": "trabia",
+      "sublocation_id": "shumi_village",
+      "name_en": "Right Shumi Guard",
+      "card_levels": [
+        1,
+        2,
+        4,
+        6
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "tactician",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_2_shumi",
+      "notes": "Aboveground Ultima draw point trio (right); LV8-10 10%."
+    },
+    {
+      "id": "shumi_left_guard",
+      "region_id": "trabia",
+      "sublocation_id": "shumi_village",
+      "name_en": "Left Shumi Guard",
+      "card_levels": [
+        1,
+        2,
+        5,
+        6
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "tactician",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_2_shumi",
+      "notes": "Aboveground Ultima draw point trio (left); LV8-10 10%."
+    },
+    {
+      "id": "shumi_table_resident",
+      "region_id": "trabia",
+      "sublocation_id": "shumi_village",
+      "name_en": "Shumi at a Table",
+      "card_levels": [
+        1,
+        2,
+        5,
+        6
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "tactician",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_2_shumi",
+      "notes": "First underground village area; LV8-10 30%."
+    },
+    {
+      "id": "shumi_elder",
+      "region_id": "trabia",
+      "sublocation_id": "shumi_village",
+      "name_en": "Shumi Elder",
+      "card_levels": [
+        2,
+        4,
+        6,
+        7
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "seed",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_2_shumi",
+      "notes": "Elder's house; shares rare pool with Middle Shumi Guard; LV8-10 50%."
+    },
+    {
+      "id": "shumi_attendant",
+      "region_id": "trabia",
+      "sublocation_id": "shumi_village",
+      "name_en": "Elder's Attendant",
+      "card_levels": [
+        1,
+        2,
+        4,
+        6,
+        7
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "seed",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_2_shumi",
+      "notes": "Elder's house; LV8-10 90%."
+    },
+    {
+      "id": "shumi_artisan",
+      "region_id": "trabia",
+      "sublocation_id": "shumi_village",
+      "name_en": "Shumi Artisan",
+      "card_levels": [
+        1,
+        2,
+        6,
+        7
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "seed",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_2_shumi",
+      "notes": "House across from pond; LV8-10 40%."
+    },
+    {
+      "id": "shumi_busy_worker",
+      "region_id": "trabia",
+      "sublocation_id": "shumi_village",
+      "name_en": "Busy Shumi at Workshop",
+      "card_levels": [
+        4,
+        5,
+        6
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "tactician",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_2_shumi",
+      "notes": "Workshop entrance; LV8-10 30%."
+    },
+    {
+      "id": "shumi_sculptor",
+      "region_id": "trabia",
+      "sublocation_id": "shumi_village",
+      "name_en": "Shumi Sculptor",
+      "card_levels": [
+        3,
+        4,
+        5
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "tactician",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_2_shumi",
+      "notes": "Statue workshop; LV8-10 20%."
+    },
+    {
+      "id": "shumi_master_fisherman",
+      "region_id": "trabia",
+      "sublocation_id": "shumi_village",
+      "name_en": "Master Fisherman (Shumi Pond)",
+      "card_levels": [
+        1,
+        2,
+        6,
+        7
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "seed",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_2_shumi",
+      "notes": "Shumi pond during statue quest; foreign ruleset: FH (Sudden Death, Elemental); LV8-10 60%."
+    },
+    {
+      "id": "winhill_mercenary",
+      "region_id": "centra",
+      "sublocation_id": "winhill",
+      "name_en": "Winhill Mercenary",
+      "card_levels": [
+        1,
+        2,
+        3,
+        5
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "tactician",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_2_centra",
+      "notes": "Garden drop-out guarding southern exit; LV8-10 50%."
+    },
+    {
+      "id": "winhill_shopkeeper",
+      "region_id": "centra",
+      "sublocation_id": "winhill",
+      "name_en": "Winhill Shopkeeper",
+      "card_levels": [
+        1,
+        2,
+        4
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "novice",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_2_centra",
+      "notes": "Shop near southern exit; LV8-10 50%."
+    },
+    {
+      "id": "winhill_hotel_owner",
+      "region_id": "centra",
+      "sublocation_id": "winhill",
+      "name_en": "Winhill Hotel Owner",
+      "card_levels": [
+        1,
+        2,
+        4
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "novice",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_2_centra",
+      "notes": "Flower Restaurant / Hotel counter; LV8-10 20%."
+    },
+    {
+      "id": "winhill_old_man",
+      "region_id": "centra",
+      "sublocation_id": "winhill",
+      "name_en": "Winhill Old Man",
+      "card_levels": [
+        1,
+        4,
+        5
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "tactician",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_2_centra",
+      "notes": "Southern Winhill house; LV8-10 50%."
+    },
+    {
+      "id": "winhill_bench_man",
+      "region_id": "centra",
+      "sublocation_id": "winhill",
+      "name_en": "Man on Plaza Bench",
+      "card_levels": [
+        1,
+        3,
+        5
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "tactician",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_2_centra",
+      "notes": "Bottom of northern Winhill plaza; LV8-10 60%."
+    },
+    {
+      "id": "winhill_plaza_kid",
+      "region_id": "centra",
+      "sublocation_id": "winhill",
+      "name_en": "Kid Playing in Plaza",
+      "card_levels": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "novice",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_2_centra",
+      "notes": "Northern Winhill plaza; LV8-10 30%."
+    },
+    {
+      "id": "winhill_raines_house_woman",
+      "region_id": "centra",
+      "sublocation_id": "winhill",
+      "name_en": "Woman in Raine's House",
+      "card_levels": [
+        1,
+        3,
+        4
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "novice",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_2_centra",
+      "notes": "Upstairs of Raine's former pub/house; LV8-10 50%."
+    },
+    {
+      "id": "winhill_mansion_owner",
+      "region_id": "centra",
+      "sublocation_id": "winhill",
+      "name_en": "Winhill Mansion Owner",
+      "card_levels": [
+        3,
+        4,
+        5
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "tactician",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_2_centra",
+      "notes": "Man on stairs of northern mansion; LV8-10 50%."
+    },
+    {
+      "id": "centra_chocoboy",
+      "region_id": "centra",
+      "sublocation_id": "chocobo_forest",
+      "name_en": "Chocoboy",
+      "card_levels": [
+        1,
+        2
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "novice",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_2_centra",
+      "notes": "Forest of Solitude treasure hunt; Centra rules; LV8-10 30%."
+    },
+    {
+      "id": "centra_cid_kramer",
+      "region_id": "centra",
+      "sublocation_id": "edeas_house",
+      "name_en": "Cid Kramer (Edea's House)",
+      "card_levels": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "seed",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_3_orphanage",
+      "notes": "Edea's Orphanage; Centra rules; upgraded Lv1-7 deck & alternate window for Seifer (#108, 50%)."
+    },
+    {
+      "id": "centra_edea",
+      "region_id": "centra",
+      "sublocation_id": "edeas_house",
+      "name_en": "Edea Kramer",
+      "card_levels": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "rare_card_ids": [
+        107
+      ],
+      "ai_tier": "cc_master",
+      "role_tag": "rare_holder",
+      "unlock_condition": "chapter_3_orphanage",
+      "notes": "Edea's House; smarter CPU AI; holds Edea (#107, 50%)."
+    },
+    {
+      "id": "esthar_seaside_old_man",
+      "region_id": "esthar",
+      "sublocation_id": "seaside_station",
+      "name_en": "Seaside Station Old Man",
+      "card_levels": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "seed",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_3_esthar",
+      "notes": "Esthar side of Horizon Bridge; earliest Esthar ruleset opponent; Lv4-5 pre-Lunar Cry, Lv4-7 post; LV8-10 50%."
+    },
+    {
+      "id": "esthar_presidential_aide",
+      "region_id": "esthar",
+      "sublocation_id": "esthar_city",
+      "name_en": "Presidential Aide",
+      "card_levels": [
+        3,
+        4,
+        5,
+        6
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "seed",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_3_esthar",
+      "notes": "Presidential Palace; receives Phoenix (#95, 50%) in Queen Quest Step 5."
+    },
+    {
+      "id": "esthar_dr_odine",
+      "region_id": "esthar",
+      "sublocation_id": "esthar_city",
+      "name_en": "Dr. Odine",
+      "card_levels": [
+        3,
+        4,
+        5,
+        6
+      ],
+      "rare_card_ids": [
+        99
+      ],
+      "ai_tier": "seed",
+      "role_tag": "rare_holder",
+      "unlock_condition": "chapter_3_esthar",
+      "notes": "Presidential Palace / Odine's Lab; holds Ward (#99, 50%)."
+    },
+    {
+      "id": "esthar_presidential_guard",
+      "region_id": "esthar",
+      "sublocation_id": "esthar_city",
+      "name_en": "Presidential Office Guard",
+      "card_levels": [
+        3,
+        4,
+        5
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "tactician",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_3_esthar",
+      "notes": "Left guard outside President's office; LV8-10 50%."
+    },
+    {
+      "id": "esthar_president_laguna",
+      "region_id": "esthar",
+      "sublocation_id": "esthar_city",
+      "name_en": "President Laguna",
+      "card_levels": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "rare_card_ids": [
+        109
+      ],
+      "ai_tier": "cc_master",
+      "role_tag": "rare_holder",
+      "unlock_condition": "chapter_3_ragnarok",
+      "notes": "Presidential Office / Ragnarok passenger room; holds Squall (#109, 50%)."
+    },
+    {
+      "id": "esthar_palace_sentry",
+      "region_id": "esthar",
+      "sublocation_id": "esthar_city",
+      "name_en": "Palace Sentry",
+      "card_levels": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "tactician",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_3_esthar",
+      "notes": "Right guard outside Presidential Palace pre-Lunar Cry; LV8-10 50%."
+    },
+    {
+      "id": "esthar_running_sentries",
+      "region_id": "esthar",
+      "sublocation_id": "esthar_city",
+      "name_en": "Running Palace Sentries",
+      "card_levels": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "seed",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_3_post_lunar_cry",
+      "notes": "Patrolling palace exterior post-Lunar Cry; inherit lost rare cards from Airstation & City Exit guards; LV8-10 50%."
+    },
+    {
+      "id": "esthar_stationed_sentry",
+      "region_id": "esthar",
+      "sublocation_id": "esthar_city",
+      "name_en": "Stationed Palace Sentry",
+      "card_levels": [
+        1,
+        2,
+        6,
+        7
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "seed",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_3_post_lunar_cry",
+      "notes": "Front guard of palace door trio post-Lunar Cry; LV8-10 90%."
+    },
+    {
+      "id": "esthar_woman_in_pink",
+      "region_id": "esthar",
+      "sublocation_id": "esthar_city",
+      "name_en": "Woman in Pink",
+      "card_levels": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "tactician",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_3_esthar",
+      "notes": "Outside Presidential Palace pre-Lunar Cry; LV8-10 50%."
+    },
+    {
+      "id": "esthar_woman_in_brown",
+      "region_id": "esthar",
+      "sublocation_id": "esthar_city",
+      "name_en": "Woman in Brown",
+      "card_levels": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "tactician",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_3_esthar",
+      "notes": "Left side of Presidential Palace pre-Lunar Cry; LV8-10 50%."
+    },
+    {
+      "id": "esthar_man_with_dog",
+      "region_id": "esthar",
+      "sublocation_id": "esthar_city",
+      "name_en": "Man with a Dog",
+      "card_levels": [
+        3,
+        4,
+        5,
+        6
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "tactician",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_3_esthar",
+      "notes": "North of Esthar Airstation pre-Lunar Cry; LV8-10 50%."
+    },
+    {
+      "id": "esthar_airstation_sentry",
+      "region_id": "esthar",
+      "sublocation_id": "esthar_city",
+      "name_en": "Airstation Sentry",
+      "card_levels": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "seed",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_3_esthar",
+      "notes": "Outside Esthar Airstation; Lv1-5 initially, Lv5-7 during Lunatic Pandora flyover; LV8-10 50%."
+    },
+    {
+      "id": "esthar_heal_spot_man",
+      "region_id": "esthar",
+      "sublocation_id": "esthar_city",
+      "name_en": "Man near Heal Beam",
+      "card_levels": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "tactician",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_3_esthar",
+      "notes": "Near Esthar save point / heal beam pre-Lunar Cry; LV8-10 50%."
+    },
+    {
+      "id": "esthar_odine_lab_guard",
+      "region_id": "esthar",
+      "sublocation_id": "esthar_city",
+      "name_en": "Odine's Lab Guard",
+      "card_levels": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "tactician",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_3_esthar",
+      "notes": "Left guard outside Odine's Lab pre-Lunar Cry; LV8-10 50%."
+    },
+    {
+      "id": "esthar_doctors_assistant",
+      "region_id": "esthar",
+      "sublocation_id": "esthar_city",
+      "name_en": "Dr. Odine's Assistant",
+      "card_levels": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "tactician",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_3_esthar",
+      "notes": "Red-robed assistant outside/inside Odine's Lab; LV8-10 50%."
+    },
+    {
+      "id": "esthar_northeast_soldier",
+      "region_id": "esthar",
+      "sublocation_id": "esthar_city",
+      "name_en": "Northeast Airstation Soldier",
+      "card_levels": [
+        4,
+        5,
+        6
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "tactician",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_3_esthar",
+      "notes": "Road northeast of Airstation pre-Lunar Cry; LV8-10 50%."
+    },
+    {
+      "id": "esthar_center_green_man",
+      "region_id": "esthar",
+      "sublocation_id": "esthar_city",
+      "name_en": "Man in Green (City Center)",
+      "card_levels": [
+        4,
+        5
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "tactician",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_3_esthar",
+      "notes": "Esthar City Center facing palace pre-Lunar Cry; LV8-10 50%."
+    },
+    {
+      "id": "esthar_south_green_man",
+      "region_id": "esthar",
+      "sublocation_id": "esthar_city",
+      "name_en": "Man in Green (South Road)",
+      "card_levels": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "seed",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_3_esthar",
+      "notes": "South city center road; full Lv1-7 deck; LV8-10 50%."
+    },
+    {
+      "id": "esthar_woman_in_azure",
+      "region_id": "esthar",
+      "sublocation_id": "esthar_city",
+      "name_en": "Woman in Azure",
+      "card_levels": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "seed",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_3_esthar",
+      "notes": "Curaga draw point (Lv1-7) / city exit post-Lunar Cry (Lv1-3,5-7); LV8-10 50%."
+    },
+    {
+      "id": "esthar_skyway_red_man",
+      "region_id": "esthar",
+      "sublocation_id": "esthar_city",
+      "name_en": "Man in Red on Skyway",
+      "card_levels": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "tactician",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_3_esthar",
+      "notes": "Upper skyway crossing pre-Lunar Cry; LV8-10 50%."
+    },
+    {
+      "id": "esthar_researcher",
+      "region_id": "esthar",
+      "sublocation_id": "esthar_city",
+      "name_en": "Esthar Researcher",
+      "card_levels": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "tactician",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_3_esthar",
+      "notes": "Right of palace next to lifter pre-Lunar Cry; LV8-10 50%."
+    },
+    {
+      "id": "esthar_skyway_guard",
+      "region_id": "esthar",
+      "sublocation_id": "esthar_city",
+      "name_en": "East Skyway Guard",
+      "card_levels": [
+        3,
+        4,
+        5,
+        6
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "tactician",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_3_esthar",
+      "notes": "East of skyway crossing pre-Lunar Cry; LV8-10 50%."
+    },
+    {
+      "id": "esthar_mall_blue_man",
+      "region_id": "esthar",
+      "sublocation_id": "esthar_city",
+      "name_en": "Man in Blue near Mall",
+      "card_levels": [
+        4,
+        5,
+        6
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "tactician",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_3_esthar",
+      "notes": "North of Esthar Shopping Mall pre-Lunar Cry; LV8-10 50%."
+    },
+    {
+      "id": "esthar_mall_guard",
+      "region_id": "esthar",
+      "sublocation_id": "esthar_city",
+      "name_en": "Shopping Mall Guard",
+      "card_levels": [
+        3,
+        4,
+        5
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "tactician",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_3_esthar",
+      "notes": "Inside Esthar Shopping Mall pre-Lunar Cry; LV8-10 50%."
+    },
+    {
+      "id": "esthar_city_exit_guard",
+      "region_id": "esthar",
+      "sublocation_id": "esthar_city",
+      "name_en": "City Exit Guard",
+      "card_levels": [
+        3,
+        4,
+        5,
+        6
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "tactician",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_3_esthar",
+      "notes": "Esthar City exit gate pre-Lunar Cry; LV8-10 50%."
+    },
+    {
+      "id": "ragnarok_cc_jack",
+      "region_id": "esthar",
+      "sublocation_id": "ragnarok_airship",
+      "name_en": "CC Jack (Ragnarok)",
+      "card_levels": [
+        3,
+        4,
+        6
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "cc_master",
+      "role_tag": "cc_group",
+      "unlock_condition": "complete_cc_group",
+      "notes": "Ragnarok lower deck; foreign ruleset: Balamb; endgame missing rare redistribution; LV8-10 30%."
+    },
+    {
+      "id": "ragnarok_cc_club",
+      "region_id": "esthar",
+      "sublocation_id": "ragnarok_airship",
+      "name_en": "CC Club (Ragnarok)",
+      "card_levels": [
+        3,
+        5,
+        6
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "cc_master",
+      "role_tag": "cc_group",
+      "unlock_condition": "complete_cc_group",
+      "notes": "Ragnarok hangar upper deck; foreign ruleset: Dollet; endgame missing rare redistribution; LV8-10 40%."
+    },
+    {
+      "id": "ragnarok_cc_diamond",
+      "region_id": "esthar",
+      "sublocation_id": "ragnarok_airship",
+      "name_en": "CC Diamond (Ragnarok)",
+      "card_levels": [
+        3,
+        4,
+        5,
+        7
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "grandmaster",
+      "role_tag": "cc_group",
+      "unlock_condition": "complete_cc_group",
+      "notes": "Ragnarok hangar; foreign ruleset: Trabia; Left Diamond plays ANY unowned Lv8-10 rare card incl. Queen cards (60%)."
+    },
+    {
+      "id": "ragnarok_cc_spade",
+      "region_id": "esthar",
+      "sublocation_id": "ragnarok_airship",
+      "name_en": "CC Spade (Ragnarok)",
+      "card_levels": [
+        3,
+        4,
+        6,
+        7
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "cc_master",
+      "role_tag": "cc_group",
+      "unlock_condition": "complete_cc_group",
+      "notes": "Ragnarok storage room; ruleset: Esthar; endgame missing rare redistribution; LV8-10 50%."
+    },
+    {
+      "id": "ragnarok_cc_heart",
+      "region_id": "esthar",
+      "sublocation_id": "ragnarok_airship",
+      "name_en": "CC Heart / Xu (Ragnarok)",
+      "card_levels": [
+        3,
+        5,
+        6,
+        7
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "cc_master",
+      "role_tag": "cc_group",
+      "unlock_condition": "complete_cc_group",
+      "notes": "Ragnarok boarding ramp; foreign ruleset: FH; highest endgame rare draw rate (80%)."
+    },
+    {
+      "id": "ragnarok_cc_joker",
+      "region_id": "esthar",
+      "sublocation_id": "ragnarok_airship",
+      "name_en": "CC Joker (Ragnarok)",
+      "card_levels": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "cc_master",
+      "role_tag": "cc_group",
+      "unlock_condition": "complete_cc_group",
+      "notes": "Ragnarok elevator room; foreign ruleset: Centra; Lv2,3,7 always + random 1,4,5,6; LV8-10 30%/60%/80%."
+    },
+    {
+      "id": "ragnarok_cc_king",
+      "region_id": "esthar",
+      "sublocation_id": "ragnarok_airship",
+      "name_en": "CC King / Quistis (Ragnarok)",
+      "card_levels": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "grandmaster",
+      "role_tag": "cc_group",
+      "unlock_condition": "complete_cc_group",
+      "notes": "Ragnarok airlock; foreign ruleset: Lunar; full Lv1-7 + missing rares; LV8-10 50%."
+    },
+    {
+      "id": "lunar_gate_guard",
+      "region_id": "lunar",
+      "sublocation_id": "lunar_gate",
+      "name_en": "Lunar Gate Guard",
+      "card_levels": [
+        1,
+        3,
+        5,
+        7
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "seed",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_3_lunar",
+      "notes": "Right guard outside Lunar Gate; earliest Lunar ruleset opponent; Lv1,3,5,7 pre-Lunar Cry, Lv1 post; LV8-10 50%."
+    },
+    {
+      "id": "lunar_former_operator",
+      "region_id": "lunar",
+      "sublocation_id": "lunar_gate",
+      "name_en": "Former Lunar-Side Employee",
+      "card_levels": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "seed",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_3_post_lunar_cry",
+      "notes": "Inside Lunar Gate post-Lunar Cry (formerly Lunar Base Operator); LV8-10 80%."
+    },
+    {
+      "id": "lunar_piet",
+      "region_id": "lunar",
+      "sublocation_id": "lunar_base",
+      "name_en": "Piet",
+      "card_levels": [
+        1,
+        2,
+        5,
+        6
+      ],
+      "rare_card_ids": [
+        94
+      ],
+      "ai_tier": "cc_master",
+      "role_tag": "rare_holder",
+      "unlock_condition": "chapter_3_lunar",
+      "notes": "Lunar Base dock / med bay / control room (later Crash Site 100%); holds Alexander (#94, 20%-40%)."
+    },
+    {
+      "id": "lunar_medical_staff",
+      "region_id": "lunar",
+      "sublocation_id": "lunar_base",
+      "name_en": "Lunar Base Medical Staff",
+      "card_levels": [
+        1,
+        2,
+        6,
+        7
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "seed",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_3_lunar",
+      "notes": "Lunar Base dock / med bay (Lv1,2,6, 20%); later Crash Site (Lv1-7, 100%)."
+    },
+    {
+      "id": "lunar_operator",
+      "region_id": "lunar",
+      "sublocation_id": "lunar_base",
+      "name_en": "Lunar Base Operator",
+      "card_levels": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "seed",
+      "role_tag": "standard",
+      "unlock_condition": "chapter_3_lunar",
+      "notes": "Lunar Base control room; LV8-10 80%."
+    },
+    {
+      "id": "lunar_ellone",
+      "region_id": "lunar",
+      "sublocation_id": "lunar_base",
+      "name_en": "Ellone",
+      "card_levels": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "rare_card_ids": [
+        101
+      ],
+      "ai_tier": "cc_master",
+      "role_tag": "rare_holder",
+      "unlock_condition": "chapter_3_lunar",
+      "notes": "Lunar Base living quarters / control room; holds Laguna (#101, 20%)."
+    },
+    {
+      "id": "lunar_queen_crash_site",
+      "region_id": "lunar",
+      "sublocation_id": "escape_pod_crash_site",
+      "name_en": "Queen of Cards (Crash Site)",
+      "card_levels": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "rare_card_ids": [],
+      "ai_tier": "grandmaster",
+      "role_tag": "queen",
+      "unlock_condition": "chapter_4_time_compression",
+      "notes": "Endgame Crash Site; fixed ruleset = all rules except Open, trade = One; plays any missed Queen Quest cards once (100%)."
+    }
+  ],
+  "queen_quest": [
+    {
+      "step": 1,
+      "lose_card_id": 80,
+      "created_card_id": 100,
+      "target_npc_id": "deling_man_in_black",
+      "requires_step": null
+    },
+    {
+      "step": 2,
+      "lose_card_id": 86,
+      "created_card_id": 104,
+      "target_npc_id": "fh_flo",
+      "requires_step": null
+    },
+    {
+      "step": 3,
+      "lose_card_id": 81,
+      "created_card_id": 77,
+      "target_npc_id": "bg_sitting_cadet",
+      "requires_step": null
+    },
+    {
+      "step": 4,
+      "lose_card_id": 94,
+      "created_card_id": 97,
+      "target_npc_id": "timber_bearded_bartender",
+      "requires_step": null
+    },
+    {
+      "step": 5,
+      "lose_card_id": 97,
+      "created_card_id": 95,
+      "target_npc_id": "esthar_presidential_aide",
+      "requires_step": 4
+    }
+  ],
+  "cc_group": [
+    {
+      "order": 1,
+      "rank": "jack",
+      "npc_id": "cc_jack",
+      "optional": false,
+      "rare_card_id": null
+    },
+    {
+      "order": 2,
+      "rank": "joker",
+      "npc_id": "cc_joker",
+      "optional": true,
+      "rare_card_id": 90
+    },
+    {
+      "order": 3,
+      "rank": "club",
+      "npc_id": "cc_club",
+      "optional": false,
+      "rare_card_id": null
+    },
+    {
+      "order": 4,
+      "rank": "diamond",
+      "npc_id": "cc_diamond",
+      "optional": false,
+      "rare_card_id": null
+    },
+    {
+      "order": 5,
+      "rank": "spade",
+      "npc_id": "cc_spade",
+      "optional": false,
+      "rare_card_id": null
+    },
+    {
+      "order": 6,
+      "rank": "heart",
+      "npc_id": "cc_heart",
+      "optional": false,
+      "rare_card_id": 88
+    },
+    {
+      "order": 7,
+      "rank": "former_king_clue",
+      "npc_id": "bg_dr_kadowaki",
+      "optional": false,
+      "rare_card_id": null
+    },
+    {
+      "order": 8,
+      "rank": "king",
+      "npc_id": "cc_king",
+      "optional": false,
+      "rare_card_id": 79
+    }
+  ],
+  "gf_trials": [
+    {
+      "id": "trial_fire_cavern",
+      "region_id": "balamb",
+      "reward_card_ids": [
+        84
+      ],
+      "min_seed_rank": 1,
+      "ai_tier": "novice"
+    },
+    {
+      "id": "trial_magical_lamp",
+      "region_id": "balamb",
+      "reward_card_ids": [
+        89
+      ],
+      "min_seed_rank": 2,
+      "ai_tier": "tactician"
+    },
+    {
+      "id": "trial_tomb_of_unknown_king",
+      "region_id": "galbadia",
+      "reward_card_ids": [
+        86,
+        87
+      ],
+      "min_seed_rank": 4,
+      "ai_tier": "tactician"
+    },
+    {
+      "id": "trial_chocobo_sanctuary",
+      "region_id": "trabia",
+      "reward_card_ids": [
+        81
+      ],
+      "min_seed_rank": 5,
+      "ai_tier": "seed"
+    },
+    {
+      "id": "trial_centra_ruins",
+      "region_id": "centra",
+      "reward_card_ids": [
+        91
+      ],
+      "min_seed_rank": 6,
+      "ai_tier": "seed"
+    },
+    {
+      "id": "trial_galbadia_cerberus",
+      "region_id": "galbadia",
+      "reward_card_ids": [
+        93
+      ],
+      "min_seed_rank": 6,
+      "ai_tier": "seed"
+    },
+    {
+      "id": "trial_white_seed_shiva",
+      "region_id": "galbadia",
+      "reward_card_ids": [
+        83
+      ],
+      "min_seed_rank": 7,
+      "ai_tier": "seed"
+    },
+    {
+      "id": "trial_ufo_pupu",
+      "region_id": "balamb",
+      "reward_card_ids": [
+        47
+      ],
+      "min_seed_rank": 8,
+      "ai_tier": "cc_master"
+    },
+    {
+      "id": "trial_deep_sea_bahamut",
+      "region_id": "esthar",
+      "reward_card_ids": [
+        96
+      ],
+      "min_seed_rank": 9,
+      "ai_tier": "cc_master"
+    },
+    {
+      "id": "trial_deep_sea_ultima",
+      "region_id": "esthar",
+      "reward_card_ids": [
+        98
+      ],
+      "min_seed_rank": 10,
+      "ai_tier": "grandmaster"
+    }
+  ]
+}

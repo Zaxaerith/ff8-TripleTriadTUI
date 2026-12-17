@@ -1,0 +1,122 @@
+# SPDX-License-Identifier: GPL-3.0-only
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  gates:
+    name: Pre-release Gates
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Canonical data validation
+        run: python tools/validate_data.py
+      - name: Pixel sprite QA
+        run: python tools/sprite_qa.py --check
+      - name: Public source & DMCA strip dry-run
+        run: python tools/public_source_check.py --check-dmca-strip
+
+  build-release:
+    name: Package (${{ matrix.target_name }})
+    needs: gates
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target_name: windows-x86_64
+            bin_name: ttt.exe
+            engine_bin_name: ttt-engine.exe
+            archive_ext: zip
+          - os: ubuntu-latest
+            target_name: linux-x86_64
+            bin_name: ttt
+            engine_bin_name: ttt-engine
+            archive_ext: tar.gz
+          - os: macos-latest
+            target_name: macos-aarch64
+            bin_name: ttt
+            engine_bin_name: ttt-engine
+            archive_ext: tar.gz
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Linux gamepad system libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pkg-config libudev-dev
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Verify formatting, clippy, and tests
+        run: |
+          cargo fmt --all -- --check
+          cargo clippy --workspace --all-targets -- -D warnings
+          cargo test --workspace
+      - name: Build standalone release binaries
+        run: |
+          cargo build --release -p ttt-ai --bin ttt-engine
+          cargo build --release -p ttt-tui --bin ttt
+      - name: Package archive (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $stage = "dist/ttt-${{ matrix.target_name }}"
+          New-Item -ItemType Directory -Force -Path $stage | Out-Null
+          Copy-Item "target/release/${{ matrix.bin_name }}" "$stage/"
+          Copy-Item "target/release/${{ matrix.engine_bin_name }}" "$stage/"
+          Copy-Item "LICENSE" "$stage/"
+          Copy-Item "NOTICE" "$stage/"
+          Copy-Item "README.md" "$stage/"
+          if (Test-Path "CHANGELOG.md") { Copy-Item "CHANGELOG.md" "$stage/" }
+          Compress-Archive -Path "$stage/*" -DestinationPath "dist/ttt-${{ matrix.target_name }}.zip" -Force
+          $hash = (Get-FileHash "dist/ttt-${{ matrix.target_name }}.zip" -Algorithm SHA256).Hash.ToLower()
+          "$hash  ttt-${{ matrix.target_name }}.zip" | Out-File -Encoding ascii "dist/ttt-${{ matrix.target_name }}.zip.sha256"
+      - name: Package archive (Unix)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          stage="dist/ttt-${{ matrix.target_name }}"
+          mkdir -p "$stage"
+          cp "target/release/${{ matrix.bin_name }}" "$stage/"
+          cp "target/release/${{ matrix.engine_bin_name }}" "$stage/"
+          cp LICENSE NOTICE README.md "$stage/"
+          [ -f CHANGELOG.md ] && cp CHANGELOG.md "$stage/" || true
+          tar -czf "dist/ttt-${{ matrix.target_name }}.tar.gz" -C dist "ttt-${{ matrix.target_name }}"
+          (cd dist && shasum -a 256 "ttt-${{ matrix.target_name }}.tar.gz" > "ttt-${{ matrix.target_name }}.tar.gz.sha256")
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ttt-${{ matrix.target_name }}
+          path: |
+            dist/ttt-${{ matrix.target_name }}.${{ matrix.archive_ext }}
+            dist/ttt-${{ matrix.target_name }}.${{ matrix.archive_ext }}.sha256
+
+  publish:
+    name: Publish GitHub Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build-release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: release-assets/*

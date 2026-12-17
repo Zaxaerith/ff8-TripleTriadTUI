@@ -1,0 +1,1427 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Triple Triad TUI — Pixel Asset Provenance & DMCA Dual-Track Registry (ADR-014)
+# Auto-synchronized by `python tools/sync_manifest.py`.
+
+[meta]
+schema_version = 1
+format = "px3"
+baseline = "PS1_SLUS_00892"
+ffrk_source_base = "https://www.spriters-resource.com/mobile/finalfantasyrecordkeeper/"
+total_cards = 110
+total_auxiliary = 10
+ready_cards = 110
+ready_auxiliary = 10
+ffrk_coverage_cards = 87
+ps1_adapted_cards = 23
+original_gap_cards = 0
+notes = "Wave 3 full-catalog provenance registry (adapted-ffrk + adapted-ff8-ps1 are DMCA-strippable; original-ttt is GPL-3.0-only)."
+
+[[auxiliary]]
+slug = "card_back"
+category = "ui"
+path = "assets/sprites/ui/card_back.px"
+status = "ready"
+source = "original-ttt"
+dimensions = ["32x40", "16x20"]
+notes = "Classic FFVIII Triple Triad symmetrical filigree & emblem card back"
+
+[[auxiliary]]
+slug = "fire"
+category = "element"
+path = "assets/sprites/elements/fire.px"
+status = "ready"
+source = "original-ttt"
+dimensions = ["8x8"]
+notes = "Fire elemental badge (PS1 element bit 0)"
+
+[[auxiliary]]
+slug = "ice"
+category = "element"
+path = "assets/sprites/elements/ice.px"
+status = "ready"
+source = "original-ttt"
+dimensions = ["8x8"]
+notes = "Ice elemental badge (PS1 element bit 1)"
+
+[[auxiliary]]
+slug = "thunder"
+category = "element"
+path = "assets/sprites/elements/thunder.px"
+status = "ready"
+source = "original-ttt"
+dimensions = ["8x8"]
+notes = "Thunder elemental badge (PS1 element bit 2)"
+
+[[auxiliary]]
+slug = "earth"
+category = "element"
+path = "assets/sprites/elements/earth.px"
+status = "ready"
+source = "original-ttt"
+dimensions = ["8x8"]
+notes = "Earth elemental badge (PS1 element bit 3)"
+
+[[auxiliary]]
+slug = "poison"
+category = "element"
+path = "assets/sprites/elements/poison.px"
+status = "ready"
+source = "original-ttt"
+dimensions = ["8x8"]
+notes = "Poison elemental badge (PS1 element bit 4)"
+
+[[auxiliary]]
+slug = "wind"
+category = "element"
+path = "assets/sprites/elements/wind.px"
+status = "ready"
+source = "original-ttt"
+dimensions = ["8x8"]
+notes = "Wind elemental badge (PS1 element bit 5)"
+
+[[auxiliary]]
+slug = "water"
+category = "element"
+path = "assets/sprites/elements/water.px"
+status = "ready"
+source = "original-ttt"
+dimensions = ["8x8"]
+notes = "Water elemental badge (PS1 element bit 6)"
+
+[[auxiliary]]
+slug = "holy"
+category = "element"
+path = "assets/sprites/elements/holy.px"
+status = "ready"
+source = "original-ttt"
+dimensions = ["8x8"]
+notes = "Holy elemental badge (PS1 element bit 7)"
+
+[[auxiliary]]
+slug = "world_map"
+category = "map"
+path = "assets/sprites/maps/ff8_world.px"
+status = "ready"
+source = "original-ttt"
+dimensions = ["160x90", "96x54"]
+notes = "Original HD 8-region FFVIII world map canvas"
+
+[[cards]]
+id = 0
+slug = "000_geezard"
+name_en = "Geezard"
+level = 1
+category = "monster"
+path = "assets/sprites/cards/000_geezard.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 1
+slug = "001_funguar"
+name_en = "Funguar"
+level = 1
+category = "monster"
+path = "assets/sprites/cards/001_funguar.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 2
+slug = "002_bite_bug"
+name_en = "Bite Bug"
+level = 1
+category = "monster"
+path = "assets/sprites/cards/002_bite_bug.px"
+status = "ready"
+source = "adapted-ff8-ps1"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 3
+slug = "003_red_bat"
+name_en = "Red Bat"
+level = 1
+category = "monster"
+path = "assets/sprites/cards/003_red_bat.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 4
+slug = "004_blobra"
+name_en = "Blobra"
+level = 1
+category = "monster"
+path = "assets/sprites/cards/004_blobra.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 5
+slug = "005_gayla"
+name_en = "Gayla"
+level = 1
+category = "monster"
+path = "assets/sprites/cards/005_gayla.px"
+status = "ready"
+source = "adapted-ff8-ps1"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 6
+slug = "006_gesper"
+name_en = "Gesper"
+level = 1
+category = "monster"
+path = "assets/sprites/cards/006_gesper.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 7
+slug = "007_fastitocalon_f"
+name_en = "Fastitocalon-F"
+level = 1
+category = "monster"
+path = "assets/sprites/cards/007_fastitocalon_f.px"
+status = "ready"
+source = "adapted-ff8-ps1"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 8
+slug = "008_blood_soul"
+name_en = "Blood Soul"
+level = 1
+category = "monster"
+path = "assets/sprites/cards/008_blood_soul.px"
+status = "ready"
+source = "adapted-ff8-ps1"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 9
+slug = "009_caterchipillar"
+name_en = "Caterchipillar"
+level = 1
+category = "monster"
+path = "assets/sprites/cards/009_caterchipillar.px"
+status = "ready"
+source = "adapted-ff8-ps1"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 10
+slug = "010_cockatrice"
+name_en = "Cockatrice"
+level = 1
+category = "monster"
+path = "assets/sprites/cards/010_cockatrice.px"
+status = "ready"
+source = "adapted-ff8-ps1"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 11
+slug = "011_grat"
+name_en = "Grat"
+level = 2
+category = "monster"
+path = "assets/sprites/cards/011_grat.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 12
+slug = "012_buel"
+name_en = "Buel"
+level = 2
+category = "monster"
+path = "assets/sprites/cards/012_buel.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 13
+slug = "013_mesmerize"
+name_en = "Mesmerize"
+level = 2
+category = "monster"
+path = "assets/sprites/cards/013_mesmerize.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 14
+slug = "014_glacial_eye"
+name_en = "Glacial Eye"
+level = 2
+category = "monster"
+path = "assets/sprites/cards/014_glacial_eye.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 15
+slug = "015_belhelmel"
+name_en = "Belhelmel"
+level = 2
+category = "monster"
+path = "assets/sprites/cards/015_belhelmel.px"
+status = "ready"
+source = "adapted-ff8-ps1"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 16
+slug = "016_thrustaevis"
+name_en = "Thrustaevis"
+level = 2
+category = "monster"
+path = "assets/sprites/cards/016_thrustaevis.px"
+status = "ready"
+source = "adapted-ff8-ps1"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 17
+slug = "017_anacondaur"
+name_en = "Anacondaur"
+level = 2
+category = "monster"
+path = "assets/sprites/cards/017_anacondaur.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 18
+slug = "018_creeps"
+name_en = "Creeps"
+level = 2
+category = "monster"
+path = "assets/sprites/cards/018_creeps.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 19
+slug = "019_grendel"
+name_en = "Grendel"
+level = 2
+category = "monster"
+path = "assets/sprites/cards/019_grendel.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 20
+slug = "020_jelleye"
+name_en = "Jelleye"
+level = 2
+category = "monster"
+path = "assets/sprites/cards/020_jelleye.px"
+status = "ready"
+source = "adapted-ff8-ps1"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 21
+slug = "021_grand_mantis"
+name_en = "Grand Mantis"
+level = 2
+category = "monster"
+path = "assets/sprites/cards/021_grand_mantis.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 22
+slug = "022_forbidden"
+name_en = "Forbidden"
+level = 3
+category = "monster"
+path = "assets/sprites/cards/022_forbidden.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 23
+slug = "023_armadodo"
+name_en = "Armadodo"
+level = 3
+category = "monster"
+path = "assets/sprites/cards/023_armadodo.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 24
+slug = "024_tri_face"
+name_en = "Tri-Face"
+level = 3
+category = "monster"
+path = "assets/sprites/cards/024_tri_face.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 25
+slug = "025_fastitocalon"
+name_en = "Fastitocalon"
+level = 3
+category = "monster"
+path = "assets/sprites/cards/025_fastitocalon.px"
+status = "ready"
+source = "adapted-ff8-ps1"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 26
+slug = "026_snow_lion"
+name_en = "Snow Lion"
+level = 3
+category = "monster"
+path = "assets/sprites/cards/026_snow_lion.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 27
+slug = "027_ochu"
+name_en = "Ochu"
+level = 3
+category = "monster"
+path = "assets/sprites/cards/027_ochu.px"
+status = "ready"
+source = "adapted-ff8-ps1"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 28
+slug = "028_sam08g"
+name_en = "SAM08G"
+level = 3
+category = "monster"
+path = "assets/sprites/cards/028_sam08g.px"
+status = "ready"
+source = "adapted-ff8-ps1"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 29
+slug = "029_death_claw"
+name_en = "Death Claw"
+level = 3
+category = "monster"
+path = "assets/sprites/cards/029_death_claw.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 30
+slug = "030_cactuar"
+name_en = "Cactuar"
+level = 3
+category = "monster"
+path = "assets/sprites/cards/030_cactuar.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 31
+slug = "031_tonberry"
+name_en = "Tonberry"
+level = 3
+category = "monster"
+path = "assets/sprites/cards/031_tonberry.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 32
+slug = "032_abyss_worm"
+name_en = "Abyss Worm"
+level = 3
+category = "monster"
+path = "assets/sprites/cards/032_abyss_worm.px"
+status = "ready"
+source = "adapted-ff8-ps1"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 33
+slug = "033_turtapod"
+name_en = "Turtapod"
+level = 4
+category = "monster"
+path = "assets/sprites/cards/033_turtapod.px"
+status = "ready"
+source = "adapted-ff8-ps1"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 34
+slug = "034_vysage"
+name_en = "Vysage"
+level = 4
+category = "monster"
+path = "assets/sprites/cards/034_vysage.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 35
+slug = "035_t_rexaur"
+name_en = "T-Rexaur"
+level = 4
+category = "monster"
+path = "assets/sprites/cards/035_t_rexaur.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 36
+slug = "036_bomb"
+name_en = "Bomb"
+level = 4
+category = "monster"
+path = "assets/sprites/cards/036_bomb.px"
+status = "ready"
+source = "adapted-ff8-ps1"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 37
+slug = "037_blitz"
+name_en = "Blitz"
+level = 4
+category = "monster"
+path = "assets/sprites/cards/037_blitz.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 38
+slug = "038_wendigo"
+name_en = "Wendigo"
+level = 4
+category = "monster"
+path = "assets/sprites/cards/038_wendigo.px"
+status = "ready"
+source = "adapted-ff8-ps1"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 39
+slug = "039_torama"
+name_en = "Torama"
+level = 4
+category = "monster"
+path = "assets/sprites/cards/039_torama.px"
+status = "ready"
+source = "adapted-ff8-ps1"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 40
+slug = "040_imp"
+name_en = "Imp"
+level = 4
+category = "monster"
+path = "assets/sprites/cards/040_imp.px"
+status = "ready"
+source = "adapted-ff8-ps1"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 41
+slug = "041_blue_dragon"
+name_en = "Blue Dragon"
+level = 4
+category = "monster"
+path = "assets/sprites/cards/041_blue_dragon.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 42
+slug = "042_adamantoise"
+name_en = "Adamantoise"
+level = 4
+category = "monster"
+path = "assets/sprites/cards/042_adamantoise.px"
+status = "ready"
+source = "adapted-ff8-ps1"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 43
+slug = "043_hexadragon"
+name_en = "Hexadragon"
+level = 4
+category = "monster"
+path = "assets/sprites/cards/043_hexadragon.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 44
+slug = "044_iron_giant"
+name_en = "Iron Giant"
+level = 5
+category = "monster"
+path = "assets/sprites/cards/044_iron_giant.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 45
+slug = "045_behemoth"
+name_en = "Behemoth"
+level = 5
+category = "monster"
+path = "assets/sprites/cards/045_behemoth.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 46
+slug = "046_chimera"
+name_en = "Chimera"
+level = 5
+category = "monster"
+path = "assets/sprites/cards/046_chimera.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 47
+slug = "047_pupu"
+name_en = "PuPu"
+level = 5
+category = "monster"
+path = "assets/sprites/cards/047_pupu.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 48
+slug = "048_elastoid"
+name_en = "Elastoid"
+level = 5
+category = "monster"
+path = "assets/sprites/cards/048_elastoid.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 49
+slug = "049_gim47n"
+name_en = "GIM47N"
+level = 5
+category = "monster"
+path = "assets/sprites/cards/049_gim47n.px"
+status = "ready"
+source = "adapted-ff8-ps1"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 50
+slug = "050_malboro"
+name_en = "Malboro"
+level = 5
+category = "monster"
+path = "assets/sprites/cards/050_malboro.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 51
+slug = "051_ruby_dragon"
+name_en = "Ruby Dragon"
+level = 5
+category = "monster"
+path = "assets/sprites/cards/051_ruby_dragon.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 52
+slug = "052_elnoyle"
+name_en = "Elnoyle"
+level = 5
+category = "monster"
+path = "assets/sprites/cards/052_elnoyle.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 53
+slug = "053_tonberry_king"
+name_en = "Tonberry King"
+level = 5
+category = "monster"
+path = "assets/sprites/cards/053_tonberry_king.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 54
+slug = "054_wedge_biggs"
+name_en = "Wedge, Biggs"
+level = 5
+category = "monster"
+path = "assets/sprites/cards/054_wedge_biggs.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 55
+slug = "055_fujin_raijin"
+name_en = "Fujin, Raijin"
+level = 6
+category = "boss"
+path = "assets/sprites/cards/055_fujin_raijin.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 56
+slug = "056_elvoret"
+name_en = "Elvoret"
+level = 6
+category = "boss"
+path = "assets/sprites/cards/056_elvoret.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 57
+slug = "057_x_atm092"
+name_en = "X-ATM092"
+level = 6
+category = "boss"
+path = "assets/sprites/cards/057_x_atm092.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 58
+slug = "058_granaldo"
+name_en = "Granaldo"
+level = 6
+category = "boss"
+path = "assets/sprites/cards/058_granaldo.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 59
+slug = "059_gerogero"
+name_en = "Gerogero"
+level = 6
+category = "boss"
+path = "assets/sprites/cards/059_gerogero.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 60
+slug = "060_iguion"
+name_en = "Iguion"
+level = 6
+category = "boss"
+path = "assets/sprites/cards/060_iguion.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 61
+slug = "061_abadon"
+name_en = "Abadon"
+level = 6
+category = "boss"
+path = "assets/sprites/cards/061_abadon.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 62
+slug = "062_trauma"
+name_en = "Trauma"
+level = 6
+category = "boss"
+path = "assets/sprites/cards/062_trauma.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 63
+slug = "063_oilboyle"
+name_en = "Oilboyle"
+level = 6
+category = "boss"
+path = "assets/sprites/cards/063_oilboyle.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 64
+slug = "064_shumi_tribe"
+name_en = "Shumi Tribe"
+level = 6
+category = "boss"
+path = "assets/sprites/cards/064_shumi_tribe.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 65
+slug = "065_krysta"
+name_en = "Krysta"
+level = 6
+category = "boss"
+path = "assets/sprites/cards/065_krysta.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 66
+slug = "066_propagator"
+name_en = "Propagator"
+level = 7
+category = "boss"
+path = "assets/sprites/cards/066_propagator.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 67
+slug = "067_jumbo_cactuar"
+name_en = "Jumbo Cactuar"
+level = 7
+category = "boss"
+path = "assets/sprites/cards/067_jumbo_cactuar.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 68
+slug = "068_tri_point"
+name_en = "Tri-Point"
+level = 7
+category = "boss"
+path = "assets/sprites/cards/068_tri_point.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 69
+slug = "069_gargantua"
+name_en = "Gargantua"
+level = 7
+category = "boss"
+path = "assets/sprites/cards/069_gargantua.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 70
+slug = "070_mobile_type_8"
+name_en = "Mobile Type 8"
+level = 7
+category = "boss"
+path = "assets/sprites/cards/070_mobile_type_8.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 71
+slug = "071_sphinxara"
+name_en = "Sphinxara"
+level = 7
+category = "boss"
+path = "assets/sprites/cards/071_sphinxara.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 72
+slug = "072_tiamat"
+name_en = "Tiamat"
+level = 7
+category = "boss"
+path = "assets/sprites/cards/072_tiamat.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 73
+slug = "073_bgh251f2"
+name_en = "BGH251F2"
+level = 7
+category = "boss"
+path = "assets/sprites/cards/073_bgh251f2.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 74
+slug = "074_red_giant"
+name_en = "Red Giant"
+level = 7
+category = "boss"
+path = "assets/sprites/cards/074_red_giant.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 75
+slug = "075_catoblepas"
+name_en = "Catoblepas"
+level = 7
+category = "boss"
+path = "assets/sprites/cards/075_catoblepas.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 76
+slug = "076_ultima_weapon"
+name_en = "Ultima Weapon"
+level = 7
+category = "boss"
+path = "assets/sprites/cards/076_ultima_weapon.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 77
+slug = "077_chubby_chocobo"
+name_en = "Chubby Chocobo"
+level = 8
+category = "gf"
+path = "assets/sprites/cards/077_chubby_chocobo.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 78
+slug = "078_angelo"
+name_en = "Angelo"
+level = 8
+category = "gf"
+path = "assets/sprites/cards/078_angelo.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 79
+slug = "079_gilgamesh"
+name_en = "Gilgamesh"
+level = 8
+category = "gf"
+path = "assets/sprites/cards/079_gilgamesh.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 80
+slug = "080_minimog"
+name_en = "MiniMog"
+level = 8
+category = "gf"
+path = "assets/sprites/cards/080_minimog.px"
+status = "ready"
+source = "adapted-ff8-ps1"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 81
+slug = "081_chicobo"
+name_en = "Chicobo"
+level = 8
+category = "gf"
+path = "assets/sprites/cards/081_chicobo.px"
+status = "ready"
+source = "adapted-ff8-ps1"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 82
+slug = "082_quezacotl"
+name_en = "Quezacotl"
+level = 8
+category = "gf"
+path = "assets/sprites/cards/082_quezacotl.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 83
+slug = "083_shiva"
+name_en = "Shiva"
+level = 8
+category = "gf"
+path = "assets/sprites/cards/083_shiva.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 84
+slug = "084_ifrit"
+name_en = "Ifrit"
+level = 8
+category = "gf"
+path = "assets/sprites/cards/084_ifrit.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 85
+slug = "085_siren"
+name_en = "Siren"
+level = 8
+category = "gf"
+path = "assets/sprites/cards/085_siren.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 86
+slug = "086_sacred"
+name_en = "Sacred"
+level = 8
+category = "gf"
+path = "assets/sprites/cards/086_sacred.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 87
+slug = "087_minotaur"
+name_en = "Minotaur"
+level = 8
+category = "gf"
+path = "assets/sprites/cards/087_minotaur.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 88
+slug = "088_carbuncle"
+name_en = "Carbuncle"
+level = 9
+category = "gf"
+path = "assets/sprites/cards/088_carbuncle.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 89
+slug = "089_diablos"
+name_en = "Diablos"
+level = 9
+category = "gf"
+path = "assets/sprites/cards/089_diablos.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 90
+slug = "090_leviathan"
+name_en = "Leviathan"
+level = 9
+category = "gf"
+path = "assets/sprites/cards/090_leviathan.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 91
+slug = "091_odin"
+name_en = "Odin"
+level = 9
+category = "gf"
+path = "assets/sprites/cards/091_odin.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 92
+slug = "092_pandemona"
+name_en = "Pandemona"
+level = 9
+category = "gf"
+path = "assets/sprites/cards/092_pandemona.px"
+status = "ready"
+source = "adapted-ff8-ps1"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 93
+slug = "093_cerberus"
+name_en = "Cerberus"
+level = 9
+category = "gf"
+path = "assets/sprites/cards/093_cerberus.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 94
+slug = "094_alexander"
+name_en = "Alexander"
+level = 9
+category = "gf"
+path = "assets/sprites/cards/094_alexander.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 95
+slug = "095_phoenix"
+name_en = "Phoenix"
+level = 9
+category = "gf"
+path = "assets/sprites/cards/095_phoenix.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 96
+slug = "096_bahamut"
+name_en = "Bahamut"
+level = 9
+category = "gf"
+path = "assets/sprites/cards/096_bahamut.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 97
+slug = "097_doomtrain"
+name_en = "Doomtrain"
+level = 9
+category = "gf"
+path = "assets/sprites/cards/097_doomtrain.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 98
+slug = "098_eden"
+name_en = "Eden"
+level = 9
+category = "gf"
+path = "assets/sprites/cards/098_eden.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 99
+slug = "099_ward"
+name_en = "Ward"
+level = 10
+category = "character"
+path = "assets/sprites/cards/099_ward.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 100
+slug = "100_kiros"
+name_en = "Kiros"
+level = 10
+category = "character"
+path = "assets/sprites/cards/100_kiros.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 101
+slug = "101_laguna"
+name_en = "Laguna"
+level = 10
+category = "character"
+path = "assets/sprites/cards/101_laguna.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 102
+slug = "102_selphie"
+name_en = "Selphie"
+level = 10
+category = "character"
+path = "assets/sprites/cards/102_selphie.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 103
+slug = "103_quistis"
+name_en = "Quistis"
+level = 10
+category = "character"
+path = "assets/sprites/cards/103_quistis.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 104
+slug = "104_irvine"
+name_en = "Irvine"
+level = 10
+category = "character"
+path = "assets/sprites/cards/104_irvine.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 105
+slug = "105_zell"
+name_en = "Zell"
+level = 10
+category = "character"
+path = "assets/sprites/cards/105_zell.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 106
+slug = "106_rinoa"
+name_en = "Rinoa"
+level = 10
+category = "character"
+path = "assets/sprites/cards/106_rinoa.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 107
+slug = "107_edea"
+name_en = "Edea"
+level = 10
+category = "character"
+path = "assets/sprites/cards/107_edea.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 108
+slug = "108_seifer"
+name_en = "Seifer"
+level = 10
+category = "character"
+path = "assets/sprites/cards/108_seifer.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"
+
+[[cards]]
+id = 109
+slug = "109_squall"
+name_en = "Squall"
+level = 10
+category = "character"
+path = "assets/sprites/cards/109_squall.px"
+status = "ready"
+source = "adapted-ffrk"
+dimensions = ["32x40", "16x20"]
+notes = "Original TTT sprite"

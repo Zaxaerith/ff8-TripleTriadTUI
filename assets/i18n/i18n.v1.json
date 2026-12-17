@@ -1,0 +1,2499 @@
+{
+  "schema_version": 1,
+  "locales": [
+    "zh-Hans",
+    "zh-Hant",
+    "en",
+    "ja"
+  ],
+  "cards": {
+    "0": {
+      "zh-Hans": "基扎德",
+      "zh-Hant": "基札德",
+      "en": "Geezard",
+      "ja": "ハウリザード"
+    },
+    "1": {
+      "zh-Hans": "魔菇",
+      "zh-Hant": "魔菇",
+      "en": "Funguar",
+      "ja": "フンゴオンゴ"
+    },
+    "2": {
+      "zh-Hans": "巨颚虫",
+      "zh-Hant": "巨顎蟲",
+      "en": "Bite Bug",
+      "ja": "バイトバグ"
+    },
+    "3": {
+      "zh-Hans": "赤蝠",
+      "zh-Hant": "赤蝠",
+      "en": "Red Bat",
+      "ja": "レッドマウス"
+    },
+    "4": {
+      "zh-Hans": "布洛布拉",
+      "zh-Hant": "布洛布拉",
+      "en": "Blobra",
+      "ja": "プリヌラ"
+    },
+    "5": {
+      "zh-Hans": "盖拉",
+      "zh-Hant": "蓋拉",
+      "en": "Gayla",
+      "ja": "ゲイラ"
+    },
+    "6": {
+      "zh-Hans": "盖斯帕",
+      "zh-Hant": "蓋斯帕",
+      "en": "Gesper",
+      "ja": "ゲスパー"
+    },
+    "7": {
+      "zh-Hans": "伪福卡洛",
+      "zh-Hant": "偽福卡洛",
+      "en": "Fastitocalon-F",
+      "ja": "フォカロルフェイク"
+    },
+    "8": {
+      "zh-Hans": "血魂",
+      "zh-Hant": "血魂",
+      "en": "Blood Soul",
+      "ja": "ブラットソウル"
+    },
+    "9": {
+      "zh-Hans": "毛毛虫怪",
+      "zh-Hant": "毛毛蟲怪",
+      "en": "Caterchipillar",
+      "ja": "ケダチク"
+    },
+    "10": {
+      "zh-Hans": "蛇鸡兽",
+      "zh-Hant": "蛇雞獸",
+      "en": "Cockatrice",
+      "ja": "コカトリス"
+    },
+    "11": {
+      "zh-Hans": "食人草",
+      "zh-Hant": "食人草",
+      "en": "Grat",
+      "ja": "グラット"
+    },
+    "12": {
+      "zh-Hans": "布埃尔",
+      "zh-Hant": "布埃爾",
+      "en": "Buel",
+      "ja": "ブエル"
+    },
+    "13": {
+      "zh-Hans": "刀角兽",
+      "zh-Hant": "刀角獸",
+      "en": "Mesmerize",
+      "ja": "メズマライズ"
+    },
+    "14": {
+      "zh-Hans": "冰结之眼",
+      "zh-Hant": "冰結之眼",
+      "en": "Glacial Eye",
+      "ja": "グヘイスアイ"
+    },
+    "15": {
+      "zh-Hans": "假面妖",
+      "zh-Hant": "假面妖",
+      "en": "Belhelmel",
+      "ja": "ベルヘルメルヘル"
+    },
+    "16": {
+      "zh-Hans": "冲击隼",
+      "zh-Hant": "衝擊隼",
+      "en": "Thrustaevis",
+      "ja": "スラストエイビス"
+    },
+    "17": {
+      "zh-Hans": "森蟒",
+      "zh-Hant": "森蟒",
+      "en": "Anacondaur",
+      "ja": "ヘッジヴァイパー"
+    },
+    "18": {
+      "zh-Hans": "暗影怪",
+      "zh-Hant": "暗影怪",
+      "en": "Creeps",
+      "ja": "クリープス"
+    },
+    "19": {
+      "zh-Hans": "格伦德尔",
+      "zh-Hant": "格倫德爾",
+      "en": "Grendel",
+      "ja": "グレンデル"
+    },
+    "20": {
+      "zh-Hans": "胶质之眼",
+      "zh-Hant": "膠質之眼",
+      "en": "Jelleye",
+      "ja": "ダブルハガー"
+    },
+    "21": {
+      "zh-Hans": "巨型螳螂",
+      "zh-Hant": "巨型螳螂",
+      "en": "Grand Mantis",
+      "ja": "グランデアーロ"
+    },
+    "22": {
+      "zh-Hans": "亡灵战士",
+      "zh-Hant": "亡靈戰士",
+      "en": "Forbidden",
+      "ja": "ライフフォビドン"
+    },
+    "23": {
+      "zh-Hans": "甲壳兽",
+      "zh-Hant": "甲殼獸",
+      "en": "Armadodo",
+      "ja": "エサンスーシ"
+    },
+    "24": {
+      "zh-Hans": "三面兽",
+      "zh-Hant": "三面獸",
+      "en": "Tri-Face",
+      "ja": "トライフェイス"
+    },
+    "25": {
+      "zh-Hans": "福卡洛",
+      "zh-Hant": "福卡洛",
+      "en": "Fastitocalon",
+      "ja": "フォカロル"
+    },
+    "26": {
+      "zh-Hans": "雪狮",
+      "zh-Hant": "雪獅",
+      "en": "Snow Lion",
+      "ja": "ゴージュシール"
+    },
+    "27": {
+      "zh-Hans": "奥丘",
+      "zh-Hant": "奧丘",
+      "en": "Ochu",
+      "ja": "オチュー"
+    },
+    "28": {
+      "zh-Hans": "SAM08G",
+      "zh-Hant": "SAM08G",
+      "en": "SAM08G",
+      "ja": "SAM08G"
+    },
+    "29": {
+      "zh-Hans": "死神之爪",
+      "zh-Hant": "死神之爪",
+      "en": "Death Claw",
+      "ja": "ワイルドフック"
+    },
+    "30": {
+      "zh-Hans": "仙人掌怪",
+      "zh-Hant": "仙人掌怪",
+      "en": "Cactuar",
+      "ja": "サボテンダー"
+    },
+    "31": {
+      "zh-Hans": "冬贝利",
+      "zh-Hant": "冬貝利",
+      "en": "Tonberry",
+      "ja": "トンベリ"
+    },
+    "32": {
+      "zh-Hans": "深渊蠕虫",
+      "zh-Hant": "深淵蠕蟲",
+      "en": "Abyss Worm",
+      "ja": "アビスウォーム"
+    },
+    "33": {
+      "zh-Hans": "石榴龟",
+      "zh-Hant": "石榴龜",
+      "en": "Turtapod",
+      "ja": "グラナトゥム"
+    },
+    "34": {
+      "zh-Hans": "神仆之颜",
+      "zh-Hant": "神僕之顏",
+      "en": "Vysage",
+      "ja": "バイセージ・ハンズ"
+    },
+    "35": {
+      "zh-Hans": "暴龙",
+      "zh-Hant": "暴龍",
+      "en": "T-Rexaur",
+      "ja": "アルケオダイノス"
+    },
+    "36": {
+      "zh-Hans": "爆弹怪",
+      "zh-Hant": "爆彈怪",
+      "en": "Bomb",
+      "ja": "ボム"
+    },
+    "37": {
+      "zh-Hans": "雷电剑士",
+      "zh-Hant": "雷電劍士",
+      "en": "Blitz",
+      "ja": "ブリッツ"
+    },
+    "38": {
+      "zh-Hans": "温迪戈",
+      "zh-Hant": "溫迪戈",
+      "en": "Wendigo",
+      "ja": "ウェンディゴ"
+    },
+    "39": {
+      "zh-Hans": "魔豹",
+      "zh-Hant": "魔豹",
+      "en": "Torama",
+      "ja": "クアール"
+    },
+    "40": {
+      "zh-Hans": "小恶魔",
+      "zh-Hant": "小惡魔",
+      "en": "Imp",
+      "ja": "ガルキマセラ"
+    },
+    "41": {
+      "zh-Hans": "青龙",
+      "zh-Hant": "青龍",
+      "en": "Blue Dragon",
+      "ja": "ドラゴンイゾルデ"
+    },
+    "42": {
+      "zh-Hans": "精金龟",
+      "zh-Hant": "精金龜",
+      "en": "Adamantoise",
+      "ja": "アダマンタイマイ"
+    },
+    "43": {
+      "zh-Hans": "熔岩龙",
+      "zh-Hant": "熔岩龍",
+      "en": "Hexadragon",
+      "ja": "メルトドラゴン"
+    },
+    "44": {
+      "zh-Hans": "铁巨人",
+      "zh-Hant": "鐵巨人",
+      "en": "Iron Giant",
+      "ja": "鉄巨人"
+    },
+    "45": {
+      "zh-Hans": "贝希摩斯",
+      "zh-Hant": "貝希摩斯",
+      "en": "Behemoth",
+      "ja": "ベヒーモス"
+    },
+    "46": {
+      "zh-Hans": "奇美拉",
+      "zh-Hant": "奇美拉",
+      "en": "Chimera",
+      "ja": "キマイラブレイン"
+    },
+    "47": {
+      "zh-Hans": "普普",
+      "zh-Hant": "普普",
+      "en": "PuPu",
+      "ja": "コヨコヨ"
+    },
+    "48": {
+      "zh-Hans": "机械异兽",
+      "zh-Hant": "機械異獸",
+      "en": "Elastoid",
+      "ja": "インビンシブル"
+    },
+    "49": {
+      "zh-Hans": "GIM47N",
+      "zh-Hant": "GIM47N",
+      "en": "GIM47N",
+      "ja": "GIM47N"
+    },
+    "50": {
+      "zh-Hans": "魔界花",
+      "zh-Hant": "魔界花",
+      "en": "Malboro",
+      "ja": "モルボル"
+    },
+    "51": {
+      "zh-Hans": "红宝石龙",
+      "zh-Hant": "紅寶石龍",
+      "en": "Ruby Dragon",
+      "ja": "ルブルムドラゴン"
+    },
+    "52": {
+      "zh-Hans": "艾尔诺依尔",
+      "zh-Hant": "艾爾諾依爾",
+      "en": "Elnoyle",
+      "ja": "エルノーイル"
+    },
+    "53": {
+      "zh-Hans": "冬贝利王",
+      "zh-Hant": "冬貝利王",
+      "en": "Tonberry King",
+      "ja": "トンベリキング"
+    },
+    "54": {
+      "zh-Hans": "威吉与比格斯",
+      "zh-Hant": "威吉與比格斯",
+      "en": "Wedge, Biggs",
+      "ja": "ウェッジ・ビッグス"
+    },
+    "55": {
+      "zh-Hans": "风神与雷神",
+      "zh-Hant": "風神與雷神",
+      "en": "Fujin, Raijin",
+      "ja": "風神・雷神"
+    },
+    "56": {
+      "zh-Hans": "艾尔维奥雷",
+      "zh-Hant": "艾爾維奧雷",
+      "en": "Elvoret",
+      "ja": "エルヴィオレ"
+    },
+    "57": {
+      "zh-Hans": "X-ATM092",
+      "zh-Hant": "X-ATM092",
+      "en": "X-ATM092",
+      "ja": "X-ATM092"
+    },
+    "58": {
+      "zh-Hans": "格拉纳尔多",
+      "zh-Hant": "格拉納爾多",
+      "en": "Granaldo",
+      "ja": "グラナルド"
+    },
+    "59": {
+      "zh-Hans": "格罗格罗",
+      "zh-Hant": "格羅格羅",
+      "en": "Gerogero",
+      "ja": "ナムタル・ウトク"
+    },
+    "60": {
+      "zh-Hans": "伊古翁",
+      "zh-Hant": "伊古翁",
+      "en": "Iguion",
+      "ja": "シュメルケ"
+    },
+    "61": {
+      "zh-Hans": "亚巴顿",
+      "zh-Hant": "亞巴頓",
+      "en": "Abadon",
+      "ja": "アバドン"
+    },
+    "62": {
+      "zh-Hans": "创伤巨像",
+      "zh-Hant": "創傷巨像",
+      "en": "Trauma",
+      "ja": "ドルメン"
+    },
+    "63": {
+      "zh-Hans": "食油兽",
+      "zh-Hant": "食油獸",
+      "en": "Oilboyle",
+      "ja": "オイルシッパー"
+    },
+    "64": {
+      "zh-Hans": "舒密族",
+      "zh-Hant": "舒密族",
+      "en": "Shumi Tribe",
+      "ja": "シュミ族"
+    },
+    "65": {
+      "zh-Hans": "寒晶兽",
+      "zh-Hant": "寒晶獸",
+      "en": "Krysta",
+      "ja": "コキュートス"
+    },
+    "66": {
+      "zh-Hans": "繁殖体",
+      "zh-Hant": "繁殖體",
+      "en": "Propagator",
+      "ja": "プロパゲーター"
+    },
+    "67": {
+      "zh-Hans": "巨大仙人掌",
+      "zh-Hant": "巨大仙人掌",
+      "en": "Jumbo Cactuar",
+      "ja": "ジャボテンダー"
+    },
+    "68": {
+      "zh-Hans": "三锋龙",
+      "zh-Hant": "三鋒龍",
+      "en": "Tri-Point",
+      "ja": "トライエッジ"
+    },
+    "69": {
+      "zh-Hans": "卡冈都亚",
+      "zh-Hant": "卡岡都亞",
+      "en": "Gargantua",
+      "ja": "ガルガンチュア"
+    },
+    "70": {
+      "zh-Hans": "机动兵器8型",
+      "zh-Hant": "機動兵器8型",
+      "en": "Mobile Type 8",
+      "ja": "機動兵器8型BIS"
+    },
+    "71": {
+      "zh-Hans": "斯芬克萨拉",
+      "zh-Hant": "斯芬克薩拉",
+      "en": "Sphinxara",
+      "ja": "アンドロ"
+    },
+    "72": {
+      "zh-Hans": "提亚马特",
+      "zh-Hant": "提亞馬特",
+      "en": "Tiamat",
+      "ja": "ティアマト"
+    },
+    "73": {
+      "zh-Hans": "BGH251F2",
+      "zh-Hant": "BGH251F2",
+      "en": "BGH251F2",
+      "ja": "BGH251F2"
+    },
+    "74": {
+      "zh-Hans": "赤铁巨人",
+      "zh-Hant": "赤鐵巨人",
+      "en": "Red Giant",
+      "ja": "ウルフラマイター"
+    },
+    "75": {
+      "zh-Hans": "卡托布莱帕斯",
+      "zh-Hant": "卡托布萊帕斯",
+      "en": "Catoblepas",
+      "ja": "カトブレパス"
+    },
+    "76": {
+      "zh-Hans": "究极兵器",
+      "zh-Hant": "究極兵器",
+      "en": "Ultima Weapon",
+      "ja": "アルテマウェポン"
+    },
+    "77": {
+      "zh-Hans": "胖陆行鸟",
+      "zh-Hant": "胖陸行鳥",
+      "en": "Chubby Chocobo",
+      "ja": "デブチョコボ"
+    },
+    "78": {
+      "zh-Hans": "安杰洛",
+      "zh-Hant": "安潔洛",
+      "en": "Angelo",
+      "ja": "アンジェロ"
+    },
+    "79": {
+      "zh-Hans": "吉尔伽美什",
+      "zh-Hant": "吉爾伽美什",
+      "en": "Gilgamesh",
+      "ja": "ギルガメッシュ"
+    },
+    "80": {
+      "zh-Hans": "小莫古利",
+      "zh-Hant": "小莫古利",
+      "en": "MiniMog",
+      "ja": "コモーグリ"
+    },
+    "81": {
+      "zh-Hans": "小陆行鸟",
+      "zh-Hant": "小陸行鳥",
+      "en": "Chicobo",
+      "ja": "コチョコボ"
+    },
+    "82": {
+      "zh-Hans": "羽蛇神",
+      "zh-Hant": "羽蛇神",
+      "en": "Quezacotl",
+      "ja": "ケツァクウァトル"
+    },
+    "83": {
+      "zh-Hans": "希瓦",
+      "zh-Hant": "濕婆",
+      "en": "Shiva",
+      "ja": "シヴァ"
+    },
+    "84": {
+      "zh-Hans": "伊弗利特",
+      "zh-Hant": "伊弗利特",
+      "en": "Ifrit",
+      "ja": "イフリート"
+    },
+    "85": {
+      "zh-Hans": "塞壬",
+      "zh-Hant": "賽蓮",
+      "en": "Siren",
+      "ja": "セイレーン"
+    },
+    "86": {
+      "zh-Hans": "塞克雷特",
+      "zh-Hant": "塞克雷特",
+      "en": "Sacred",
+      "ja": "セクレト"
+    },
+    "87": {
+      "zh-Hans": "米诺陶斯",
+      "zh-Hant": "米諾陶斯",
+      "en": "Minotaur",
+      "ja": "ミノタウロス"
+    },
+    "88": {
+      "zh-Hans": "卡邦库尔",
+      "zh-Hant": "卡邦庫爾",
+      "en": "Carbuncle",
+      "ja": "カーバンクル"
+    },
+    "89": {
+      "zh-Hans": "迪亚波罗斯",
+      "zh-Hant": "迪亞波羅斯",
+      "en": "Diablos",
+      "ja": "ディアボロス"
+    },
+    "90": {
+      "zh-Hans": "利维坦",
+      "zh-Hant": "利維坦",
+      "en": "Leviathan",
+      "ja": "リヴァイアサン"
+    },
+    "91": {
+      "zh-Hans": "奥丁",
+      "zh-Hant": "奧丁",
+      "en": "Odin",
+      "ja": "オーディン"
+    },
+    "92": {
+      "zh-Hans": "潘德莫尼姆",
+      "zh-Hant": "潘德莫尼姆",
+      "en": "Pandemona",
+      "ja": "パンデモニウム"
+    },
+    "93": {
+      "zh-Hans": "刻耳柏洛斯",
+      "zh-Hant": "刻耳柏洛斯",
+      "en": "Cerberus",
+      "ja": "ケルベロス"
+    },
+    "94": {
+      "zh-Hans": "亚历山大",
+      "zh-Hant": "亞歷山大",
+      "en": "Alexander",
+      "ja": "アレクサンダー"
+    },
+    "95": {
+      "zh-Hans": "凤凰",
+      "zh-Hant": "鳳凰",
+      "en": "Phoenix",
+      "ja": "フェニックス"
+    },
+    "96": {
+      "zh-Hans": "巴哈姆特",
+      "zh-Hant": "巴哈姆特",
+      "en": "Bahamut",
+      "ja": "バハムート"
+    },
+    "97": {
+      "zh-Hans": "魔列车",
+      "zh-Hant": "魔列車",
+      "en": "Doomtrain",
+      "ja": "グラシャラボラス"
+    },
+    "98": {
+      "zh-Hans": "伊甸",
+      "zh-Hant": "伊甸",
+      "en": "Eden",
+      "ja": "エデン"
+    },
+    "99": {
+      "zh-Hans": "沃德",
+      "zh-Hant": "沃德",
+      "en": "Ward",
+      "ja": "ウォード"
+    },
+    "100": {
+      "zh-Hans": "奇洛斯",
+      "zh-Hant": "奇洛斯",
+      "en": "Kiros",
+      "ja": "キロス"
+    },
+    "101": {
+      "zh-Hans": "拉格纳",
+      "zh-Hant": "拉格納",
+      "en": "Laguna",
+      "ja": "ラグナ"
+    },
+    "102": {
+      "zh-Hans": "塞尔菲",
+      "zh-Hant": "塞爾菲",
+      "en": "Selphie",
+      "ja": "セルフィー"
+    },
+    "103": {
+      "zh-Hans": "奎斯提斯",
+      "zh-Hant": "葵絲蒂絲",
+      "en": "Quistis",
+      "ja": "キスティス"
+    },
+    "104": {
+      "zh-Hans": "尔威",
+      "zh-Hant": "爾威",
+      "en": "Irvine",
+      "ja": "アーヴァイン"
+    },
+    "105": {
+      "zh-Hans": "泽尔",
+      "zh-Hant": "澤爾",
+      "en": "Zell",
+      "ja": "ゼル"
+    },
+    "106": {
+      "zh-Hans": "莉诺雅",
+      "zh-Hant": "莉諾雅",
+      "en": "Rinoa",
+      "ja": "リノア"
+    },
+    "107": {
+      "zh-Hans": "伊迪雅",
+      "zh-Hant": "伊迪雅",
+      "en": "Edea",
+      "ja": "イデア"
+    },
+    "108": {
+      "zh-Hans": "塞法",
+      "zh-Hant": "賽法",
+      "en": "Seifer",
+      "ja": "サイファー"
+    },
+    "109": {
+      "zh-Hans": "斯考尔",
+      "zh-Hant": "史克爾",
+      "en": "Squall",
+      "ja": "スコール"
+    }
+  },
+  "regions": {
+    "balamb": {
+      "zh-Hans": "巴拉姆",
+      "zh-Hant": "巴蘭姆",
+      "en": "Balamb",
+      "ja": "バラム"
+    },
+    "galbadia": {
+      "zh-Hans": "加尔巴迪亚",
+      "zh-Hant": "加爾巴迪亞",
+      "en": "Galbadia",
+      "ja": "ガルバディア"
+    },
+    "dollet": {
+      "zh-Hans": "多雷特",
+      "zh-Hant": "多雷特",
+      "en": "Dollet",
+      "ja": "ドール"
+    },
+    "fh": {
+      "zh-Hans": "渔夫地平线",
+      "zh-Hant": "漁夫地平線",
+      "en": "Fisherman's Horizon",
+      "ja": "フィッシャーマンズ・ホライズン"
+    },
+    "trabia": {
+      "zh-Hans": "特拉比亚",
+      "zh-Hant": "特拉比亞",
+      "en": "Trabia",
+      "ja": "トラビア"
+    },
+    "centra": {
+      "zh-Hans": "森特拉",
+      "zh-Hant": "森特拉",
+      "en": "Centra",
+      "ja": "セントラ"
+    },
+    "esthar": {
+      "zh-Hans": "埃斯塔",
+      "zh-Hant": "埃斯塔",
+      "en": "Esthar",
+      "ja": "エスタ"
+    },
+    "lunar": {
+      "zh-Hans": "月球基地",
+      "zh-Hant": "月球基地",
+      "en": "Lunar",
+      "ja": "ルナ"
+    }
+  },
+  "sublocations": {
+    "balamb_garden": {
+      "zh-Hans": "巴拉姆学园",
+      "zh-Hant": "巴蘭姆學園",
+      "en": "Balamb Garden",
+      "ja": "バラムガーデン"
+    },
+    "balamb_town": {
+      "zh-Hans": "巴拉姆镇",
+      "zh-Hant": "巴蘭姆鎮",
+      "en": "Balamb Town",
+      "ja": "バラムの街"
+    },
+    "fire_cavern": {
+      "zh-Hans": "炎之洞窟",
+      "zh-Hant": "炎之洞窟",
+      "en": "Fire Cavern",
+      "ja": "炎の洞窟"
+    },
+    "timber": {
+      "zh-Hans": "汀巴",
+      "zh-Hant": "汀巴",
+      "en": "Timber",
+      "ja": "ティンバー"
+    },
+    "galbadia_garden": {
+      "zh-Hans": "加尔巴迪亚学园",
+      "zh-Hant": "加爾巴迪亞學園",
+      "en": "Galbadia Garden",
+      "ja": "ガルバディアガーデン"
+    },
+    "deling_city": {
+      "zh-Hans": "德林市",
+      "zh-Hant": "德林市",
+      "en": "Deling City",
+      "ja": "デリングシティ"
+    },
+    "d_district_prison": {
+      "zh-Hans": "D区监狱",
+      "zh-Hant": "D區監獄",
+      "en": "D-District Prison",
+      "ja": "D地区収容所"
+    },
+    "white_seed_ship": {
+      "zh-Hans": "白SeeD船",
+      "zh-Hant": "白SeeD船",
+      "en": "White SeeD Ship",
+      "ja": "白いSeeDの船"
+    },
+    "tomb_of_unknown_king": {
+      "zh-Hans": "无名王之墓",
+      "zh-Hant": "無名王之墓",
+      "en": "Tomb of the Unknown King",
+      "ja": "名もなき王の墓"
+    },
+    "dollet_town": {
+      "zh-Hans": "多雷特镇",
+      "zh-Hant": "多雷特鎮",
+      "en": "Dollet Town",
+      "ja": "ドールの街"
+    },
+    "dollet_pub": {
+      "zh-Hans": "多雷特酒馆与画师之家",
+      "zh-Hant": "多雷特酒館與畫師之家",
+      "en": "Dollet Pub & Artist's House",
+      "ja": "ドールパブ・画家の家"
+    },
+    "fh_town": {
+      "zh-Hans": "渔夫地平线",
+      "zh-Hant": "漁夫地平線",
+      "en": "Fisherman's Horizon",
+      "ja": "F.H."
+    },
+    "trabia_garden": {
+      "zh-Hans": "特拉比亚学园",
+      "zh-Hant": "特拉比亞學園",
+      "en": "Trabia Garden",
+      "ja": "トラビアガーデン"
+    },
+    "shumi_village": {
+      "zh-Hans": "舒密村",
+      "zh-Hant": "舒密村",
+      "en": "Shumi Village",
+      "ja": "シュミ族の村"
+    },
+    "chocobo_sanctuary": {
+      "zh-Hans": "陆行鸟圣域",
+      "zh-Hant": "陸行鳥聖域",
+      "en": "Chocobo Sanctuary",
+      "ja": "チョコボの聖域"
+    },
+    "winhill": {
+      "zh-Hans": "温希尔",
+      "zh-Hant": "溫希爾",
+      "en": "Winhill",
+      "ja": "ウィンヒル"
+    },
+    "edeas_house": {
+      "zh-Hans": "伊迪雅之家",
+      "zh-Hant": "伊迪雅之家",
+      "en": "Edea's House",
+      "ja": "イデアの家"
+    },
+    "chocobo_forest": {
+      "zh-Hans": "孤独陆行鸟森林",
+      "zh-Hant": "孤獨陸行鳥森林",
+      "en": "Chocobo Forest of Solitude",
+      "ja": "孤独なチョコボの森"
+    },
+    "centra_ruins": {
+      "zh-Hans": "森特拉遗迹",
+      "zh-Hant": "森特拉遺跡",
+      "en": "Centra Ruins",
+      "ja": "セントラ遺跡"
+    },
+    "seaside_station": {
+      "zh-Hans": "海滨车站",
+      "zh-Hant": "海濱車站",
+      "en": "Seaside Station",
+      "ja": "海岸の駅"
+    },
+    "esthar_city": {
+      "zh-Hans": "埃斯塔城",
+      "zh-Hant": "埃斯塔城",
+      "en": "Esthar City",
+      "ja": "エスタ市街"
+    },
+    "deep_sea_research_center": {
+      "zh-Hans": "深海研究中心",
+      "zh-Hant": "深海研究中心",
+      "en": "Deep Sea Research Center",
+      "ja": "海洋探査人工島"
+    },
+    "ragnarok_airship": {
+      "zh-Hans": "拉格纳洛克号飞空艇",
+      "zh-Hant": "拉格納洛克號飛空艇",
+      "en": "Ragnarok Airship",
+      "ja": "飛空艇ラグナロク"
+    },
+    "lunar_gate": {
+      "zh-Hans": "月球之门",
+      "zh-Hant": "月球之門",
+      "en": "Lunar Gate",
+      "ja": "ルナゲート"
+    },
+    "lunar_base": {
+      "zh-Hans": "月球基地",
+      "zh-Hant": "月球基地",
+      "en": "Lunar Base",
+      "ja": "ルナサイドベース"
+    },
+    "escape_pod_crash_site": {
+      "zh-Hans": "逃生舱坠落点",
+      "zh-Hant": "逃生艙墜落點",
+      "en": "Escape Pod Crash Site",
+      "ja": "脱出ポッド墜落地点"
+    }
+  },
+  "npcs": {
+    "bg_yellow_jacket_student": {
+      "zh-Hans": "黄夹克学生",
+      "zh-Hant": "黃夾克學生",
+      "en": "Student in Yellow Jacket",
+      "ja": "黄色いジャケットの生徒"
+    },
+    "bg_gatekeeper": {
+      "zh-Hans": "学园门卫",
+      "zh-Hant": "學園門衛",
+      "en": "Security Gatekeeper",
+      "ja": "正門の警備員"
+    },
+    "bg_running_boy": {
+      "zh-Hans": "跑步男孩",
+      "zh-Hant": "跑步男孩",
+      "en": "Running Boy",
+      "ja": "走り回る少年"
+    },
+    "bg_woman_in_brown": {
+      "zh-Hans": "褐衣女学员",
+      "zh-Hant": "褐衣女學員",
+      "en": "Woman in Brown Clothes",
+      "ja": "茶色の服の女性"
+    },
+    "bg_lobby_seed": {
+      "zh-Hans": "大厅SeeD队员",
+      "zh-Hant": "大廳SeeD隊員",
+      "en": "SeeD in the Lobby",
+      "ja": "ロビーのSeeD"
+    },
+    "bg_sitting_cadet": {
+      "zh-Hans": "图书馆外长椅学员",
+      "zh-Hant": "圖書館外長椅學員",
+      "en": "Sitting Cadet",
+      "ja": "図書館前のベンチの生徒"
+    },
+    "bg_zell_dincht": {
+      "zh-Hans": "泽尔·丁克特",
+      "zh-Hant": "澤爾·丁克特",
+      "en": "Zell Dincht",
+      "ja": "ゼル・ディンチ"
+    },
+    "bg_girl_in_pink": {
+      "zh-Hans": "粉衣女学员",
+      "zh-Hant": "粉衣女學員",
+      "en": "Girl in Pink Sweater",
+      "ja": "ピンクの服の女子生徒"
+    },
+    "bg_male_cadet": {
+      "zh-Hans": "男学员",
+      "zh-Hant": "男學員",
+      "en": "Male Cadet",
+      "ja": "男子生徒"
+    },
+    "bg_walking_cadet": {
+      "zh-Hans": "巡行女学员",
+      "zh-Hant": "巡行女學員",
+      "en": "Walking Cadet",
+      "ja": "廊下を歩く女子生徒"
+    },
+    "bg_library_pigtail_girl": {
+      "zh-Hans": "图书馆双马尾委员",
+      "zh-Hant": "圖書館雙馬尾委員",
+      "en": "Library Girl with a Pigtail",
+      "ja": "図書委員のおさげの少女"
+    },
+    "bg_library_sorceress_cadet": {
+      "zh-Hans": "研读魔女史的学员",
+      "zh-Hant": "研讀魔女史的學員",
+      "en": "Cadet Studying Sorceresses",
+      "ja": "魔女を調べる生徒"
+    },
+    "bg_library_crouching_student": {
+      "zh-Hans": "书架旁蹲坐学生",
+      "zh-Hant": "書架旁蹲坐學生",
+      "en": "Crouching Student",
+      "ja": "本棚のそばでしゃがむ生徒"
+    },
+    "bg_reading_room_cadet": {
+      "zh-Hans": "阅览室女学员",
+      "zh-Hant": "閱覽室女學員",
+      "en": "Reading Room Cadet",
+      "ja": "閲覧室の女子生徒"
+    },
+    "bg_dorm_trio": {
+      "zh-Hans": "宿舍走廊女学员三人组",
+      "zh-Hant": "宿舍走廊女學員三人組",
+      "en": "Group near Dormitory",
+      "ja": "寮の廊下の女子生徒三人組"
+    },
+    "bg_cafeteria_lady": {
+      "zh-Hans": "食堂大婶",
+      "zh-Hant": "食堂大嬸",
+      "en": "Cafeteria Lady",
+      "ja": "食堂のおばちゃん"
+    },
+    "bg_cafeteria_ladys_son": {
+      "zh-Hans": "食堂大婶的儿子",
+      "zh-Hant": "食堂大嬸的兒子",
+      "en": "Cafeteria Lady's Son",
+      "ja": "食堂のおばちゃんの息子"
+    },
+    "bg_trepe_groupie_1": {
+      "zh-Hans": "特雷普粉丝团1号",
+      "zh-Hant": "特雷普粉絲團1號",
+      "en": "Trepe Groupie #1",
+      "ja": "トゥリープFC会員1号"
+    },
+    "bg_trepe_friend": {
+      "zh-Hans": "粉丝团1号的好友",
+      "zh-Hant": "粉絲團1號的好友",
+      "en": "Friend of Trepe Groupie #1",
+      "ja": "FC会員1号の友人"
+    },
+    "bg_blond_junior_boy": {
+      "zh-Hans": "金发低年级生",
+      "zh-Hant": "金髮低年級生",
+      "en": "Blond-Haired Junior Classman",
+      "ja": "金髪の下級生"
+    },
+    "bg_dr_kadowaki": {
+      "zh-Hans": "卡多瓦基医生",
+      "zh-Hant": "卡多瓦基醫生",
+      "en": "Dr. Kadowaki",
+      "ja": "カドワキ先生"
+    },
+    "bg_member_109": {
+      "zh-Hans": "109号会员",
+      "zh-Hant": "109號會員",
+      "en": "Member No. 109",
+      "ja": "会員No.109"
+    },
+    "bg_2f_brother": {
+      "zh-Hans": "二楼走廊兄长",
+      "zh-Hant": "二樓走廊兄長",
+      "en": "2F Hallway Brother",
+      "ja": "2階廊下の兄"
+    },
+    "bg_2f_sister": {
+      "zh-Hans": "二楼走廊妹妹",
+      "zh-Hant": "二樓走廊妹妹",
+      "en": "2F Hallway Sister",
+      "ja": "2階廊下の妹"
+    },
+    "bg_2f_ponytail_cadet": {
+      "zh-Hans": "二楼马尾女学员",
+      "zh-Hant": "二樓馬尾女學員",
+      "en": "2F Ponytail Cadet",
+      "ja": "2階廊下のポニーテールの生徒"
+    },
+    "bg_2f_random_cadet": {
+      "zh-Hans": "二楼漫步学员",
+      "zh-Hant": "二樓漫步學員",
+      "en": "2F Wandering Cadet",
+      "ja": "2階廊下を歩く生徒"
+    },
+    "bg_trepe_groupie_2": {
+      "zh-Hans": "特雷普粉丝团2号",
+      "zh-Hant": "特雷普粉絲團2號",
+      "en": "Trepe Groupie #2",
+      "ja": "トゥリープFC会員2号"
+    },
+    "bg_trepe_groupie_3": {
+      "zh-Hans": "特雷普粉丝团3号",
+      "zh-Hant": "特雷普粉絲團3號",
+      "en": "Trepe Groupie #3",
+      "ja": "トゥリープFC会員3号"
+    },
+    "bg_3f_cadet": {
+      "zh-Hans": "三楼校长室学员",
+      "zh-Hant": "三樓校長室學員",
+      "en": "3F Office Cadet",
+      "ja": "3階学園長室の生徒"
+    },
+    "bg_headmaster_cid": {
+      "zh-Hans": "希德校长",
+      "zh-Hant": "希德校長",
+      "en": "Headmaster Cid",
+      "ja": "シド学園長"
+    },
+    "bg_nida": {
+      "zh-Hans": "尼达",
+      "zh-Hant": "尼達",
+      "en": "Nida",
+      "ja": "ニーダ"
+    },
+    "bg_traveller_shumi": {
+      "zh-Hans": "地下室旅人舒密",
+      "zh-Hant": "地下室旅人舒密",
+      "en": "Traveller Shumi",
+      "ja": "地下室の旅するシュミ族"
+    },
+    "cc_jack": {
+      "zh-Hans": "CC团 杰克",
+      "zh-Hant": "CC團 傑克",
+      "en": "CC Jack",
+      "ja": "CC団 ジャック"
+    },
+    "cc_joker": {
+      "zh-Hans": "CC团 小丑",
+      "zh-Hant": "CC團 小丑",
+      "en": "CC Magician Joker",
+      "ja": "CC団 ジョーカー"
+    },
+    "cc_club": {
+      "zh-Hans": "CC团 梅花",
+      "zh-Hant": "CC團 梅花",
+      "en": "CC Knight Club",
+      "ja": "CC団 クラブ"
+    },
+    "cc_diamond": {
+      "zh-Hans": "CC团 方块双子",
+      "zh-Hant": "CC團 方塊雙子",
+      "en": "CC Princess Diamond",
+      "ja": "CC団 ダイヤ"
+    },
+    "cc_spade": {
+      "zh-Hans": "CC团 黑桃",
+      "zh-Hant": "CC團 黑桃",
+      "en": "CC Prince Spade",
+      "ja": "CC団 スペード"
+    },
+    "cc_heart": {
+      "zh-Hans": "CC团 红心（叙）",
+      "zh-Hant": "CC團 紅心（敘）",
+      "en": "CC Queen Heart (Xu)",
+      "ja": "CC団 ハート（シュウ）"
+    },
+    "cc_king": {
+      "zh-Hans": "CC团 国王（奎斯提斯）",
+      "zh-Hant": "CC團 國王（葵絲蒂絲）",
+      "en": "CC Master King (Quistis)",
+      "ja": "CC団 キング（キスティス）"
+    },
+    "balamb_red_dress_girl": {
+      "zh-Hans": "红裙白衣女孩",
+      "zh-Hant": "紅裙白衣女孩",
+      "en": "Girl in Red Dress",
+      "ja": "赤い服の女性"
+    },
+    "balamb_ma_dincht": {
+      "zh-Hans": "泽尔的母亲",
+      "zh-Hant": "澤爾的母親",
+      "en": "Ma Dincht",
+      "ja": "ゼルのママ"
+    },
+    "balamb_big_bad_rascal": {
+      "zh-Hans": "镇上的淘气鬼",
+      "zh-Hant": "鎮上的淘氣鬼",
+      "en": "Big Bad Rascal",
+      "ja": "いたずらっ子"
+    },
+    "balamb_hotel_owner": {
+      "zh-Hans": "巴拉姆旅馆老板",
+      "zh-Hant": "巴蘭姆旅館老闆",
+      "en": "Balamb Hotel Owner",
+      "ja": "バラムホテルのオーナー"
+    },
+    "balamb_hotel_owners_daughter": {
+      "zh-Hans": "旅馆老板之女",
+      "zh-Hant": "旅館老闆之女",
+      "en": "Hotel Owner's Daughter",
+      "ja": "ホテルオーナーの娘"
+    },
+    "balamb_dog_walker": {
+      "zh-Hans": "遛狗女士",
+      "zh-Hant": "遛狗女士",
+      "en": "Woman Walking a Dog",
+      "ja": "犬を連れた女性"
+    },
+    "balamb_rule_resetter": {
+      "zh-Hans": "翘课学生（规则重置）",
+      "zh-Hant": "翹課學生（規則重置）",
+      "en": "Student Skipping Class",
+      "ja": "サボり生徒（ルール初期化）"
+    },
+    "queen_of_cards": {
+      "zh-Hans": "卡牌女王",
+      "zh-Hant": "卡牌女王",
+      "en": "Queen of Cards",
+      "ja": "カードクイーン"
+    },
+    "balamb_conductor": {
+      "zh-Hans": "巴拉姆车站列车员",
+      "zh-Hant": "巴蘭姆車站列車員",
+      "en": "Balamb Station Conductor",
+      "ja": "バラム駅の車掌"
+    },
+    "balamb_g_soldier": {
+      "zh-Hans": "码头加尔巴迪亚士兵",
+      "zh-Hant": "碼頭加爾巴迪亞士兵",
+      "en": "Galbadian Soldier at Docks",
+      "ja": "港のガルバディア兵"
+    },
+    "balamb_dock_chef": {
+      "zh-Hans": "巴拉姆港口厨师",
+      "zh-Hant": "巴蘭姆港口廚師",
+      "en": "Balamb Harbor Chef",
+      "ja": "港のコック"
+    },
+    "timber_watts": {
+      "zh-Hans": "瓦兹",
+      "zh-Hant": "瓦茲",
+      "en": "Watts",
+      "ja": "ワッツ"
+    },
+    "timber_old_lady": {
+      "zh-Hans": "纪念品老妇",
+      "zh-Hant": "紀念品老婦",
+      "en": "Souvenir Old Lady",
+      "ja": "土産物屋の老婆"
+    },
+    "timber_zone_wannabe": {
+      "zh-Hans": "崇拜佐恩的青年",
+      "zh-Hant": "崇拜佐恩的青年",
+      "en": "Zone Wanna-be",
+      "ja": "ゾーン気取りの男"
+    },
+    "timber_potion_guy": {
+      "zh-Hans": "天桥药水男",
+      "zh-Hant": "天橋藥水男",
+      "en": "Potion Guy",
+      "ja": "陸橋のポーション男"
+    },
+    "timber_square_woman": {
+      "zh-Hans": "汀巴广场女士",
+      "zh-Hant": "汀巴廣場女士",
+      "en": "Town Square Woman",
+      "ja": "広場の女性"
+    },
+    "timber_bench_couple": {
+      "zh-Hans": "酒馆阶梯旁情侣",
+      "zh-Hant": "酒館階梯旁情侶",
+      "en": "Bench Couple",
+      "ja": "ベンチのカップル"
+    },
+    "timber_bridge_boy": {
+      "zh-Hans": "铁桥男孩",
+      "zh-Hant": "鐵橋男孩",
+      "en": "Boy on Railway Bridge",
+      "ja": "鉄橋の少年"
+    },
+    "timber_train_woman": {
+      "zh-Hans": "通晓列车的女士",
+      "zh-Hant": "通曉列車的女士",
+      "en": "Woman Who Knows Trains",
+      "ja": "列車に詳しい女性"
+    },
+    "timber_tv_woman": {
+      "zh-Hans": "看电视的女士",
+      "zh-Hant": "看電視的女士",
+      "en": "Woman Watching TV",
+      "ja": "テレビを見る女性"
+    },
+    "timber_bearded_bartender": {
+      "zh-Hans": "胡须酒保",
+      "zh-Hant": "鬍鬚酒保",
+      "en": "Bearded Bartender",
+      "ja": "ひげのバーテンダー"
+    },
+    "timber_drunkard": {
+      "zh-Hans": "后巷醉汉",
+      "zh-Hant": "後巷醉漢",
+      "en": "Back Alley Drunkard",
+      "ja": "路地裏の酔っ払い"
+    },
+    "timber_tv_station_guard": {
+      "zh-Hans": "电视台守卫",
+      "zh-Hant": "電視台守衛",
+      "en": "TV Station Guard",
+      "ja": "テレビ局の警備員"
+    },
+    "timber_cat_girl": {
+      "zh-Hans": "爱猫少女",
+      "zh-Hant": "愛貓少女",
+      "en": "Cat-Loving Girl",
+      "ja": "猫好きの少女"
+    },
+    "timber_model_train_woman": {
+      "zh-Hans": "观赏铁道模型的女士",
+      "zh-Hant": "觀賞鐵道模型的女士",
+      "en": "Woman Admiring Model Trains",
+      "ja": "鉄道模型を見る女性"
+    },
+    "timber_exit_guard": {
+      "zh-Hans": "汀巴出口卫兵",
+      "zh-Hant": "汀巴出口衛兵",
+      "en": "Timber Exit Guard",
+      "ja": "ティンバー出口の衛兵"
+    },
+    "gg_ponytail_cadet": {
+      "zh-Hans": "加园马尾学员",
+      "zh-Hant": "加園馬尾學員",
+      "en": "G-Garden Ponytail Cadet",
+      "ja": "Gガーデン・ポニーテールの生徒"
+    },
+    "gg_flying_cadet_1": {
+      "zh-Hans": "喷射器学员（钥匙1）",
+      "zh-Hant": "噴射器學員（鑰匙1）",
+      "en": "Jetpack Cadet (Key 1)",
+      "ja": "飛行訓練生（キー1）"
+    },
+    "gg_flying_cadet_2": {
+      "zh-Hans": "喷射器学员（钥匙2）",
+      "zh-Hant": "噴射器學員（鑰匙2）",
+      "en": "Jetpack Cadet (Key 2)",
+      "ja": "飛行訓練生（キー2）"
+    },
+    "gg_fidgeting_cadet": {
+      "zh-Hans": "加园正门学员",
+      "zh-Hant": "加園正門學員",
+      "en": "Sitting Cadet at Entrance",
+      "ja": "Gガーデン入口の生徒"
+    },
+    "gg_trabia_exchange": {
+      "zh-Hans": "特拉比亚交换生",
+      "zh-Hant": "特拉比亞交換生",
+      "en": "Trabia Exchange Student",
+      "ja": "トラビアからの交換留学生"
+    },
+    "gg_ice_rink_coach": {
+      "zh-Hans": "滑冰场教练",
+      "zh-Hant": "滑冰場教練",
+      "en": "Ice Rink Coach",
+      "ja": "アイスリンクのコーチ"
+    },
+    "gg_listening_student": {
+      "zh-Hans": "教室旁听女学员（钥匙3）",
+      "zh-Hant": "教室旁聽女學員（鑰匙3）",
+      "en": "Classroom Student (Key 3)",
+      "ja": "教室の女子生徒（キー3）"
+    },
+    "gg_blond_hall_kid": {
+      "zh-Hans": "一楼楼梯金发少年",
+      "zh-Hant": "一樓樓梯金髮少年",
+      "en": "Blond Kid in 1F Hall",
+      "ja": "1階廊下の金髪少年"
+    },
+    "deling_conductor": {
+      "zh-Hans": "德林车站列车员",
+      "zh-Hant": "德林車站列車員",
+      "en": "Deling Station Conductor",
+      "ja": "デリング駅の車掌"
+    },
+    "deling_fh_visitor": {
+      "zh-Hans": "来自FH的旅人",
+      "zh-Hant": "來自FH的旅人",
+      "en": "Visitor from FH",
+      "ja": "F.H.からの旅行者"
+    },
+    "deling_hotel_lounge_woman": {
+      "zh-Hans": "加尔巴迪亚酒店贵妇",
+      "zh-Hant": "加爾巴迪亞酒店貴婦",
+      "en": "Woman in Hotel Lounge",
+      "ja": "ホテルラウンジの女性"
+    },
+    "deling_street_shopper": {
+      "zh-Hans": "商业街顾客",
+      "zh-Hant": "商業街顧客",
+      "en": "Shopping Arcade Shopper",
+      "ja": "商店街の買い物客"
+    },
+    "deling_man_in_black": {
+      "zh-Hans": "商业街黑衣男子",
+      "zh-Hant": "商業街黑衣男子",
+      "en": "Man in Black",
+      "ja": "黒服の男"
+    },
+    "deling_gateway_woman": {
+      "zh-Hans": "凯旋门近旁女士",
+      "zh-Hant": "凱旋門近旁女士",
+      "en": "Woman near Gateway",
+      "ja": "凱旋門付近の女性"
+    },
+    "deling_gateway_elders": {
+      "zh-Hans": "凯旋门南侧长者",
+      "zh-Hant": "凱旋門南側長者",
+      "en": "Elders South of Gateway",
+      "ja": "凱旋門南の老人"
+    },
+    "deling_general_caraway": {
+      "zh-Hans": "卡威上校",
+      "zh-Hant": "卡威上校",
+      "en": "General Caraway",
+      "ja": "カーウェイ大佐"
+    },
+    "prison_floor_5": {
+      "zh-Hans": "监狱5层囚犯",
+      "zh-Hant": "監獄5層囚犯",
+      "en": "Floor 5 Prisoner",
+      "ja": "5階の囚人"
+    },
+    "prison_floor_10": {
+      "zh-Hans": "监狱10层囚犯",
+      "zh-Hant": "監獄10層囚犯",
+      "en": "Floor 10 Prisoner",
+      "ja": "10階の囚人"
+    },
+    "prison_floor_11": {
+      "zh-Hans": "监狱11层囚犯",
+      "zh-Hant": "監獄11層囚犯",
+      "en": "Floor 11 Prisoner",
+      "ja": "11階の囚人"
+    },
+    "white_seed_watts": {
+      "zh-Hans": "瓦兹（白SeeD船）",
+      "zh-Hant": "瓦茲（白SeeD船）",
+      "en": "Watts (White SeeD Ship)",
+      "ja": "ワッツ（白いSeeDの船）"
+    },
+    "dollet_car_rental": {
+      "zh-Hans": "租车行女职员",
+      "zh-Hant": "租車行女職員",
+      "en": "Car Rental Attendant",
+      "ja": "レンタカー屋の女性"
+    },
+    "dollet_hotel_employee": {
+      "zh-Hans": "多雷特旅馆店员",
+      "zh-Hant": "多雷特旅館店員",
+      "en": "Dollet Hotel Employee",
+      "ja": "ドールホテルの従業員"
+    },
+    "dollet_square_old_man": {
+      "zh-Hans": "喷泉广场老翁",
+      "zh-Hant": "噴泉廣場老翁",
+      "en": "Old Man at Fountain",
+      "ja": "噴水広場の老人"
+    },
+    "dollet_woman_in_yellow": {
+      "zh-Hans": "鹦鹉螺街黄衣女子",
+      "zh-Hant": "鸚鵡螺街黃衣女子",
+      "en": "Woman in Yellow",
+      "ja": "黄色い服の女性"
+    },
+    "dollet_harbor_sister": {
+      "zh-Hans": "海港照看弟弟的姐姐",
+      "zh-Hant": "海港照看弟弟的姊姊",
+      "en": "Sister at Harbor",
+      "ja": "港の姉"
+    },
+    "dollet_harbor_green_guy": {
+      "zh-Hans": "海港绿夹克男子",
+      "zh-Hant": "海港綠夾克男子",
+      "en": "Guy in Green Jacket",
+      "ja": "港の緑ジャケットの男"
+    },
+    "dollet_craftsman": {
+      "zh-Hans": "海堤修缮工匠",
+      "zh-Hant": "海堤修繕工匠",
+      "en": "Embankment Craftsman",
+      "ja": "防波堤の職人"
+    },
+    "dollet_beach_girl": {
+      "zh-Hans": "拉平海滩少女",
+      "zh-Hant": "拉平海灘少女",
+      "en": "Girl at Lapin Beach",
+      "ja": "ラパン海岸の少女"
+    },
+    "dollet_artist_son": {
+      "zh-Hans": "画师之家的男孩（女王之子）",
+      "zh-Hant": "畫師之家的男孩（女王之子）",
+      "en": "Kid in the Artist's House",
+      "ja": "画家の家の少年（クイーンの息子）"
+    },
+    "dollet_pub_waiting_woman": {
+      "zh-Hans": "酒馆外候友女士",
+      "zh-Hant": "酒館外候友女士",
+      "en": "Woman outside Shining Bomber",
+      "ja": "パブの外の女性"
+    },
+    "dollet_bartender": {
+      "zh-Hans": "闪耀轰炸机酒保",
+      "zh-Hant": "閃耀轟炸機酒保",
+      "en": "Shining Bomber Bartender",
+      "ja": "パブのバーテンダー"
+    },
+    "dollet_pub_patron": {
+      "zh-Hans": "酒馆二楼常客",
+      "zh-Hant": "酒館二樓常客",
+      "en": "Pub Upstairs Patron",
+      "ja": "パブ2階の常連客"
+    },
+    "dollet_pub_owner": {
+      "zh-Hans": "多雷特酒馆老板",
+      "zh-Hant": "多雷特酒館老闆",
+      "en": "Dollet Pub Owner",
+      "ja": "ドールパブのオーナー"
+    },
+    "fh_master_fisherman": {
+      "zh-Hans": "垂钓大师",
+      "zh-Hant": "垂釣大師",
+      "en": "Master Fisherman",
+      "ja": "釣り名人"
+    },
+    "fh_familiar_face_3": {
+      "zh-Hans": "升降机旁的熟面孔",
+      "zh-Hant": "升降機旁的熟面孔",
+      "en": "Familiar Face #3",
+      "ja": "リフト付近の顔なじみ"
+    },
+    "fh_mayor_dobe": {
+      "zh-Hans": "多布市长",
+      "zh-Hant": "多布市長",
+      "en": "Mayor Dobe",
+      "ja": "ドーブ駅長"
+    },
+    "fh_flo": {
+      "zh-Hans": "市长夫人芙洛",
+      "zh-Hant": "市長夫人芙洛",
+      "en": "Flo",
+      "ja": "フロー"
+    },
+    "fh_martine": {
+      "zh-Hans": "马蒂内校长",
+      "zh-Hant": "馬蒂內校長",
+      "en": "Master Martine",
+      "ja": "マーチン"
+    },
+    "fh_grease_monkey": {
+      "zh-Hans": "机械工坊技师",
+      "zh-Hant": "機械工坊技師",
+      "en": "Grease Monkey",
+      "ja": "職人（グリースモンキー）"
+    },
+    "fh_square_kid": {
+      "zh-Hans": "FH广场男孩",
+      "zh-Hant": "FH廣場男孩",
+      "en": "FH Town Square Kid",
+      "ja": "F.H.広場の少年"
+    },
+    "trabia_entrance_guy": {
+      "zh-Hans": "特园入口男学员",
+      "zh-Hant": "特園入口男學員",
+      "en": "Guy at Trabia Entrance",
+      "ja": "トラビア入口の男子生徒"
+    },
+    "trabia_selphies_friend": {
+      "zh-Hans": "塞尔菲的好友",
+      "zh-Hant": "塞爾菲的好友",
+      "en": "Selphie's Friend",
+      "ja": "セルフィーの親友"
+    },
+    "trabia_staff_member": {
+      "zh-Hans": "特园职员",
+      "zh-Hant": "特園職員",
+      "en": "Trabia Staff Member",
+      "ja": "トラビア学園スタッフ"
+    },
+    "trabia_sleeping_guy": {
+      "zh-Hans": "临时寝室熟睡男学员",
+      "zh-Hant": "臨時寢室熟睡男學員",
+      "en": "Sleeping Guy",
+      "ja": "仮設宿舎の居眠り生徒"
+    },
+    "trabia_uniform_woman": {
+      "zh-Hans": "蓝制服特园女学员",
+      "zh-Hant": "藍制服特園女學員",
+      "en": "Woman in Trabia Uniform",
+      "ja": "トラビア制服の女子生徒"
+    },
+    "trabia_instructor": {
+      "zh-Hans": "特园金发教官",
+      "zh-Hant": "特園金髮教官",
+      "en": "Trabia Instructor",
+      "ja": "トラビアの教官"
+    },
+    "trabia_tech_squad": {
+      "zh-Hans": "教室技术班成员",
+      "zh-Hant": "教室技術班成員",
+      "en": "Tech Squad Member",
+      "ja": "技術班の生徒"
+    },
+    "trabia_basketball_freak": {
+      "zh-Hans": "篮球迷学员",
+      "zh-Hant": "籃球迷學員",
+      "en": "Basketball Freak",
+      "ja": "バスケ好きの生徒"
+    },
+    "trabia_student_vp": {
+      "zh-Hans": "学生会副会长",
+      "zh-Hant": "學生會副會長",
+      "en": "Student V.P.",
+      "ja": "生徒会副会長"
+    },
+    "trabia_chocokid": {
+      "zh-Hans": "陆行鸟小子",
+      "zh-Hant": "陸行鳥小子",
+      "en": "ChocoKid",
+      "ja": "チョコボキッズ"
+    },
+    "trabia_court_woman": {
+      "zh-Hans": "球场边女学员",
+      "zh-Hant": "球場邊女學員",
+      "en": "Woman at Basketball Court",
+      "ja": "コート脇の女子生徒"
+    },
+    "shumi_middle_guard": {
+      "zh-Hans": "究极抽取点舒密（中）",
+      "zh-Hant": "究極抽取點舒密（中）",
+      "en": "Middle Shumi Guard",
+      "ja": "入口のシュミ族（中央）"
+    },
+    "shumi_right_guard": {
+      "zh-Hans": "究极抽取点舒密（右）",
+      "zh-Hant": "究極抽取點舒密（右）",
+      "en": "Right Shumi Guard",
+      "ja": "入口のシュミ族（右）"
+    },
+    "shumi_left_guard": {
+      "zh-Hans": "究极抽取点舒密（左）",
+      "zh-Hant": "究極抽取點舒密（左）",
+      "en": "Left Shumi Guard",
+      "ja": "入口のシュミ族（左）"
+    },
+    "shumi_table_resident": {
+      "zh-Hans": "桌畔舒密族人",
+      "zh-Hant": "桌畔舒密族人",
+      "en": "Shumi at a Table",
+      "ja": "テーブルのシュミ族"
+    },
+    "shumi_elder": {
+      "zh-Hans": "舒密长老",
+      "zh-Hant": "舒密長老",
+      "en": "Shumi Elder",
+      "ja": "シュミ族の長老"
+    },
+    "shumi_attendant": {
+      "zh-Hans": "长老侍从",
+      "zh-Hant": "長老侍從",
+      "en": "Elder's Attendant",
+      "ja": "長老の付き人"
+    },
+    "shumi_artisan": {
+      "zh-Hans": "舒密名匠",
+      "zh-Hant": "舒密名匠",
+      "en": "Shumi Artisan",
+      "ja": "シュミ族の職人"
+    },
+    "shumi_busy_worker": {
+      "zh-Hans": "工坊忙碌的舒密",
+      "zh-Hant": "工坊忙碌的舒密",
+      "en": "Busy Shumi at Workshop",
+      "ja": "工房の働き者シュミ"
+    },
+    "shumi_sculptor": {
+      "zh-Hans": "雕像雕刻师",
+      "zh-Hant": "雕像雕刻師",
+      "en": "Shumi Sculptor",
+      "ja": "シュミ族の彫刻師"
+    },
+    "shumi_master_fisherman": {
+      "zh-Hans": "垂钓大师（舒密池畔）",
+      "zh-Hant": "垂釣大師（舒密池畔）",
+      "en": "Master Fisherman (Shumi Pond)",
+      "ja": "釣り名人（シュミ族の村）"
+    },
+    "winhill_mercenary": {
+      "zh-Hans": "温希尔雇佣兵",
+      "zh-Hant": "溫希爾僱傭兵",
+      "en": "Winhill Mercenary",
+      "ja": "ウィンヒルの傭兵"
+    },
+    "winhill_shopkeeper": {
+      "zh-Hans": "温希尔店主",
+      "zh-Hant": "溫希爾店主",
+      "en": "Winhill Shopkeeper",
+      "ja": "ウィンヒルの店主"
+    },
+    "winhill_hotel_owner": {
+      "zh-Hans": "花之旅店老板",
+      "zh-Hant": "花之旅店老闆",
+      "en": "Winhill Hotel Owner",
+      "ja": "ウィンヒル宿屋の主人"
+    },
+    "winhill_old_man": {
+      "zh-Hans": "南区老翁",
+      "zh-Hant": "南區老翁",
+      "en": "Winhill Old Man",
+      "ja": "ウィンヒル南の老人"
+    },
+    "winhill_bench_man": {
+      "zh-Hans": "广场长椅男子",
+      "zh-Hant": "廣場長椅男子",
+      "en": "Man on Plaza Bench",
+      "ja": "広場ベンチの男"
+    },
+    "winhill_plaza_kid": {
+      "zh-Hans": "广场嬉戏男孩",
+      "zh-Hant": "廣場嬉戲男孩",
+      "en": "Kid Playing in Plaza",
+      "ja": "広場で遊ぶ少年"
+    },
+    "winhill_raines_house_woman": {
+      "zh-Hans": "蕾恩故居女士",
+      "zh-Hant": "蕾恩故居女士",
+      "en": "Woman in Raine's House",
+      "ja": "レインの家の女性"
+    },
+    "winhill_mansion_owner": {
+      "zh-Hans": "北宅庄园主人",
+      "zh-Hant": "北宅莊園主人",
+      "en": "Winhill Mansion Owner",
+      "ja": "屋敷の主人"
+    },
+    "centra_chocoboy": {
+      "zh-Hans": "陆行鸟少年",
+      "zh-Hant": "陸行鳥少年",
+      "en": "Chocoboy",
+      "ja": "チョコボボーイ"
+    },
+    "centra_cid_kramer": {
+      "zh-Hans": "希德·克莱默（孤儿院）",
+      "zh-Hant": "希德·克萊默（孤兒院）",
+      "en": "Cid Kramer (Edea's House)",
+      "ja": "シド（イデアの家）"
+    },
+    "centra_edea": {
+      "zh-Hans": "伊迪雅·克莱默",
+      "zh-Hant": "伊迪雅·克萊默",
+      "en": "Edea Kramer",
+      "ja": "イデア・クレイマー"
+    },
+    "esthar_seaside_old_man": {
+      "zh-Hans": "海滨车站老翁",
+      "zh-Hant": "海濱車站老翁",
+      "en": "Seaside Station Old Man",
+      "ja": "海岸の駅の老人"
+    },
+    "esthar_presidential_aide": {
+      "zh-Hans": "总统助手",
+      "zh-Hant": "總統助手",
+      "en": "Presidential Aide",
+      "ja": "大統領補佐官"
+    },
+    "esthar_dr_odine": {
+      "zh-Hans": "奥汀博士",
+      "zh-Hant": "奧汀博士",
+      "en": "Dr. Odine",
+      "ja": "オダイン博士"
+    },
+    "esthar_presidential_guard": {
+      "zh-Hans": "总统办公室卫兵",
+      "zh-Hant": "總統辦公室衛兵",
+      "en": "Presidential Office Guard",
+      "ja": "大統領室の衛兵"
+    },
+    "esthar_president_laguna": {
+      "zh-Hans": "拉格纳总统",
+      "zh-Hant": "拉格納總統",
+      "en": "President Laguna",
+      "ja": "ラグナ大統領"
+    },
+    "esthar_palace_sentry": {
+      "zh-Hans": "总统府门岗哨兵",
+      "zh-Hant": "總統府門崗哨兵",
+      "en": "Palace Sentry",
+      "ja": "大統領官邸の歩哨"
+    },
+    "esthar_running_sentries": {
+      "zh-Hans": "总统府巡逻卫队",
+      "zh-Hant": "總統府巡邏衛隊",
+      "en": "Running Palace Sentries",
+      "ja": "官邸前を走る兵士"
+    },
+    "esthar_stationed_sentry": {
+      "zh-Hans": "总统府戒严哨兵",
+      "zh-Hant": "總統府戒嚴哨兵",
+      "en": "Stationed Palace Sentry",
+      "ja": "官邸正門の警備兵"
+    },
+    "esthar_woman_in_pink": {
+      "zh-Hans": "总统府外粉袍女士",
+      "zh-Hant": "總統府外粉袍女士",
+      "en": "Woman in Pink",
+      "ja": "官邸前のピンクの服の女性"
+    },
+    "esthar_woman_in_brown": {
+      "zh-Hans": "总统府西侧褐袍女士",
+      "zh-Hant": "總統府西側褐袍女士",
+      "en": "Woman in Brown",
+      "ja": "官邸左の茶色の服の女性"
+    },
+    "esthar_man_with_dog": {
+      "zh-Hans": "空港北牵狗男子",
+      "zh-Hant": "空港北牽狗男子",
+      "en": "Man with a Dog",
+      "ja": "犬を連れたエスタ市民"
+    },
+    "esthar_airstation_sentry": {
+      "zh-Hans": "空港守卫",
+      "zh-Hant": "空港守衛",
+      "en": "Airstation Sentry",
+      "ja": "エアステーションの警備兵"
+    },
+    "esthar_heal_spot_man": {
+      "zh-Hans": "回复光束旁男子",
+      "zh-Hant": "回復光束旁男子",
+      "en": "Man near Heal Beam",
+      "ja": "回復装置そばの男"
+    },
+    "esthar_odine_lab_guard": {
+      "zh-Hans": "奥汀研究所门卫",
+      "zh-Hant": "奧汀研究所門衛",
+      "en": "Odine's Lab Guard",
+      "ja": "オダイン研究所の警備兵"
+    },
+    "esthar_doctors_assistant": {
+      "zh-Hans": "奥汀博士助手",
+      "zh-Hant": "奧汀博士助手",
+      "en": "Dr. Odine's Assistant",
+      "ja": "オダイン博士の助手"
+    },
+    "esthar_northeast_soldier": {
+      "zh-Hans": "空港东北街道士兵",
+      "zh-Hant": "空港東北街道士兵",
+      "en": "Northeast Airstation Soldier",
+      "ja": "空港北東の兵士"
+    },
+    "esthar_center_green_man": {
+      "zh-Hans": "市中心绿袍市民",
+      "zh-Hant": "市中心綠袍市民",
+      "en": "Man in Green (City Center)",
+      "ja": "市街中央の緑服の男"
+    },
+    "esthar_south_green_man": {
+      "zh-Hans": "南街绿袍市民",
+      "zh-Hant": "南街綠袍市民",
+      "en": "Man in Green (South Road)",
+      "ja": "南通りの緑服の男"
+    },
+    "esthar_woman_in_azure": {
+      "zh-Hans": "蔚蓝长袍女士",
+      "zh-Hant": "蔚藍長袍女士",
+      "en": "Woman in Azure",
+      "ja": "青い服の女性"
+    },
+    "esthar_skyway_red_man": {
+      "zh-Hans": "空中走廊红袍男子",
+      "zh-Hant": "空中走廊紅袍男子",
+      "en": "Man in Red on Skyway",
+      "ja": "高架通路の赤い服の男"
+    },
+    "esthar_researcher": {
+      "zh-Hans": "埃斯塔研究员",
+      "zh-Hant": "埃斯塔研究員",
+      "en": "Esthar Researcher",
+      "ja": "エスタの研究員"
+    },
+    "esthar_skyway_guard": {
+      "zh-Hans": "东空中走廊卫兵",
+      "zh-Hant": "東空中走廊衛兵",
+      "en": "East Skyway Guard",
+      "ja": "東高架通路の兵士"
+    },
+    "esthar_mall_blue_man": {
+      "zh-Hans": "商业区蓝袍市民",
+      "zh-Hant": "商業區藍袍市民",
+      "en": "Man in Blue near Mall",
+      "ja": "ショッピングモール北の男"
+    },
+    "esthar_mall_guard": {
+      "zh-Hans": "购物中心守卫",
+      "zh-Hant": "購物中心守衛",
+      "en": "Shopping Mall Guard",
+      "ja": "ショッピングモールの警備兵"
+    },
+    "esthar_city_exit_guard": {
+      "zh-Hans": "埃斯塔城门哨兵",
+      "zh-Hant": "埃斯塔城門哨兵",
+      "en": "City Exit Guard",
+      "ja": "エスタ市街出口の兵士"
+    },
+    "ragnarok_cc_jack": {
+      "zh-Hans": "CC团 杰克（飞空艇）",
+      "zh-Hant": "CC團 傑克（飛空艇）",
+      "en": "CC Jack (Ragnarok)",
+      "ja": "CC団 ジャック（ラグナロク）"
+    },
+    "ragnarok_cc_club": {
+      "zh-Hans": "CC团 梅花（飞空艇）",
+      "zh-Hant": "CC團 梅花（飛空艇）",
+      "en": "CC Club (Ragnarok)",
+      "ja": "CC団 クラブ（ラグナロク）"
+    },
+    "ragnarok_cc_diamond": {
+      "zh-Hans": "CC团 方块双子（飞空艇）",
+      "zh-Hant": "CC團 方塊雙子（飛空艇）",
+      "en": "CC Diamond (Ragnarok)",
+      "ja": "CC団 ダイヤ（ラグナロク）"
+    },
+    "ragnarok_cc_spade": {
+      "zh-Hans": "CC团 黑桃（飞空艇）",
+      "zh-Hant": "CC團 黑桃（飛空艇）",
+      "en": "CC Spade (Ragnarok)",
+      "ja": "CC団 スペード（ラグナロク）"
+    },
+    "ragnarok_cc_heart": {
+      "zh-Hans": "CC团 红心/叙（飞空艇）",
+      "zh-Hant": "CC團 紅心/敘（飛空艇）",
+      "en": "CC Heart / Xu (Ragnarok)",
+      "ja": "CC団 ハート（ラグナロク）"
+    },
+    "ragnarok_cc_joker": {
+      "zh-Hans": "CC团 小丑（飞空艇）",
+      "zh-Hant": "CC團 小丑（飛空艇）",
+      "en": "CC Joker (Ragnarok)",
+      "ja": "CC団 ジョーカー（ラグナロク）"
+    },
+    "ragnarok_cc_king": {
+      "zh-Hans": "CC团 国王/奎斯提斯（飞空艇）",
+      "zh-Hant": "CC團 國王/葵絲蒂絲（飛空艇）",
+      "en": "CC King / Quistis (Ragnarok)",
+      "ja": "CC団 キング（ラグナロク）"
+    },
+    "lunar_gate_guard": {
+      "zh-Hans": "月球之门守卫",
+      "zh-Hant": "月球之門守衛",
+      "en": "Lunar Gate Guard",
+      "ja": "ルナゲートの警備兵"
+    },
+    "lunar_former_operator": {
+      "zh-Hans": "原月球基地操作员",
+      "zh-Hant": "原月球基地操作員",
+      "en": "Former Lunar-Side Employee",
+      "ja": "元ルナサイドベース職員"
+    },
+    "lunar_piet": {
+      "zh-Hans": "皮特",
+      "zh-Hant": "皮特",
+      "en": "Piet",
+      "ja": "ピート"
+    },
+    "lunar_medical_staff": {
+      "zh-Hans": "月球基地医务人员",
+      "zh-Hant": "月球基地醫務人員",
+      "en": "Lunar Base Medical Staff",
+      "ja": "ルナベース医務室職員"
+    },
+    "lunar_operator": {
+      "zh-Hans": "月球基地控制室操作员",
+      "zh-Hant": "月球基地控制室操作員",
+      "en": "Lunar Base Operator",
+      "ja": "ルナベース・オペレーター"
+    },
+    "lunar_ellone": {
+      "zh-Hans": "艾露欧妮",
+      "zh-Hant": "艾露歐妮",
+      "en": "Ellone",
+      "ja": "エルオーネ"
+    },
+    "lunar_queen_crash_site": {
+      "zh-Hans": "卡牌女王（逃生舱坠落点）",
+      "zh-Hant": "卡牌女王（逃生艙墜落點）",
+      "en": "Queen of Cards (Crash Site)",
+      "ja": "カードクイーン（墜落地点）"
+    }
+  },
+  "rules": {
+    "open": {
+      "zh-Hans": "明牌",
+      "zh-Hant": "明牌",
+      "en": "Open",
+      "ja": "オープン"
+    },
+    "same": {
+      "zh-Hans": "相同",
+      "zh-Hant": "相同",
+      "en": "Same",
+      "ja": "セイム"
+    },
+    "plus": {
+      "zh-Hans": "加算",
+      "zh-Hant": "加算",
+      "en": "Plus",
+      "ja": "プラス"
+    },
+    "random": {
+      "zh-Hans": "随机",
+      "zh-Hant": "隨機",
+      "en": "Random",
+      "ja": "ランダムハンド"
+    },
+    "sudden_death": {
+      "zh-Hans": "突然死亡",
+      "zh-Hant": "突然死亡",
+      "en": "Sudden Death",
+      "ja": "サドンデス"
+    },
+    "same_wall": {
+      "zh-Hans": "同壁",
+      "zh-Hant": "同壁",
+      "en": "Same Wall",
+      "ja": "セイムウォール"
+    },
+    "elemental": {
+      "zh-Hans": "元素",
+      "zh-Hant": "元素",
+      "en": "Elemental",
+      "ja": "エレメンタル"
+    },
+    "none": {
+      "zh-Hans": "无交易",
+      "zh-Hant": "無交易",
+      "en": "None",
+      "ja": "なし"
+    },
+    "one": {
+      "zh-Hans": "单张",
+      "zh-Hant": "單張",
+      "en": "One",
+      "ja": "ワン"
+    },
+    "diff": {
+      "zh-Hans": "差额",
+      "zh-Hant": "差額",
+      "en": "Diff",
+      "ja": "ディフ"
+    },
+    "direct": {
+      "zh-Hans": "直夺",
+      "zh-Hant": "直奪",
+      "en": "Direct",
+      "ja": "ダイレクト"
+    },
+    "all": {
+      "zh-Hans": "全夺",
+      "zh-Hant": "全奪",
+      "en": "All",
+      "ja": "オール"
+    }
+  },
+  "ui": {
+    "app.title": {
+      "zh-Hans": "九宫幻卡 TUI",
+      "zh-Hant": "九宮幻卡 TUI",
+      "en": "Triple Triad TUI",
+      "ja": "トリプルトライアード TUI"
+    },
+    "app.subtitle": {
+      "zh-Hans": "最终幻想VIII 1999 PS1 原版忠实复刻",
+      "zh-Hant": "Final Fantasy VIII 1999 PS1 原版忠實復刻",
+      "en": "Faithful 1999 PS1 Final Fantasy VIII Edition",
+      "ja": "ファイナルファンタジーVIII 1999 PS1 原作忠実再現"
+    },
+    "menu.play_hub": {
+      "zh-Hans": "开始对局",
+      "zh-Hant": "開始對局",
+      "en": "Play Hub",
+      "ja": "プレイハブ"
+    },
+    "menu.career": {
+      "zh-Hans": "世界职业生涯",
+      "zh-Hant": "世界職業生涯",
+      "en": "World Career",
+      "ja": "ワールドキャリア"
+    },
+    "menu.quick_match": {
+      "zh-Hans": "快速对战",
+      "zh-Hant": "快速對戰",
+      "en": "Quick Match",
+      "ja": "クイックマッチ"
+    },
+    "menu.local_2p": {
+      "zh-Hans": "本地双人对战",
+      "zh-Hant": "本地雙人對戰",
+      "en": "Local 2-Player",
+      "ja": "ローカル2P対戦"
+    },
+    "menu.puzzles": {
+      "zh-Hans": "残局谜题",
+      "zh-Hant": "殘局謎題",
+      "en": "Endgame Puzzles",
+      "ja": "詰みパズル"
+    },
+    "menu.tutorial": {
+      "zh-Hans": "规则教学",
+      "zh-Hant": "規則教學",
+      "en": "Rules Tutorial",
+      "ja": "ルールチュートリアル"
+    },
+    "menu.collection": {
+      "zh-Hans": "卡牌收藏册",
+      "zh-Hant": "卡牌收藏冊",
+      "en": "Card Collection",
+      "ja": "カード図鑑"
+    },
+    "menu.replays": {
+      "zh-Hans": "录像与复盘",
+      "zh-Hant": "錄像與覆盤",
+      "en": "Replays & Analysis",
+      "ja": "リプレイ＆解析"
+    },
+    "menu.settings": {
+      "zh-Hans": "系统设置",
+      "zh-Hant": "系統設定",
+      "en": "System Settings",
+      "ja": "システム設定"
+    },
+    "menu.quit": {
+      "zh-Hans": "退出游戏",
+      "zh-Hant": "退出遊戲",
+      "en": "Quit",
+      "ja": "終了"
+    },
+    "match.player_blue": {
+      "zh-Hans": "玩家（蓝方）",
+      "zh-Hant": "玩家（藍方）",
+      "en": "Player (Blue)",
+      "ja": "プレイヤー（青）"
+    },
+    "match.opponent_red": {
+      "zh-Hans": "对手（红方）",
+      "zh-Hant": "對手（紅方）",
+      "en": "Opponent (Red)",
+      "ja": "対戦相手（赤）"
+    },
+    "match.your_turn": {
+      "zh-Hans": "轮到你落子",
+      "zh-Hant": "輪到你落子",
+      "en": "Your Turn",
+      "ja": "あなたのターン"
+    },
+    "match.opp_turn": {
+      "zh-Hans": "对手思考中…",
+      "zh-Hant": "對手思考中…",
+      "en": "Opponent Thinking…",
+      "ja": "相手が思考中…"
+    },
+    "match.you_win": {
+      "zh-Hans": "胜利！",
+      "zh-Hant": "勝利！",
+      "en": "You Win!",
+      "ja": "YOU WIN!"
+    },
+    "match.you_lose": {
+      "zh-Hans": "战败…",
+      "zh-Hant": "戰敗…",
+      "en": "You Lose…",
+      "ja": "YOU LOSE…"
+    },
+    "match.draw": {
+      "zh-Hans": "平局",
+      "zh-Hant": "平局",
+      "en": "Draw",
+      "ja": "DRAW"
+    },
+    "match.sudden_death": {
+      "zh-Hans": "突然死亡加赛！",
+      "zh-Hant": "突然死亡加賽！",
+      "en": "Sudden Death!",
+      "ja": "サドンデス突入！"
+    },
+    "match.banner_same": {
+      "zh-Hans": "相同！",
+      "zh-Hant": "相同！",
+      "en": "SAME!",
+      "ja": "セイム！"
+    },
+    "match.banner_same_wall": {
+      "zh-Hans": "同壁！",
+      "zh-Hant": "同壁！",
+      "en": "SAME WALL!",
+      "ja": "セイムウォール！"
+    },
+    "match.banner_plus": {
+      "zh-Hans": "加算！",
+      "zh-Hant": "加算！",
+      "en": "PLUS!",
+      "ja": "プラス！"
+    },
+    "match.banner_combo": {
+      "zh-Hans": "连锁！",
+      "zh-Hant": "連鎖！",
+      "en": "COMBO!",
+      "ja": "コンボ！"
+    },
+    "match.select_hand": {
+      "zh-Hans": "请选择 5 张出战手牌",
+      "zh-Hant": "請選擇 5 張出戰手牌",
+      "en": "Select 5 Cards for Your Hand",
+      "ja": "手札を5枚選んでください"
+    },
+    "match.select_trade_claim": {
+      "zh-Hans": "请选择要夺取的战利品卡牌",
+      "zh-Hant": "請選擇要奪取的戰利品卡牌",
+      "en": "Choose Card(s) to Claim",
+      "ja": "獲得するカードを選んでください"
+    },
+    "match.rule_profile_ps1": {
+      "zh-Hans": "PS1 原版（SLUS-008.92）",
+      "zh-Hant": "PS1 原版（SLUS-008.92）",
+      "en": "PS1 Canonical (SLUS-008.92)",
+      "ja": "PS1 原作準拠（SLUS-008.92）"
+    },
+    "match.rule_profile_modern": {
+      "zh-Hans": "现代严谨版",
+      "zh-Hant": "現代嚴謹版",
+      "en": "Modern Strict",
+      "ja": "モダン厳密版"
+    },
+    "world.mix_prompt": {
+      "zh-Hans": "对方提议混合不同地区的规则，是否接受？",
+      "zh-Hant": "對方提議混合不同地區的規則，是否接受？",
+      "en": "They want to mix rules from different regions. Accept?",
+      "ja": "異なる地域のルールを混ぜて遊びますか？"
+    },
+    "world.rule_spread": {
+      "zh-Hans": "规则已传播至本地区！",
+      "zh-Hant": "規則已傳播至本地區！",
+      "en": "A rule has spread throughout this region!",
+      "ja": "この地域にルールが広まった！"
+    },
+    "world.rule_abolished": {
+      "zh-Hans": "本地区的一项规则已被废除！",
+      "zh-Hant": "本地區的一項規則已被廢除！",
+      "en": "A rule has been abolished in this region!",
+      "ja": "この地域のルールが廃れた！"
+    },
+    "world.rule_reset": {
+      "zh-Hans": "巴拉姆地区的所有特殊规则已重置。",
+      "zh-Hant": "巴蘭姆地區的所有特殊規則已重置。",
+      "en": "All special rules in Balamb have been cleared.",
+      "ja": "バラム地域の特殊ルールがすべてリセットされた。"
+    },
+    "world.filter_all_npcs": {
+      "zh-Hans": "全部牌手",
+      "zh-Hant": "全部牌手",
+      "en": "All Players",
+      "ja": "全プレイヤー"
+    },
+    "world.filter_rare_npcs": {
+      "zh-Hans": "仅看稀有卡/支线",
+      "zh-Hant": "僅看稀有卡/支線",
+      "en": "Rare / Quest Only",
+      "ja": "レア・イベントのみ"
+    },
+    "world.queen_location": {
+      "zh-Hans": "卡牌女王当前驻地",
+      "zh-Hant": "卡牌女王當前駐地",
+      "en": "Queen of Cards Location",
+      "ja": "カードクイーン現在地"
+    },
+    "world.cc_group_title": {
+      "zh-Hans": "CC 团挑战进度",
+      "zh-Hant": "CC 團挑戰進度",
+      "en": "Card Club (CC Group)",
+      "ja": "CC団チャレンジ"
+    },
+    "world.gf_trials_title": {
+      "zh-Hans": "GF 与遗迹试炼",
+      "zh-Hant": "GF 與遺跡試煉",
+      "en": "GF & Relic Trials",
+      "ja": "G.F.・遺跡トライアル"
+    },
+    "world.seed_rank": {
+      "zh-Hans": "SeeD 牌手等级",
+      "zh-Hant": "SeeD 牌手等級",
+      "en": "SeeD Card Rank",
+      "ja": "SeeDカードランク"
+    },
+    "element.none": {
+      "zh-Hans": "无属性",
+      "zh-Hant": "無屬性",
+      "en": "None",
+      "ja": "無属性"
+    },
+    "element.fire": {
+      "zh-Hans": "火",
+      "zh-Hant": "火",
+      "en": "Fire",
+      "ja": "炎"
+    },
+    "element.ice": {
+      "zh-Hans": "冰",
+      "zh-Hant": "冰",
+      "en": "Ice",
+      "ja": "冷気"
+    },
+    "element.thunder": {
+      "zh-Hans": "雷",
+      "zh-Hant": "雷",
+      "en": "Thunder",
+      "ja": "雷"
+    },
+    "element.earth": {
+      "zh-Hans": "地",
+      "zh-Hant": "地",
+      "en": "Earth",
+      "ja": "地"
+    },
+    "element.poison": {
+      "zh-Hans": "毒",
+      "zh-Hant": "毒",
+      "en": "Poison",
+      "ja": "毒"
+    },
+    "element.wind": {
+      "zh-Hans": "风",
+      "zh-Hant": "風",
+      "en": "Wind",
+      "ja": "風"
+    },
+    "element.water": {
+      "zh-Hans": "水",
+      "zh-Hant": "水",
+      "en": "Water",
+      "ja": "水"
+    },
+    "element.holy": {
+      "zh-Hans": "圣",
+      "zh-Hant": "聖",
+      "en": "Holy",
+      "ja": "聖"
+    },
+    "category.monster": {
+      "zh-Hans": "怪物卡",
+      "zh-Hant": "怪物卡",
+      "en": "Monster",
+      "ja": "モンスター"
+    },
+    "category.boss": {
+      "zh-Hans": "首领卡",
+      "zh-Hant": "首領卡",
+      "en": "Boss",
+      "ja": "ボス"
+    },
+    "category.gf": {
+      "zh-Hans": "召唤兽卡",
+      "zh-Hant": "召喚獸卡",
+      "en": "GF",
+      "ja": "G.F."
+    },
+    "category.character": {
+      "zh-Hans": "角色卡",
+      "zh-Hant": "角色卡",
+      "en": "Character",
+      "ja": "キャラクター"
+    },
+    "ai_tier.novice": {
+      "zh-Hans": "见习牌手",
+      "zh-Hant": "見習牌手",
+      "en": "Novice",
+      "ja": "見習い"
+    },
+    "ai_tier.tactician": {
+      "zh-Hans": "战术牌手",
+      "zh-Hant": "戰術牌手",
+      "en": "Tactician",
+      "ja": "戦術家"
+    },
+    "ai_tier.seed": {
+      "zh-Hans": "SeeD 精英",
+      "zh-Hant": "SeeD 精英",
+      "en": "SeeD Elite",
+      "ja": "SeeDエリート"
+    },
+    "ai_tier.cc_master": {
+      "zh-Hans": "CC 团大师",
+      "zh-Hant": "CC 團大師",
+      "en": "CC Master",
+      "ja": "CC団マスター"
+    },
+    "ai_tier.grandmaster": {
+      "zh-Hans": "幻卡宗师",
+      "zh-Hant": "幻卡宗師",
+      "en": "Grandmaster",
+      "ja": "グランドマスター"
+    },
+    "role.standard": {
+      "zh-Hans": "常规牌手",
+      "zh-Hant": "常規牌手",
+      "en": "Standard",
+      "ja": "一般プレイヤー"
+    },
+    "role.rare_holder": {
+      "zh-Hans": "稀有卡持有者",
+      "zh-Hant": "稀有卡持有者",
+      "en": "Rare Holder",
+      "ja": "レアカード所持者"
+    },
+    "role.cc_group": {
+      "zh-Hans": "CC 团成员",
+      "zh-Hant": "CC 團成員",
+      "en": "CC Group",
+      "ja": "CC団メンバー"
+    },
+    "role.queen": {
+      "zh-Hans": "卡牌女王",
+      "zh-Hant": "卡牌女王",
+      "en": "Queen of Cards",
+      "ja": "カードクイーン"
+    },
+    "role.rule_resetter": {
+      "zh-Hans": "规则重置者",
+      "zh-Hant": "規則重置者",
+      "en": "Rule Resetter",
+      "ja": "ルールリセット"
+    },
+    "role.trial_boss": {
+      "zh-Hans": "试炼守护者",
+      "zh-Hant": "試煉守護者",
+      "en": "Trial Guardian",
+      "ja": "トライアル守護者"
+    },
+    "action.confirm": {
+      "zh-Hans": "确认",
+      "zh-Hant": "確認",
+      "en": "Confirm",
+      "ja": "決定"
+    },
+    "action.cancel": {
+      "zh-Hans": "取消",
+      "zh-Hant": "取消",
+      "en": "Cancel",
+      "ja": "キャンセル"
+    },
+    "action.back": {
+      "zh-Hans": "返回",
+      "zh-Hant": "返回",
+      "en": "Back",
+      "ja": "戻る"
+    },
+    "action.help": {
+      "zh-Hans": "帮助",
+      "zh-Hant": "說明",
+      "en": "Help",
+      "ja": "ヘルプ"
+    },
+    "action.theme": {
+      "zh-Hans": "切换主题",
+      "zh-Hant": "切換主題",
+      "en": "Switch Theme",
+      "ja": "テーマ切替"
+    },
+    "action.language": {
+      "zh-Hans": "语言",
+      "zh-Hant": "語言",
+      "en": "Language",
+      "ja": "言語"
+    },
+    "action.reload_assets": {
+      "zh-Hans": "重载像素资产",
+      "zh-Hant": "重載像素資產",
+      "en": "Reload Assets",
+      "ja": "アセット再読込"
+    },
+    "action.yes": {
+      "zh-Hans": "是",
+      "zh-Hant": "是",
+      "en": "Yes",
+      "ja": "はい"
+    },
+    "action.no": {
+      "zh-Hans": "否",
+      "zh-Hant": "否",
+      "en": "No",
+      "ja": "いいえ"
+    },
+    "trial.trial_fire_cavern": {
+      "zh-Hans": "炎之洞窟试炼（伊弗利特）",
+      "zh-Hant": "炎之洞窟試煉（伊弗利特）",
+      "en": "Fire Cavern Trial (Ifrit)",
+      "ja": "炎の洞窟トライアル（イフリート）"
+    },
+    "trial.trial_magical_lamp": {
+      "zh-Hans": "魔法灯试炼（迪亚波罗斯）",
+      "zh-Hant": "魔法燈試煉（迪亞波羅斯）",
+      "en": "Magical Lamp Trial (Diablos)",
+      "ja": "魔法のランプ試練（ディアボロス）"
+    },
+    "trial.trial_tomb_of_unknown_king": {
+      "zh-Hans": "无名王之墓试炼（兄弟神）",
+      "zh-Hant": "無名王之墓試煉（兄弟神）",
+      "en": "Tomb of the Unknown King Trial (Brothers)",
+      "ja": "名もなき王の墓トライアル（ブラザーズ）"
+    },
+    "trial.trial_chocobo_sanctuary": {
+      "zh-Hans": "陆行鸟圣域试炼（小陆行鸟）",
+      "zh-Hant": "陸行鳥聖域試煉（小陸行鳥）",
+      "en": "Chocobo Sanctuary Trial (Chicobo)",
+      "ja": "チョコボの聖域トライアル（コチョコボ）"
+    },
+    "trial.trial_centra_ruins": {
+      "zh-Hans": "森特拉遗迹试炼（奥丁）",
+      "zh-Hant": "森特拉遺跡試煉（奧丁）",
+      "en": "Centra Ruins Trial (Odin)",
+      "ja": "セントラ遺跡トライアル（オーディン）"
+    },
+    "trial.trial_galbadia_cerberus": {
+      "zh-Hans": "加尔巴迪亚学园试炼（刻耳柏洛斯）",
+      "zh-Hant": "加爾巴迪亞學園試煉（刻耳柏洛斯）",
+      "en": "Galbadia Garden Trial (Cerberus)",
+      "ja": "ガルバディア試練（ケルベロス）"
+    },
+    "trial.trial_white_seed_shiva": {
+      "zh-Hans": "白SeeD船试炼（希瓦）",
+      "zh-Hant": "白SeeD船試煉（濕婆）",
+      "en": "White SeeD Ship Trial (Shiva)",
+      "ja": "白いSeeDの船トライアル（シヴァ）"
+    },
+    "trial.trial_ufo_pupu": {
+      "zh-Hans": "UFO奇遇谜题（普普）",
+      "zh-Hant": "UFO奇遇謎題（普普）",
+      "en": "UFO? Alien Encounter (PuPu)",
+      "ja": "UFO？遭遇イベント（コヨコヨ）"
+    },
+    "trial.trial_deep_sea_bahamut": {
+      "zh-Hans": "深海研究中心试炼（巴哈姆特）",
+      "zh-Hant": "深海研究中心試煉（巴哈姆特）",
+      "en": "Deep Sea Research Trial (Bahamut)",
+      "ja": "海洋探査人工島試練（バハムート）"
+    },
+    "trial.trial_deep_sea_ultima": {
+      "zh-Hans": "深海最深处试炼（伊甸）",
+      "zh-Hant": "深海最深處試煉（伊甸）",
+      "en": "Deep Sea Deposit Trial (Eden)",
+      "ja": "大海のよどみ最深部試練（エデン）"
+    }
+  }
+}

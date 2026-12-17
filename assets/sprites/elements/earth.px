@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: GPL-3.0-only
+format: px3
+slug: earth
+source: original-ttt
+style: 16-bit Pixel
+---palette---
+K=#1C1410
+d=#5C3A22
+N=#8C5B32
+O=#C48A48
+Y=#ECC078
+---8x8---
+...KK...
+..KOYK..
+.KNOOYK.
+.KddNNK.
+KdNOOOKK
+KddNNONK
+KddddNNK
+.KKKKKK.

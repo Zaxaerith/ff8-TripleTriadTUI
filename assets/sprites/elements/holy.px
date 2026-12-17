@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: GPL-3.0-only
+format: px3
+slug: holy
+source: original-ttt
+style: 16-bit Pixel
+---palette---
+K=#382810
+o=#B88828
+Y=#F4D058
+y=#FFF0A8
+W=#FFFFFF
+---8x8---
+...KK...
+..KoYK..
+.KoWyYK.
+KoWWWYKK
+KoWWWYKK
+.KoYYoK.
+..KooK..
+...KK...

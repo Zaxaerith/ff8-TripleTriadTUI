@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: GPL-3.0-only
+format: px3
+slug: fire
+source: original-ttt
+style: 16-bit Pixel
+---palette---
+K=#240C10
+r=#A82018
+R=#E84420
+O=#FF8C24
+Y=#FFE054
+W=#FFFCE0
+---8x8---
+...KK...
+..KROK..
+.KROOYK.
+.KRWYYK.
+KROWWYRK
+KROYYORK
+.KrOOrK.
+..KKKK..

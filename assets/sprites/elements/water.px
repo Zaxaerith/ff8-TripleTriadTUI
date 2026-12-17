@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: GPL-3.0-only
+format: px3
+slug: water
+source: original-ttt
+style: 16-bit Pixel
+---palette---
+K=#0E1830
+b=#1E4898
+B=#3880E0
+C=#70D0FF
+W=#F0FAFF
+---8x8---
+...KK...
+..KCBK..
+..KWBK..
+.KCWBBK.
+.KCBBbK.
+.KBCBbK.
+..KbbK..
+...KK...

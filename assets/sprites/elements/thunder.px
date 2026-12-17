@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: GPL-3.0-only
+format: px3
+slug: thunder
+source: original-ttt
+style: 16-bit Pixel
+---palette---
+K=#181C30
+o=#C88818
+Y=#FFE038
+W=#FFFFF0
+---8x8---
+...KKK..
+..KWYK..
+.KWYKK..
+KWWYYYK.
+KKKWWYK.
+..KWYK..
+.KoYK...
+.KKK....

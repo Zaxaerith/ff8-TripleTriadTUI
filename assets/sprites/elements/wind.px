@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: GPL-3.0-only
+format: px3
+slug: wind
+source: original-ttt
+style: 16-bit Pixel
+---palette---
+K=#102420
+e=#247858
+G=#48C088
+C=#98F4C8
+W=#ECFFF8
+---8x8---
+..KKKK..
+.KCGWCK.
+KCeKKCGK
+KCKCWKCK
+KCGeKCGK
+.KCCCGK.
+..KKKK..
+........

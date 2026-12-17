@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: GPL-3.0-only
+format: px3
+slug: ice
+source: original-ttt
+style: 16-bit Pixel
+---palette---
+K=#102040
+b=#3878C0
+C=#80D8FF
+W=#F4FCFF
+---8x8---
+...KK...
+.K.KW.K.
+.KCWWCK.
+KKWCCWKK
+.KCWWCK.
+.K.KW.K.
+...KK...
+........

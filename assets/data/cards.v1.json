@@ -1,0 +1,1776 @@
+{
+  "schema_version": 1,
+  "baseline": "PS1_SLUS_00892",
+  "element_bit_order": [
+    "fire",
+    "ice",
+    "thunder",
+    "earth",
+    "poison",
+    "wind",
+    "water",
+    "holy"
+  ],
+  "cards": [
+    {
+      "id": 0,
+      "slug": "000_geezard",
+      "name_en": "Geezard",
+      "level": 1,
+      "category": "monster",
+      "ranks": {
+        "up": 1,
+        "right": 4,
+        "down": 1,
+        "left": 5
+      },
+      "element": "none",
+      "is_rare_singleton": false,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 1,
+      "slug": "001_funguar",
+      "name_en": "Funguar",
+      "level": 1,
+      "category": "monster",
+      "ranks": {
+        "up": 5,
+        "right": 1,
+        "down": 1,
+        "left": 3
+      },
+      "element": "none",
+      "is_rare_singleton": false,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 2,
+      "slug": "002_bite_bug",
+      "name_en": "Bite Bug",
+      "level": 1,
+      "category": "monster",
+      "ranks": {
+        "up": 1,
+        "right": 3,
+        "down": 3,
+        "left": 5
+      },
+      "element": "none",
+      "is_rare_singleton": false,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 3,
+      "slug": "003_red_bat",
+      "name_en": "Red Bat",
+      "level": 1,
+      "category": "monster",
+      "ranks": {
+        "up": 6,
+        "right": 1,
+        "down": 1,
+        "left": 2
+      },
+      "element": "none",
+      "is_rare_singleton": false,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 4,
+      "slug": "004_blobra",
+      "name_en": "Blobra",
+      "level": 1,
+      "category": "monster",
+      "ranks": {
+        "up": 2,
+        "right": 3,
+        "down": 1,
+        "left": 5
+      },
+      "element": "none",
+      "is_rare_singleton": false,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 5,
+      "slug": "005_gayla",
+      "name_en": "Gayla",
+      "level": 1,
+      "category": "monster",
+      "ranks": {
+        "up": 2,
+        "right": 1,
+        "down": 4,
+        "left": 4
+      },
+      "element": "thunder",
+      "is_rare_singleton": false,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 6,
+      "slug": "006_gesper",
+      "name_en": "Gesper",
+      "level": 1,
+      "category": "monster",
+      "ranks": {
+        "up": 1,
+        "right": 5,
+        "down": 4,
+        "left": 1
+      },
+      "element": "none",
+      "is_rare_singleton": false,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 7,
+      "slug": "007_fastitocalon_f",
+      "name_en": "Fastitocalon-F",
+      "level": 1,
+      "category": "monster",
+      "ranks": {
+        "up": 3,
+        "right": 5,
+        "down": 2,
+        "left": 1
+      },
+      "element": "earth",
+      "is_rare_singleton": false,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 8,
+      "slug": "008_blood_soul",
+      "name_en": "Blood Soul",
+      "level": 1,
+      "category": "monster",
+      "ranks": {
+        "up": 2,
+        "right": 1,
+        "down": 6,
+        "left": 1
+      },
+      "element": "none",
+      "is_rare_singleton": false,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 9,
+      "slug": "009_caterchipillar",
+      "name_en": "Caterchipillar",
+      "level": 1,
+      "category": "monster",
+      "ranks": {
+        "up": 4,
+        "right": 2,
+        "down": 4,
+        "left": 3
+      },
+      "element": "none",
+      "is_rare_singleton": false,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 10,
+      "slug": "010_cockatrice",
+      "name_en": "Cockatrice",
+      "level": 1,
+      "category": "monster",
+      "ranks": {
+        "up": 2,
+        "right": 1,
+        "down": 2,
+        "left": 6
+      },
+      "element": "thunder",
+      "is_rare_singleton": false,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 11,
+      "slug": "011_grat",
+      "name_en": "Grat",
+      "level": 2,
+      "category": "monster",
+      "ranks": {
+        "up": 7,
+        "right": 1,
+        "down": 3,
+        "left": 1
+      },
+      "element": "none",
+      "is_rare_singleton": false,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 12,
+      "slug": "012_buel",
+      "name_en": "Buel",
+      "level": 2,
+      "category": "monster",
+      "ranks": {
+        "up": 6,
+        "right": 2,
+        "down": 2,
+        "left": 3
+      },
+      "element": "none",
+      "is_rare_singleton": false,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 13,
+      "slug": "013_mesmerize",
+      "name_en": "Mesmerize",
+      "level": 2,
+      "category": "monster",
+      "ranks": {
+        "up": 5,
+        "right": 3,
+        "down": 3,
+        "left": 4
+      },
+      "element": "none",
+      "is_rare_singleton": false,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 14,
+      "slug": "014_glacial_eye",
+      "name_en": "Glacial Eye",
+      "level": 2,
+      "category": "monster",
+      "ranks": {
+        "up": 6,
+        "right": 1,
+        "down": 4,
+        "left": 3
+      },
+      "element": "ice",
+      "is_rare_singleton": false,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 15,
+      "slug": "015_belhelmel",
+      "name_en": "Belhelmel",
+      "level": 2,
+      "category": "monster",
+      "ranks": {
+        "up": 3,
+        "right": 4,
+        "down": 5,
+        "left": 3
+      },
+      "element": "none",
+      "is_rare_singleton": false,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 16,
+      "slug": "016_thrustaevis",
+      "name_en": "Thrustaevis",
+      "level": 2,
+      "category": "monster",
+      "ranks": {
+        "up": 5,
+        "right": 3,
+        "down": 2,
+        "left": 5
+      },
+      "element": "wind",
+      "is_rare_singleton": false,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 17,
+      "slug": "017_anacondaur",
+      "name_en": "Anacondaur",
+      "level": 2,
+      "category": "monster",
+      "ranks": {
+        "up": 5,
+        "right": 1,
+        "down": 3,
+        "left": 5
+      },
+      "element": "poison",
+      "is_rare_singleton": false,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 18,
+      "slug": "018_creeps",
+      "name_en": "Creeps",
+      "level": 2,
+      "category": "monster",
+      "ranks": {
+        "up": 5,
+        "right": 2,
+        "down": 5,
+        "left": 2
+      },
+      "element": "thunder",
+      "is_rare_singleton": false,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 19,
+      "slug": "019_grendel",
+      "name_en": "Grendel",
+      "level": 2,
+      "category": "monster",
+      "ranks": {
+        "up": 4,
+        "right": 4,
+        "down": 5,
+        "left": 2
+      },
+      "element": "thunder",
+      "is_rare_singleton": false,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 20,
+      "slug": "020_jelleye",
+      "name_en": "Jelleye",
+      "level": 2,
+      "category": "monster",
+      "ranks": {
+        "up": 3,
+        "right": 2,
+        "down": 1,
+        "left": 7
+      },
+      "element": "none",
+      "is_rare_singleton": false,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 21,
+      "slug": "021_grand_mantis",
+      "name_en": "Grand Mantis",
+      "level": 2,
+      "category": "monster",
+      "ranks": {
+        "up": 5,
+        "right": 2,
+        "down": 5,
+        "left": 3
+      },
+      "element": "none",
+      "is_rare_singleton": false,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 22,
+      "slug": "022_forbidden",
+      "name_en": "Forbidden",
+      "level": 3,
+      "category": "monster",
+      "ranks": {
+        "up": 6,
+        "right": 6,
+        "down": 3,
+        "left": 2
+      },
+      "element": "none",
+      "is_rare_singleton": false,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 23,
+      "slug": "023_armadodo",
+      "name_en": "Armadodo",
+      "level": 3,
+      "category": "monster",
+      "ranks": {
+        "up": 6,
+        "right": 3,
+        "down": 1,
+        "left": 6
+      },
+      "element": "earth",
+      "is_rare_singleton": false,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 24,
+      "slug": "024_tri_face",
+      "name_en": "Tri-Face",
+      "level": 3,
+      "category": "monster",
+      "ranks": {
+        "up": 3,
+        "right": 5,
+        "down": 5,
+        "left": 5
+      },
+      "element": "poison",
+      "is_rare_singleton": false,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 25,
+      "slug": "025_fastitocalon",
+      "name_en": "Fastitocalon",
+      "level": 3,
+      "category": "monster",
+      "ranks": {
+        "up": 7,
+        "right": 5,
+        "down": 1,
+        "left": 3
+      },
+      "element": "earth",
+      "is_rare_singleton": false,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 26,
+      "slug": "026_snow_lion",
+      "name_en": "Snow Lion",
+      "level": 3,
+      "category": "monster",
+      "ranks": {
+        "up": 7,
+        "right": 1,
+        "down": 5,
+        "left": 3
+      },
+      "element": "ice",
+      "is_rare_singleton": false,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 27,
+      "slug": "027_ochu",
+      "name_en": "Ochu",
+      "level": 3,
+      "category": "monster",
+      "ranks": {
+        "up": 5,
+        "right": 6,
+        "down": 3,
+        "left": 3
+      },
+      "element": "none",
+      "is_rare_singleton": false,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 28,
+      "slug": "028_sam08g",
+      "name_en": "SAM08G",
+      "level": 3,
+      "category": "monster",
+      "ranks": {
+        "up": 5,
+        "right": 6,
+        "down": 2,
+        "left": 4
+      },
+      "element": "fire",
+      "is_rare_singleton": false,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 29,
+      "slug": "029_death_claw",
+      "name_en": "Death Claw",
+      "level": 3,
+      "category": "monster",
+      "ranks": {
+        "up": 4,
+        "right": 4,
+        "down": 7,
+        "left": 2
+      },
+      "element": "fire",
+      "is_rare_singleton": false,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 30,
+      "slug": "030_cactuar",
+      "name_en": "Cactuar",
+      "level": 3,
+      "category": "monster",
+      "ranks": {
+        "up": 6,
+        "right": 2,
+        "down": 6,
+        "left": 3
+      },
+      "element": "none",
+      "is_rare_singleton": false,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 31,
+      "slug": "031_tonberry",
+      "name_en": "Tonberry",
+      "level": 3,
+      "category": "monster",
+      "ranks": {
+        "up": 3,
+        "right": 6,
+        "down": 4,
+        "left": 4
+      },
+      "element": "none",
+      "is_rare_singleton": false,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 32,
+      "slug": "032_abyss_worm",
+      "name_en": "Abyss Worm",
+      "level": 3,
+      "category": "monster",
+      "ranks": {
+        "up": 7,
+        "right": 2,
+        "down": 3,
+        "left": 5
+      },
+      "element": "earth",
+      "is_rare_singleton": false,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 33,
+      "slug": "033_turtapod",
+      "name_en": "Turtapod",
+      "level": 4,
+      "category": "monster",
+      "ranks": {
+        "up": 2,
+        "right": 3,
+        "down": 6,
+        "left": 7
+      },
+      "element": "none",
+      "is_rare_singleton": false,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 34,
+      "slug": "034_vysage",
+      "name_en": "Vysage",
+      "level": 4,
+      "category": "monster",
+      "ranks": {
+        "up": 6,
+        "right": 5,
+        "down": 4,
+        "left": 5
+      },
+      "element": "none",
+      "is_rare_singleton": false,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 35,
+      "slug": "035_t_rexaur",
+      "name_en": "T-Rexaur",
+      "level": 4,
+      "category": "monster",
+      "ranks": {
+        "up": 4,
+        "right": 6,
+        "down": 2,
+        "left": 7
+      },
+      "element": "none",
+      "is_rare_singleton": false,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 36,
+      "slug": "036_bomb",
+      "name_en": "Bomb",
+      "level": 4,
+      "category": "monster",
+      "ranks": {
+        "up": 2,
+        "right": 7,
+        "down": 6,
+        "left": 3
+      },
+      "element": "fire",
+      "is_rare_singleton": false,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 37,
+      "slug": "037_blitz",
+      "name_en": "Blitz",
+      "level": 4,
+      "category": "monster",
+      "ranks": {
+        "up": 1,
+        "right": 6,
+        "down": 4,
+        "left": 7
+      },
+      "element": "thunder",
+      "is_rare_singleton": false,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 38,
+      "slug": "038_wendigo",
+      "name_en": "Wendigo",
+      "level": 4,
+      "category": "monster",
+      "ranks": {
+        "up": 7,
+        "right": 3,
+        "down": 1,
+        "left": 6
+      },
+      "element": "none",
+      "is_rare_singleton": false,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 39,
+      "slug": "039_torama",
+      "name_en": "Torama",
+      "level": 4,
+      "category": "monster",
+      "ranks": {
+        "up": 7,
+        "right": 4,
+        "down": 4,
+        "left": 4
+      },
+      "element": "none",
+      "is_rare_singleton": false,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 40,
+      "slug": "040_imp",
+      "name_en": "Imp",
+      "level": 4,
+      "category": "monster",
+      "ranks": {
+        "up": 3,
+        "right": 7,
+        "down": 3,
+        "left": 6
+      },
+      "element": "none",
+      "is_rare_singleton": false,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 41,
+      "slug": "041_blue_dragon",
+      "name_en": "Blue Dragon",
+      "level": 4,
+      "category": "monster",
+      "ranks": {
+        "up": 6,
+        "right": 2,
+        "down": 7,
+        "left": 3
+      },
+      "element": "poison",
+      "is_rare_singleton": false,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 42,
+      "slug": "042_adamantoise",
+      "name_en": "Adamantoise",
+      "level": 4,
+      "category": "monster",
+      "ranks": {
+        "up": 4,
+        "right": 5,
+        "down": 5,
+        "left": 6
+      },
+      "element": "earth",
+      "is_rare_singleton": false,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 43,
+      "slug": "043_hexadragon",
+      "name_en": "Hexadragon",
+      "level": 4,
+      "category": "monster",
+      "ranks": {
+        "up": 7,
+        "right": 5,
+        "down": 4,
+        "left": 3
+      },
+      "element": "fire",
+      "is_rare_singleton": false,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 44,
+      "slug": "044_iron_giant",
+      "name_en": "Iron Giant",
+      "level": 5,
+      "category": "monster",
+      "ranks": {
+        "up": 6,
+        "right": 5,
+        "down": 6,
+        "left": 5
+      },
+      "element": "none",
+      "is_rare_singleton": false,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 45,
+      "slug": "045_behemoth",
+      "name_en": "Behemoth",
+      "level": 5,
+      "category": "monster",
+      "ranks": {
+        "up": 3,
+        "right": 6,
+        "down": 5,
+        "left": 7
+      },
+      "element": "none",
+      "is_rare_singleton": false,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 46,
+      "slug": "046_chimera",
+      "name_en": "Chimera",
+      "level": 5,
+      "category": "monster",
+      "ranks": {
+        "up": 7,
+        "right": 6,
+        "down": 5,
+        "left": 3
+      },
+      "element": "water",
+      "is_rare_singleton": false,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 47,
+      "slug": "047_pupu",
+      "name_en": "PuPu",
+      "level": 5,
+      "category": "monster",
+      "ranks": {
+        "up": 3,
+        "right": 10,
+        "down": 2,
+        "left": 1
+      },
+      "element": "none",
+      "is_rare_singleton": false,
+      "excluded_from_npc_tier": true
+    },
+    {
+      "id": 48,
+      "slug": "048_elastoid",
+      "name_en": "Elastoid",
+      "level": 5,
+      "category": "monster",
+      "ranks": {
+        "up": 6,
+        "right": 2,
+        "down": 6,
+        "left": 7
+      },
+      "element": "none",
+      "is_rare_singleton": false,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 49,
+      "slug": "049_gim47n",
+      "name_en": "GIM47N",
+      "level": 5,
+      "category": "monster",
+      "ranks": {
+        "up": 5,
+        "right": 5,
+        "down": 7,
+        "left": 4
+      },
+      "element": "none",
+      "is_rare_singleton": false,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 50,
+      "slug": "050_malboro",
+      "name_en": "Malboro",
+      "level": 5,
+      "category": "monster",
+      "ranks": {
+        "up": 7,
+        "right": 7,
+        "down": 4,
+        "left": 2
+      },
+      "element": "poison",
+      "is_rare_singleton": false,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 51,
+      "slug": "051_ruby_dragon",
+      "name_en": "Ruby Dragon",
+      "level": 5,
+      "category": "monster",
+      "ranks": {
+        "up": 7,
+        "right": 2,
+        "down": 7,
+        "left": 4
+      },
+      "element": "fire",
+      "is_rare_singleton": false,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 52,
+      "slug": "052_elnoyle",
+      "name_en": "Elnoyle",
+      "level": 5,
+      "category": "monster",
+      "ranks": {
+        "up": 5,
+        "right": 3,
+        "down": 7,
+        "left": 6
+      },
+      "element": "none",
+      "is_rare_singleton": false,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 53,
+      "slug": "053_tonberry_king",
+      "name_en": "Tonberry King",
+      "level": 5,
+      "category": "monster",
+      "ranks": {
+        "up": 4,
+        "right": 6,
+        "down": 7,
+        "left": 4
+      },
+      "element": "none",
+      "is_rare_singleton": false,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 54,
+      "slug": "054_wedge_biggs",
+      "name_en": "Wedge, Biggs",
+      "level": 5,
+      "category": "monster",
+      "ranks": {
+        "up": 6,
+        "right": 6,
+        "down": 2,
+        "left": 7
+      },
+      "element": "none",
+      "is_rare_singleton": false,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 55,
+      "slug": "055_fujin_raijin",
+      "name_en": "Fujin, Raijin",
+      "level": 6,
+      "category": "boss",
+      "ranks": {
+        "up": 2,
+        "right": 8,
+        "down": 8,
+        "left": 4
+      },
+      "element": "none",
+      "is_rare_singleton": false,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 56,
+      "slug": "056_elvoret",
+      "name_en": "Elvoret",
+      "level": 6,
+      "category": "boss",
+      "ranks": {
+        "up": 7,
+        "right": 8,
+        "down": 3,
+        "left": 4
+      },
+      "element": "wind",
+      "is_rare_singleton": false,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 57,
+      "slug": "057_x_atm092",
+      "name_en": "X-ATM092",
+      "level": 6,
+      "category": "boss",
+      "ranks": {
+        "up": 4,
+        "right": 8,
+        "down": 7,
+        "left": 3
+      },
+      "element": "none",
+      "is_rare_singleton": false,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 58,
+      "slug": "058_granaldo",
+      "name_en": "Granaldo",
+      "level": 6,
+      "category": "boss",
+      "ranks": {
+        "up": 7,
+        "right": 2,
+        "down": 8,
+        "left": 5
+      },
+      "element": "none",
+      "is_rare_singleton": false,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 59,
+      "slug": "059_gerogero",
+      "name_en": "Gerogero",
+      "level": 6,
+      "category": "boss",
+      "ranks": {
+        "up": 1,
+        "right": 8,
+        "down": 8,
+        "left": 3
+      },
+      "element": "poison",
+      "is_rare_singleton": false,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 60,
+      "slug": "060_iguion",
+      "name_en": "Iguion",
+      "level": 6,
+      "category": "boss",
+      "ranks": {
+        "up": 8,
+        "right": 2,
+        "down": 8,
+        "left": 2
+      },
+      "element": "none",
+      "is_rare_singleton": false,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 61,
+      "slug": "061_abadon",
+      "name_en": "Abadon",
+      "level": 6,
+      "category": "boss",
+      "ranks": {
+        "up": 6,
+        "right": 8,
+        "down": 4,
+        "left": 5
+      },
+      "element": "none",
+      "is_rare_singleton": false,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 62,
+      "slug": "062_trauma",
+      "name_en": "Trauma",
+      "level": 6,
+      "category": "boss",
+      "ranks": {
+        "up": 4,
+        "right": 8,
+        "down": 5,
+        "left": 6
+      },
+      "element": "none",
+      "is_rare_singleton": false,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 63,
+      "slug": "063_oilboyle",
+      "name_en": "Oilboyle",
+      "level": 6,
+      "category": "boss",
+      "ranks": {
+        "up": 1,
+        "right": 8,
+        "down": 4,
+        "left": 8
+      },
+      "element": "none",
+      "is_rare_singleton": false,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 64,
+      "slug": "064_shumi_tribe",
+      "name_en": "Shumi Tribe",
+      "level": 6,
+      "category": "boss",
+      "ranks": {
+        "up": 6,
+        "right": 5,
+        "down": 8,
+        "left": 4
+      },
+      "element": "none",
+      "is_rare_singleton": false,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 65,
+      "slug": "065_krysta",
+      "name_en": "Krysta",
+      "level": 6,
+      "category": "boss",
+      "ranks": {
+        "up": 7,
+        "right": 5,
+        "down": 8,
+        "left": 1
+      },
+      "element": "none",
+      "is_rare_singleton": false,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 66,
+      "slug": "066_propagator",
+      "name_en": "Propagator",
+      "level": 7,
+      "category": "boss",
+      "ranks": {
+        "up": 8,
+        "right": 4,
+        "down": 4,
+        "left": 8
+      },
+      "element": "none",
+      "is_rare_singleton": false,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 67,
+      "slug": "067_jumbo_cactuar",
+      "name_en": "Jumbo Cactuar",
+      "level": 7,
+      "category": "boss",
+      "ranks": {
+        "up": 8,
+        "right": 8,
+        "down": 4,
+        "left": 4
+      },
+      "element": "none",
+      "is_rare_singleton": false,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 68,
+      "slug": "068_tri_point",
+      "name_en": "Tri-Point",
+      "level": 7,
+      "category": "boss",
+      "ranks": {
+        "up": 8,
+        "right": 5,
+        "down": 2,
+        "left": 8
+      },
+      "element": "thunder",
+      "is_rare_singleton": false,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 69,
+      "slug": "069_gargantua",
+      "name_en": "Gargantua",
+      "level": 7,
+      "category": "boss",
+      "ranks": {
+        "up": 5,
+        "right": 6,
+        "down": 6,
+        "left": 8
+      },
+      "element": "none",
+      "is_rare_singleton": false,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 70,
+      "slug": "070_mobile_type_8",
+      "name_en": "Mobile Type 8",
+      "level": 7,
+      "category": "boss",
+      "ranks": {
+        "up": 8,
+        "right": 6,
+        "down": 7,
+        "left": 3
+      },
+      "element": "none",
+      "is_rare_singleton": false,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 71,
+      "slug": "071_sphinxara",
+      "name_en": "Sphinxara",
+      "level": 7,
+      "category": "boss",
+      "ranks": {
+        "up": 8,
+        "right": 3,
+        "down": 5,
+        "left": 8
+      },
+      "element": "none",
+      "is_rare_singleton": false,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 72,
+      "slug": "072_tiamat",
+      "name_en": "Tiamat",
+      "level": 7,
+      "category": "boss",
+      "ranks": {
+        "up": 8,
+        "right": 8,
+        "down": 5,
+        "left": 4
+      },
+      "element": "none",
+      "is_rare_singleton": false,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 73,
+      "slug": "073_bgh251f2",
+      "name_en": "BGH251F2",
+      "level": 7,
+      "category": "boss",
+      "ranks": {
+        "up": 5,
+        "right": 7,
+        "down": 8,
+        "left": 5
+      },
+      "element": "none",
+      "is_rare_singleton": false,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 74,
+      "slug": "074_red_giant",
+      "name_en": "Red Giant",
+      "level": 7,
+      "category": "boss",
+      "ranks": {
+        "up": 6,
+        "right": 8,
+        "down": 4,
+        "left": 7
+      },
+      "element": "none",
+      "is_rare_singleton": false,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 75,
+      "slug": "075_catoblepas",
+      "name_en": "Catoblepas",
+      "level": 7,
+      "category": "boss",
+      "ranks": {
+        "up": 1,
+        "right": 8,
+        "down": 7,
+        "left": 7
+      },
+      "element": "none",
+      "is_rare_singleton": false,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 76,
+      "slug": "076_ultima_weapon",
+      "name_en": "Ultima Weapon",
+      "level": 7,
+      "category": "boss",
+      "ranks": {
+        "up": 7,
+        "right": 7,
+        "down": 2,
+        "left": 8
+      },
+      "element": "none",
+      "is_rare_singleton": false,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 77,
+      "slug": "077_chubby_chocobo",
+      "name_en": "Chubby Chocobo",
+      "level": 8,
+      "category": "gf",
+      "ranks": {
+        "up": 4,
+        "right": 4,
+        "down": 8,
+        "left": 9
+      },
+      "element": "none",
+      "is_rare_singleton": true,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 78,
+      "slug": "078_angelo",
+      "name_en": "Angelo",
+      "level": 8,
+      "category": "gf",
+      "ranks": {
+        "up": 9,
+        "right": 6,
+        "down": 7,
+        "left": 3
+      },
+      "element": "none",
+      "is_rare_singleton": true,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 79,
+      "slug": "079_gilgamesh",
+      "name_en": "Gilgamesh",
+      "level": 8,
+      "category": "gf",
+      "ranks": {
+        "up": 3,
+        "right": 7,
+        "down": 9,
+        "left": 6
+      },
+      "element": "none",
+      "is_rare_singleton": true,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 80,
+      "slug": "080_minimog",
+      "name_en": "MiniMog",
+      "level": 8,
+      "category": "gf",
+      "ranks": {
+        "up": 9,
+        "right": 3,
+        "down": 9,
+        "left": 2
+      },
+      "element": "none",
+      "is_rare_singleton": true,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 81,
+      "slug": "081_chicobo",
+      "name_en": "Chicobo",
+      "level": 8,
+      "category": "gf",
+      "ranks": {
+        "up": 9,
+        "right": 4,
+        "down": 8,
+        "left": 4
+      },
+      "element": "none",
+      "is_rare_singleton": true,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 82,
+      "slug": "082_quezacotl",
+      "name_en": "Quezacotl",
+      "level": 8,
+      "category": "gf",
+      "ranks": {
+        "up": 2,
+        "right": 9,
+        "down": 9,
+        "left": 4
+      },
+      "element": "thunder",
+      "is_rare_singleton": true,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 83,
+      "slug": "083_shiva",
+      "name_en": "Shiva",
+      "level": 8,
+      "category": "gf",
+      "ranks": {
+        "up": 6,
+        "right": 7,
+        "down": 4,
+        "left": 9
+      },
+      "element": "ice",
+      "is_rare_singleton": true,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 84,
+      "slug": "084_ifrit",
+      "name_en": "Ifrit",
+      "level": 8,
+      "category": "gf",
+      "ranks": {
+        "up": 9,
+        "right": 6,
+        "down": 2,
+        "left": 8
+      },
+      "element": "fire",
+      "is_rare_singleton": true,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 85,
+      "slug": "085_siren",
+      "name_en": "Siren",
+      "level": 8,
+      "category": "gf",
+      "ranks": {
+        "up": 8,
+        "right": 9,
+        "down": 6,
+        "left": 2
+      },
+      "element": "none",
+      "is_rare_singleton": true,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 86,
+      "slug": "086_sacred",
+      "name_en": "Sacred",
+      "level": 8,
+      "category": "gf",
+      "ranks": {
+        "up": 5,
+        "right": 1,
+        "down": 9,
+        "left": 9
+      },
+      "element": "earth",
+      "is_rare_singleton": true,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 87,
+      "slug": "087_minotaur",
+      "name_en": "Minotaur",
+      "level": 8,
+      "category": "gf",
+      "ranks": {
+        "up": 9,
+        "right": 5,
+        "down": 2,
+        "left": 9
+      },
+      "element": "earth",
+      "is_rare_singleton": true,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 88,
+      "slug": "088_carbuncle",
+      "name_en": "Carbuncle",
+      "level": 9,
+      "category": "gf",
+      "ranks": {
+        "up": 8,
+        "right": 4,
+        "down": 10,
+        "left": 4
+      },
+      "element": "none",
+      "is_rare_singleton": true,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 89,
+      "slug": "089_diablos",
+      "name_en": "Diablos",
+      "level": 9,
+      "category": "gf",
+      "ranks": {
+        "up": 5,
+        "right": 10,
+        "down": 8,
+        "left": 3
+      },
+      "element": "none",
+      "is_rare_singleton": true,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 90,
+      "slug": "090_leviathan",
+      "name_en": "Leviathan",
+      "level": 9,
+      "category": "gf",
+      "ranks": {
+        "up": 7,
+        "right": 10,
+        "down": 1,
+        "left": 7
+      },
+      "element": "water",
+      "is_rare_singleton": true,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 91,
+      "slug": "091_odin",
+      "name_en": "Odin",
+      "level": 9,
+      "category": "gf",
+      "ranks": {
+        "up": 8,
+        "right": 10,
+        "down": 3,
+        "left": 5
+      },
+      "element": "none",
+      "is_rare_singleton": true,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 92,
+      "slug": "092_pandemona",
+      "name_en": "Pandemona",
+      "level": 9,
+      "category": "gf",
+      "ranks": {
+        "up": 10,
+        "right": 1,
+        "down": 7,
+        "left": 7
+      },
+      "element": "wind",
+      "is_rare_singleton": true,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 93,
+      "slug": "093_cerberus",
+      "name_en": "Cerberus",
+      "level": 9,
+      "category": "gf",
+      "ranks": {
+        "up": 7,
+        "right": 4,
+        "down": 6,
+        "left": 10
+      },
+      "element": "none",
+      "is_rare_singleton": true,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 94,
+      "slug": "094_alexander",
+      "name_en": "Alexander",
+      "level": 9,
+      "category": "gf",
+      "ranks": {
+        "up": 9,
+        "right": 10,
+        "down": 4,
+        "left": 2
+      },
+      "element": "holy",
+      "is_rare_singleton": true,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 95,
+      "slug": "095_phoenix",
+      "name_en": "Phoenix",
+      "level": 9,
+      "category": "gf",
+      "ranks": {
+        "up": 7,
+        "right": 2,
+        "down": 7,
+        "left": 10
+      },
+      "element": "fire",
+      "is_rare_singleton": true,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 96,
+      "slug": "096_bahamut",
+      "name_en": "Bahamut",
+      "level": 9,
+      "category": "gf",
+      "ranks": {
+        "up": 10,
+        "right": 8,
+        "down": 2,
+        "left": 6
+      },
+      "element": "none",
+      "is_rare_singleton": true,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 97,
+      "slug": "097_doomtrain",
+      "name_en": "Doomtrain",
+      "level": 9,
+      "category": "gf",
+      "ranks": {
+        "up": 3,
+        "right": 1,
+        "down": 10,
+        "left": 10
+      },
+      "element": "poison",
+      "is_rare_singleton": true,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 98,
+      "slug": "098_eden",
+      "name_en": "Eden",
+      "level": 9,
+      "category": "gf",
+      "ranks": {
+        "up": 4,
+        "right": 4,
+        "down": 9,
+        "left": 10
+      },
+      "element": "none",
+      "is_rare_singleton": true,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 99,
+      "slug": "099_ward",
+      "name_en": "Ward",
+      "level": 10,
+      "category": "character",
+      "ranks": {
+        "up": 10,
+        "right": 7,
+        "down": 2,
+        "left": 8
+      },
+      "element": "none",
+      "is_rare_singleton": true,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 100,
+      "slug": "100_kiros",
+      "name_en": "Kiros",
+      "level": 10,
+      "category": "character",
+      "ranks": {
+        "up": 6,
+        "right": 7,
+        "down": 6,
+        "left": 10
+      },
+      "element": "none",
+      "is_rare_singleton": true,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 101,
+      "slug": "101_laguna",
+      "name_en": "Laguna",
+      "level": 10,
+      "category": "character",
+      "ranks": {
+        "up": 5,
+        "right": 10,
+        "down": 3,
+        "left": 9
+      },
+      "element": "none",
+      "is_rare_singleton": true,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 102,
+      "slug": "102_selphie",
+      "name_en": "Selphie",
+      "level": 10,
+      "category": "character",
+      "ranks": {
+        "up": 10,
+        "right": 8,
+        "down": 6,
+        "left": 4
+      },
+      "element": "none",
+      "is_rare_singleton": true,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 103,
+      "slug": "103_quistis",
+      "name_en": "Quistis",
+      "level": 10,
+      "category": "character",
+      "ranks": {
+        "up": 9,
+        "right": 6,
+        "down": 10,
+        "left": 2
+      },
+      "element": "none",
+      "is_rare_singleton": true,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 104,
+      "slug": "104_irvine",
+      "name_en": "Irvine",
+      "level": 10,
+      "category": "character",
+      "ranks": {
+        "up": 2,
+        "right": 6,
+        "down": 9,
+        "left": 10
+      },
+      "element": "none",
+      "is_rare_singleton": true,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 105,
+      "slug": "105_zell",
+      "name_en": "Zell",
+      "level": 10,
+      "category": "character",
+      "ranks": {
+        "up": 8,
+        "right": 5,
+        "down": 10,
+        "left": 6
+      },
+      "element": "none",
+      "is_rare_singleton": true,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 106,
+      "slug": "106_rinoa",
+      "name_en": "Rinoa",
+      "level": 10,
+      "category": "character",
+      "ranks": {
+        "up": 4,
+        "right": 10,
+        "down": 2,
+        "left": 10
+      },
+      "element": "none",
+      "is_rare_singleton": true,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 107,
+      "slug": "107_edea",
+      "name_en": "Edea",
+      "level": 10,
+      "category": "character",
+      "ranks": {
+        "up": 10,
+        "right": 10,
+        "down": 3,
+        "left": 3
+      },
+      "element": "none",
+      "is_rare_singleton": true,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 108,
+      "slug": "108_seifer",
+      "name_en": "Seifer",
+      "level": 10,
+      "category": "character",
+      "ranks": {
+        "up": 6,
+        "right": 9,
+        "down": 10,
+        "left": 4
+      },
+      "element": "none",
+      "is_rare_singleton": true,
+      "excluded_from_npc_tier": false
+    },
+    {
+      "id": 109,
+      "slug": "109_squall",
+      "name_en": "Squall",
+      "level": 10,
+      "category": "character",
+      "ranks": {
+        "up": 10,
+        "right": 4,
+        "down": 6,
+        "left": 9
+      },
+      "element": "none",
+      "is_rare_singleton": true,
+      "excluded_from_npc_tier": false
+    }
+  ]
+}
