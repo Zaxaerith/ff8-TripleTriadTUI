@@ -297,7 +297,10 @@ pub fn render_button_bar(
 
             for (idx, spec) in buttons.iter().enumerate() {
                 let x = start_x + (idx as u16) * (btn_w + gap);
-                let w = btn_w.min(area.x + area.width - x);
+                if x >= area.x + area.width {
+                    break;
+                }
+                let w = btn_w.min((area.x + area.width).saturating_sub(x));
                 let rect = Rect::new(x, start_y, w, btn_h);
                 render_button_in_rect(frame, rect, spec, focused && idx == clamped, theme, glyphs);
                 rects.push(rect);

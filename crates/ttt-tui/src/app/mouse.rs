@@ -13,14 +13,6 @@ impl App {
     pub(super) fn handle_mouse_event(&mut self, mouse: MouseEvent) {
         let pos = Position::new(mouse.column, mouse.row);
 
-        // Privacy curtain dismisses cleanly on left click
-        if self.screen == ScreenMode::Tabletop && self.hotseat_curtain.is_some() {
-            if matches!(mouse.kind, MouseEventKind::Down(MouseButton::Left)) {
-                self.dismiss_hotseat_curtain();
-            }
-            return;
-        }
-
         // Active modal mouse routing
         if !matches!(self.modal, ActiveModal::None) {
             match mouse.kind {
@@ -74,6 +66,15 @@ impl App {
                     _ => self.modal = ActiveModal::None,
                 },
                 _ => {}
+            }
+            return;
+        }
+
+        // Privacy curtain dismisses cleanly on left click (checked after modals so an open
+        // PauseMenu stays clickable while the curtain is still up).
+        if self.screen == ScreenMode::Tabletop && self.hotseat_curtain.is_some() {
+            if matches!(mouse.kind, MouseEventKind::Down(MouseButton::Left)) {
+                self.dismiss_hotseat_curtain();
             }
             return;
         }
@@ -326,7 +327,7 @@ impl App {
                     self.activate_trade_button(bidx);
                 }
             }
-            MouseEventKind::Down(MouseButton::Right) => self.screen = ScreenMode::Hub,
+            MouseEventKind::Down(MouseButton::Right) => self.exit_trade_screen(false),
             _ => {}
         }
     }
@@ -444,6 +445,9 @@ impl App {
                 if let Some(tidx) = hover_index(&self.hits.tab_rects, pos)
                     && tidx < 10
                 {
+                    if self.binder.filter == crate::widgets::binder::BinderFilter::RareOnly {
+                        self.binder.filter = crate::widgets::binder::BinderFilter::All;
+                    }
                     self.binder.level_tab = (tidx as u8) + 1;
                     self.binder.card_cursor = 0;
                     return;

@@ -5,12 +5,24 @@
 //! enforcing `BotView` information isolation (zero access to hidden hands or match RNG)
 //! and zero terminal/TUI dependencies.
 
+pub mod arena;
 pub mod belief;
 pub mod eval;
 pub mod fast_board;
+pub mod meta_stats;
 pub mod search;
 pub mod tt;
 pub mod tti;
+
+pub use arena::{
+    ArenaConfig, ArenaError, ArenaParticipant, ArenaReport, elo_confidence_interval,
+    estimate_elo_diff, run_arena, split_command_line,
+};
+pub use meta_stats::{
+    CardSimStat, CardStaticProfile, LevelRanking, LevelTopCard, MetaRulePreset, MetaStatsConfig,
+    MetaStatsReport, RecommendedDeck, arena_report_json, meta_stats_json, run_meta_stats,
+    static_analysis, static_card_profile,
+};
 
 use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, OnceLock};

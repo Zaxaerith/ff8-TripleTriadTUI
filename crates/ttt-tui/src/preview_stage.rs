@@ -1,10 +1,19 @@
 // SPDX-License-Identifier: GPL-3.0-only
-//! Wave 1 interactive FFVIII Title, 7-Theme & `.px v3` Pilot Card Preview Stage.
+//! 110-Card Pixel Gallery (`preview_stage.rs`).
 //!
-//! Lets reviewers and users inspect all 7 themes, 4 locales, `.px v3` (`32×40` & `16×20`)
-//! dynamic PS1 `POLY_G4` Blue/Red/Dimmed gradient compositing, 4-way corner rank/element
-//! overlays, `Ctrl+R` hot-reload, keyboard/mouse/gamepad dynamic prompt switching, and
-//! DECSET 1004 focus isolation directly in a real terminal.
+//! Interactive `.px v3` asset viewer for the whole canonical catalog:
+//!
+//! * **110 卡像素画廊 (Pixel Gallery)** — `#000..=#109` in canonical `CardCatalog::canonical()`
+//!   order, then the card back, the 8 elemental badges and the HD `ff8_world` map (120 entries).
+//! * Every level / four-way rank (incl. `A` highlight) / element badge / localized card name is
+//!   read from `CardCatalog::canonical()` + `I18nTable::canonical()` — zero hardcoded fake stats.
+//! * The left index owns a real scrolling viewport (`scroll_offset` tracks the cursor, centred
+//!   until it pins to the edges), a `n/120` position counter, a scrollbar and mouse hit testing
+//!   that maps viewport rows back to absolute entry indices (no off-by-scroll mis-clicks).
+//! * `↑/↓`, mouse wheel, `PgUp/PgDn`, `Home/End`, `←/→` + `1..0` level jumps all recompute the
+//!   viewport immediately; `Tab` focuses the `ButtonBar` for zero-fake-button keyboard play.
+//! * Entered as an in-app screen `Esc`/`Q` return to the Play Hub; a standalone `--preview`
+//!   launch exits the process instead.
 
 use crate::input::{
     ActiveInputDevice, ControlConfig, GamepadButtonToken, GamepadPromptStyle, InputAction,
@@ -14,7 +23,8 @@ use crate::renderer::halfblock::{
     CardBackdrop, CardCornerOverlay, GraphicsMode, element_name, format_rank, render_card_surface,
     render_grid_with_backdrop,
 };
-use crate::renderer::sprite_loader::SpriteRegistry;
+use crate::renderer::px3::{PxSource, PxSprite};
+use crate::renderer::sprite_loader::{LoadedSprite, SpriteRegistry};
 use crate::theme::{ThemeId, ThemePalette};
 use crate::widgets::{
     button_bar::{
@@ -22,6 +32,7 @@ use crate::widgets::{
         step_prev,
     },
     draw_centered_text, render_ff8_panel, tr4, truncate_ellipsis,
+    world_map::select_world_map_section,
 };
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
 use ratatui::{
@@ -31,33 +42,72 @@ use ratatui::{
 };
 use std::path::PathBuf;
 use std::time::Duration;
-use ttt_core::{CardId, Element, Locale, Owner};
-use unicode_width::UnicodeWidthStr;
+use ttt_core::{CARD_COUNT, CardCatalog, CardId, Element, I18nTable, Locale, Owner};
+use unicode_width::{UnicodeWidthChar, UnicodeWidthStr};
 
-/// Pilot metadata for showcasing canonical FFVIII four-way ranks & elements in Wave 1
-/// without coupling to Wave 1 `ttt-core` card catalog work in progress.
+/// Kind of one gallery entry. Card entries carry their canonical `CardId` so every stat on
+/// screen can be traced back to the rules catalog instead of a hand-written preview table.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum GalleryEntryKind {
+    /// Canonical catalog card (`#000..=#109`).
+    Card(CardId),
+    /// `card_back` auxiliary asset (no ranks).
+    CardBack,
+    /// One of the 8 elemental badges (no ranks).
+    Element(Element),
+    /// HD `ff8_world` map (no ranks, rendered full-width).
+    WorldMap,
+}
+
+/// One entry of the 110-card pixel gallery.
 #[derive(Debug, Clone)]
 pub struct PreviewCardEntry {
+    /// `.px v3` asset slug as resolved by the sprite registry (may change after a hot reload).
     pub slug: String,
-    pub id: Option<CardId>,
-    pub name_zh_hans: String,
-    pub name_zh_hant: String,
-    pub name_en: String,
-    pub name_ja: String,
-    pub level: u8,
-    /// Canonical Contract 6 order: `[UP, RIGHT, DOWN, LEFT]` (`1..=10`).
-    pub ranks: [u8; 4],
-    pub element: Element,
-    pub is_card_back: bool,
+    /// Canonical identity of the entry.
+    pub kind: GalleryEntryKind,
 }
 
 impl PreviewCardEntry {
-    pub fn localized_name(&self, locale: Locale) -> &str {
-        match locale {
-            Locale::ZhHans => &self.name_zh_hans,
-            Locale::ZhHant => &self.name_zh_hant,
-            Locale::En => &self.name_en,
-            Locale::Ja => &self.name_ja,
+    /// `true` for real catalog cards (only those have four-way ranks & levels).
+    pub const fn is_card(&self) -> bool {
+        matches!(self.kind, GalleryEntryKind::Card(_))
+    }
+
+    /// Localized display name (`#015 贝赫尔梅尔` / `#015 Belhelmel` / `卡背` / `元素 · 火`).
+    pub fn title(&self, locale: Locale) -> String {
+        match self.kind {
+            GalleryEntryKind::Card(id) => {
+                format!("#{id:03} {}", I18nTable::canonical().card_name(id, locale))
+            }
+            GalleryEntryKind::CardBack => {
+                tr4(locale, "卡背", "卡背", "Card Back", "カード裏面").to_string()
+            }
+            GalleryEntryKind::Element(el) => format!(
+                "{} · {}",
+                tr4(locale, "元素", "元素", "Element", "属性"),
+                element_name(el, locale)
+            ),
+            GalleryEntryKind::WorldMap => tr4(
+                locale,
+                "FFVIII 世界地图",
+                "FFVIII 世界地圖",
+                "FFVIII World Map",
+                "FFVIII ワールドマップ",
+            )
+            .to_string(),
+        }
+    }
+
+    /// Compact kind tag shown in the index header (`Lv7` / `卡背` / `元素` / `地图`).
+    pub fn kind_tag(&self, locale: Locale) -> String {
+        match self.kind {
+            GalleryEntryKind::Card(id) => {
+                format!("Lv{}", CardCatalog::canonical().card(id).level)
+            }
+            GalleryEntryKind::CardBack => tr4(locale, "卡背", "卡背", "BACK", "裏面").to_string(),
+            GalleryEntryKind::Element(_) => tr4(locale, "元素", "元素", "ELEM", "属性").to_string(),
+            GalleryEntryKind::WorldMap => tr4(locale, "地图", "地圖", "MAP", "地図").to_string(),
         }
     }
 }
@@ -70,7 +120,7 @@ enum StageButton {
     ToggleRender = 3,
     HotReload = 4,
     ToggleHelp = 5,
-    Quit = 6,
+    Back = 6,
 }
 
 impl StageButton {
@@ -81,7 +131,7 @@ impl StageButton {
         StageButton::ToggleRender,
         StageButton::HotReload,
         StageButton::ToggleHelp,
-        StageButton::Quit,
+        StageButton::Back,
     ];
 }
 
@@ -94,6 +144,9 @@ pub struct PreviewStageApp {
     pub show_overlay: bool,
     pub show_help: bool,
     pub should_quit: bool,
+    /// `true` for the standalone `ttt --preview` launch: `Esc`/`Q` terminates the process.
+    /// `false` when the gallery is an in-app screen: `Esc`/`Q` returns to the Play Hub.
+    pub standalone: bool,
 
     pub controls: ControlConfig,
     pub active_device: ActiveInputDevice,
@@ -101,17 +154,28 @@ pub struct PreviewStageApp {
     pub connected_gamepad_name: Option<String>,
     pub terminal_focused: bool,
 
+    /// Kept for parity with the in-app `App` wiring; the gallery itself reads every asset
+    /// through `SpriteRegistry` and never scans the data directory directly.
+    #[allow(dead_code)]
     pub data_dir: Option<PathBuf>,
     pub sprites: SpriteRegistry,
     pub cards: Vec<PreviewCardEntry>,
     pub selected_card: usize,
+    /// First gallery entry currently drawn in the left viewport.
+    pub scroll_offset: usize,
+    /// Number of index rows the last render could fit (drives page jumps & viewport maths).
+    pub last_view_rows: usize,
     pub button_cursor: usize,
+    /// `true` while `Tab`/LB/RB has handed directional input to the bottom `ButtonBar`.
+    pub button_focus: bool,
 
     pub status_toast: Option<String>,
     toast_timer_ms: u64,
 
     // Cached hit rectangles updated every render pass (Contract 5: zero fake buttons)
     card_row_rects: Vec<HitRect>,
+    /// Absolute gallery index for each entry of `card_row_rects` (viewport → catalog mapping).
+    card_row_abs: Vec<usize>,
     theme_row_rects: Vec<HitRect>,
     button_rects: Vec<HitRect>,
     hero_card_rect: Option<HitRect>,
@@ -125,7 +189,7 @@ impl PreviewStageApp {
         theme: Option<ThemeId>,
     ) -> Self {
         let sprites = SpriteRegistry::load(assets_dir);
-        let cards = build_preview_card_list(&sprites);
+        let cards = build_gallery_entries(&sprites);
         Self {
             locale: lang.unwrap_or_default(),
             theme_id: theme.unwrap_or_default(),
@@ -135,6 +199,7 @@ impl PreviewStageApp {
             show_overlay: true,
             show_help: false,
             should_quit: false,
+            standalone: false,
             controls: ControlConfig::default(),
             active_device: ActiveInputDevice::KeyboardMouse,
             detected_gamepad_style: GamepadPromptStyle::Xbox,
@@ -144,14 +209,23 @@ impl PreviewStageApp {
             sprites,
             cards,
             selected_card: 0,
+            scroll_offset: 0,
+            last_view_rows: 1,
             button_cursor: 0,
+            button_focus: false,
             status_toast: None,
             toast_timer_ms: 0,
             card_row_rects: Vec::new(),
+            card_row_abs: Vec::new(),
             theme_row_rects: Vec::new(),
             button_rects: Vec::new(),
             hero_card_rect: None,
         }
+    }
+
+    /// Mark this gallery instance as the standalone `--preview` launch (Esc/Q exits the process).
+    pub fn set_standalone(&mut self, standalone: bool) {
+        self.standalone = standalone;
     }
 
     pub fn sync_gamepad_status(&mut self, style: GamepadPromptStyle, name: Option<String>) {
@@ -175,13 +249,151 @@ impl PreviewStageApp {
 
     fn push_toast(&mut self, msg: String) {
         self.status_toast = Some(msg);
-        self.toast_timer_ms = 3200;
+        self.toast_timer_ms = 2600;
+    }
+
+    /// The entry under the cursor (if the gallery is non-empty).
+    pub fn selected_entry(&self) -> Option<&PreviewCardEntry> {
+        self.cards.get(self.selected_card)
+    }
+
+    /// Move the cursor, clamped to the catalog and immediately re-windowing the viewport.
+    pub fn set_selected(&mut self, idx: usize) {
+        if self.cards.is_empty() {
+            self.selected_card = 0;
+            self.scroll_offset = 0;
+            return;
+        }
+        let last = self.cards.len() - 1;
+        let idx = idx.min(last);
+        self.selected_card = idx;
+        self.scroll_offset = centered_scroll(idx, self.last_view_rows, self.cards.len());
+    }
+
+    fn step_selection(&mut self, delta: isize) {
+        let len = self.cards.len();
+        if len == 0 {
+            return;
+        }
+        let next = if delta < 0 {
+            step_prev(self.selected_card, len)
+        } else {
+            step_next(self.selected_card, len)
+        };
+        self.set_selected(next);
+    }
+
+    fn page_move(&mut self, dir: isize) {
+        let len = self.cards.len();
+        if len == 0 {
+            return;
+        }
+        let page = self.last_view_rows.saturating_sub(1).max(1) as isize;
+        let target = (self.selected_card as isize + dir * page).clamp(0, (len - 1) as isize);
+        self.set_selected(target as usize);
+    }
+
+    /// First gallery index whose canonical card has `level` (or the first card above it).
+    fn level_start_index(&self, level: u8) -> Option<usize> {
+        let catalog = CardCatalog::canonical();
+        let mut first_above = None;
+        for (idx, entry) in self.cards.iter().enumerate() {
+            let GalleryEntryKind::Card(id) = entry.kind else {
+                continue;
+            };
+            let lv = catalog.card(id).level;
+            if lv == level {
+                return Some(idx);
+            }
+            if lv > level && first_above.is_none() {
+                first_above = Some(idx);
+            }
+        }
+        first_above
+    }
+
+    fn jump_to_level(&mut self, level: u8) {
+        if let Some(idx) = self.level_start_index(level) {
+            self.set_selected(idx);
+        }
+    }
+
+    /// `←`/`→` fast level jump: steps to the next canonical level start, wrapping into the
+    /// auxiliary tail (`card_back`/elements/map) when walking past `Lv10`.
+    fn jump_level(&mut self, dir: isize) {
+        let current_level = self.selected_entry().and_then(|entry| match entry.kind {
+            GalleryEntryKind::Card(id) => Some(CardCatalog::canonical().card(id).level),
+            _ => None,
+        });
+        match current_level {
+            Some(level) => {
+                let target = level as isize + dir;
+                if target < 1 {
+                    if let Some(idx) = self.level_start_index(10) {
+                        self.set_selected(idx);
+                    }
+                } else if target > 10 {
+                    if let Some(pos) = self.cards.iter().position(|entry| !entry.is_card()) {
+                        self.set_selected(pos);
+                    }
+                } else if let Some(idx) = self.level_start_index(target as u8) {
+                    self.set_selected(idx);
+                }
+            }
+            None => {
+                let level = if dir < 0 { 10 } else { 1 };
+                if let Some(idx) = self.level_start_index(level) {
+                    self.set_selected(idx);
+                }
+            }
+        }
+    }
+
+    fn nav_left(&mut self) {
+        if self.button_focus {
+            self.button_cursor = step_prev(self.button_cursor, StageButton::ALL.len());
+        } else {
+            self.jump_level(-1);
+        }
+    }
+
+    fn nav_right(&mut self) {
+        if self.button_focus {
+            self.button_cursor = step_next(self.button_cursor, StageButton::ALL.len());
+        } else {
+            self.jump_level(1);
+        }
+    }
+
+    fn focus_button_step(&mut self, dir: isize) {
+        if !self.button_focus {
+            // First Tab/BackTab lands on a deterministic end of the bar.
+            self.button_focus = true;
+            self.button_cursor = if dir < 0 {
+                StageButton::ALL.len() - 1
+            } else {
+                0
+            };
+            return;
+        }
+        self.button_focus = true;
+        self.button_cursor = if dir < 0 {
+            step_prev(self.button_cursor, StageButton::ALL.len())
+        } else {
+            step_next(self.button_cursor, StageButton::ALL.len())
+        };
     }
 
     pub fn on_key(&mut self, key: KeyEvent) {
         self.active_device = ActiveInputDevice::KeyboardMouse;
 
-        // Extra preview-stage shortcuts (faction flip, elemental mod, gamepad swap preview)
+        if self.show_help {
+            if let Some(action) = self.controls.resolve_key(key) {
+                self.dispatch_action(action);
+            }
+            return;
+        }
+
         if !key.modifiers.contains(KeyModifiers::CONTROL) {
             match key.code {
                 KeyCode::Char('f') | KeyCode::Char('F') => {
@@ -195,11 +407,59 @@ impl PreviewStageApp {
                 KeyCode::Char('x') | KeyCode::Char('X') => {
                     self.controls.swap_confirm_cancel = !self.controls.swap_confirm_cancel;
                     let state = if self.controls.swap_confirm_cancel {
-                        "ON"
+                        tr4(self.locale, "开启", "開啟", "ON", "ON")
                     } else {
-                        "OFF"
+                        tr4(self.locale, "关闭", "關閉", "OFF", "OFF")
                     };
-                    self.push_toast(format!("Swap Confirm/Cancel: {state}"));
+                    let label = tr4(
+                        self.locale,
+                        "确认/取消互换",
+                        "確認/取消互換",
+                        "Swap Confirm/Cancel",
+                        "決定/取消 入替",
+                    );
+                    self.push_toast(format!("{label}: {state}"));
+                    return;
+                }
+                KeyCode::Char('r') | KeyCode::Char('R') => {
+                    self.reload_assets();
+                    return;
+                }
+                KeyCode::PageUp => {
+                    self.page_move(-1);
+                    return;
+                }
+                KeyCode::PageDown => {
+                    self.page_move(1);
+                    return;
+                }
+                KeyCode::Home => {
+                    self.set_selected(0);
+                    return;
+                }
+                KeyCode::End => {
+                    self.set_selected(self.cards.len().saturating_sub(1));
+                    return;
+                }
+                KeyCode::Left => {
+                    self.nav_left();
+                    return;
+                }
+                KeyCode::Right => {
+                    self.nav_right();
+                    return;
+                }
+                KeyCode::Tab => {
+                    self.focus_button_step(1);
+                    return;
+                }
+                KeyCode::BackTab => {
+                    self.focus_button_step(-1);
+                    return;
+                }
+                KeyCode::Char(c @ '0'..='9') => {
+                    let level = if c == '0' { 10 } else { c as u8 - b'0' };
+                    self.jump_to_level(level);
                     return;
                 }
                 _ => {}
@@ -235,20 +495,26 @@ impl PreviewStageApp {
                 }
                 if let Some(idx) = hover_index(&self.button_rects, pos) {
                     self.button_cursor = idx;
+                    self.button_focus = true;
                     self.activate_stage_button(idx);
                     return;
                 }
-                if let Some(idx) = hover_index(&self.card_row_rects, pos)
-                    && idx < self.cards.len()
+                if let Some(vis) = hover_index(&self.card_row_rects, pos)
+                    && let Some(&abs) = self.card_row_abs.get(vis)
                 {
-                    self.selected_card = idx;
+                    self.button_focus = false;
+                    self.set_selected(abs);
                     return;
                 }
                 if let Some(idx) = hover_index(&self.theme_row_rects, pos)
                     && idx < ThemeId::ALL.len()
                 {
                     self.theme_id = ThemeId::ALL[idx];
-                    self.push_toast(format!("Theme: {}", self.theme_id.code()));
+                    self.push_toast(format!(
+                        "{} {}",
+                        tr4(self.locale, "主题：", "主題：", "Theme:", "テーマ："),
+                        self.theme_id.label(self.locale)
+                    ));
                     return;
                 }
                 if let Some(hero) = self.hero_card_rect
@@ -264,11 +530,13 @@ impl PreviewStageApp {
                     self.cycle_backdrop();
                 }
             }
-            MouseEventKind::ScrollUp if !self.cards.is_empty() => {
-                self.selected_card = step_prev(self.selected_card, self.cards.len());
+            MouseEventKind::ScrollUp => {
+                self.button_focus = false;
+                self.step_selection(-1);
             }
-            MouseEventKind::ScrollDown if !self.cards.is_empty() => {
-                self.selected_card = step_next(self.selected_card, self.cards.len());
+            MouseEventKind::ScrollDown => {
+                self.button_focus = false;
+                self.step_selection(1);
             }
             _ => {}
         }
@@ -288,57 +556,64 @@ impl PreviewStageApp {
 
         match action {
             InputAction::MoveUp => {
-                if !self.cards.is_empty() {
-                    self.selected_card = step_prev(self.selected_card, self.cards.len());
-                }
+                self.button_focus = false;
+                self.step_selection(-1);
             }
             InputAction::MoveDown => {
-                if !self.cards.is_empty() {
-                    self.selected_card = step_next(self.selected_card, self.cards.len());
+                self.button_focus = false;
+                self.step_selection(1);
+            }
+            InputAction::MoveLeft => self.nav_left(),
+            InputAction::MoveRight => self.nav_right(),
+            InputAction::Confirm => {
+                if self.button_focus {
+                    self.activate_stage_button(self.button_cursor);
                 }
             }
-            InputAction::MoveLeft => {
-                self.button_cursor = step_prev(self.button_cursor, StageButton::ALL.len());
+            InputAction::Cancel => {
+                if self.button_focus {
+                    self.button_focus = false;
+                } else {
+                    self.should_quit = true;
+                }
             }
-            InputAction::MoveRight => {
-                self.button_cursor = step_next(self.button_cursor, StageButton::ALL.len());
-            }
-            InputAction::Confirm => {
-                self.activate_stage_button(self.button_cursor);
-            }
-            InputAction::Cancel | InputAction::Quit => {
-                self.should_quit = true;
-            }
+            InputAction::Quit => self.should_quit = true,
             InputAction::InspectBoard => {
                 self.show_overlay = !self.show_overlay;
                 let msg = if self.show_overlay {
                     tr4(
                         self.locale,
-                        "角标叠加: 开启",
-                        "角標疊加: 開啟",
-                        "Corner Overlay: ON",
-                        "角数値表示: ON",
+                        "四向数值与元素角标: 开启",
+                        "四向數值與元素角標: 開啟",
+                        "Ranks & Element Badge: ON",
+                        "数値・属性表示: ON",
                     )
                 } else {
                     tr4(
                         self.locale,
-                        "角标叠加: 关闭（纯像素预览）",
-                        "角標疊加: 關閉（純像素預覽）",
-                        "Corner Overlay: OFF (Raw Sprite)",
-                        "角数値表示: OFF（素ドット表示）",
+                        "四向数值与元素角标: 关闭 (纯像素)",
+                        "四向數值與元素角標: 關閉 (純像素)",
+                        "Ranks & Element Badge: OFF (Raw Sprite)",
+                        "数値・属性表示: OFF (素ドット)",
                     )
                 };
                 self.push_toast(msg.to_string());
             }
             InputAction::ToggleRenderMode => {
                 self.graphics_mode = self.graphics_mode.toggle();
-                self.push_toast(format!("Mode: {}", self.graphics_mode.label(self.locale)));
+                let label = self.graphics_mode.label(self.locale);
+                let prefix = tr4(
+                    self.locale,
+                    "渲染模式",
+                    "渲染模式",
+                    "Render mode",
+                    "描画モード",
+                );
+                self.push_toast(format!("{prefix}: {label}"));
             }
-            InputAction::PrevTab => {
-                self.theme_id = self.theme_id.prev();
-                self.push_toast(format!("Theme: {}", self.theme_id.label(self.locale)));
-            }
-            InputAction::NextTab | InputAction::NextTheme => {
+            InputAction::PrevTab => self.focus_button_step(-1),
+            InputAction::NextTab => self.focus_button_step(1),
+            InputAction::NextTheme => {
                 self.theme_id = self.theme_id.next();
                 self.push_toast(format!("Theme: {}", self.theme_id.label(self.locale)));
             }
@@ -346,29 +621,36 @@ impl PreviewStageApp {
                 self.locale = self.locale.next();
                 self.push_toast(format!("Locale: {}", self.locale.display_name()));
             }
-            InputAction::HotReloadAssets => {
-                let sum = self.sprites.reload();
-                self.cards = build_preview_card_list(&self.sprites);
-                if self.selected_card >= self.cards.len() {
-                    self.selected_card = 0;
-                }
-                self.push_toast(format!(
-                    "Reloaded {} sprites (disk:{}, ovr:{}, err:{})",
-                    sum.total_count,
-                    sum.disk_loaded_count,
-                    sum.override_loaded_count,
-                    sum.disk_errors
-                ));
-            }
-            InputAction::Help => {
-                self.show_help = !self.show_help;
-            }
+            InputAction::HotReloadAssets => self.reload_assets(),
+            InputAction::Help => self.show_help = true,
             InputAction::SelectSlot(idx) => {
-                if idx < self.cards.len() {
-                    self.selected_card = idx;
-                }
+                let level = (idx as u8).saturating_add(1).min(10);
+                self.jump_to_level(level);
             }
         }
+    }
+
+    fn reload_assets(&mut self) {
+        let sum = self.sprites.reload();
+        self.cards = build_gallery_entries(&self.sprites);
+        if self.selected_card >= self.cards.len() {
+            self.selected_card = self.cards.len().saturating_sub(1);
+        }
+        let sel = self.selected_card;
+        self.set_selected(sel);
+        let label = tr4(
+            self.locale,
+            "资产已重载",
+            "資產已重載",
+            "Assets reloaded",
+            "資産を再読込",
+        );
+        let sprites_word = tr4(self.locale, "精灵", "精靈", "sprites", "スプライト");
+        let disk_word = tr4(self.locale, "磁盘", "磁碟", "disk", "ディスク");
+        self.push_toast(format!(
+            "{label}: {} {sprites_word} ({disk_word} {}, +{})",
+            sum.total_count, sum.disk_loaded_count, sum.override_loaded_count
+        ));
     }
 
     fn activate_stage_button(&mut self, idx: usize) {
@@ -380,15 +662,19 @@ impl PreviewStageApp {
             StageButton::NextLocale => self.dispatch_action(InputAction::NextLocale),
             StageButton::FlipBackdrop => self.cycle_backdrop(),
             StageButton::ToggleRender => self.dispatch_action(InputAction::ToggleRenderMode),
-            StageButton::HotReload => self.dispatch_action(InputAction::HotReloadAssets),
+            StageButton::HotReload => self.reload_assets(),
             StageButton::ToggleHelp => self.dispatch_action(InputAction::Help),
-            StageButton::Quit => self.dispatch_action(InputAction::Quit),
+            StageButton::Back => self.dispatch_action(InputAction::Quit),
         }
     }
 
     fn cycle_backdrop(&mut self) {
         self.backdrop = self.backdrop.next_preview();
-        self.push_toast(format!("Backdrop: {}", self.backdrop.label(self.locale)));
+        self.push_toast(format!(
+            "{}: {}",
+            tr4(self.locale, "渐变", "漸層", "Backdrop", "背景"),
+            self.backdrop.label(self.locale)
+        ));
     }
 
     fn cycle_element_mod(&mut self) {
@@ -402,7 +688,16 @@ impl PreviewStageApp {
             -1 => "-1",
             _ => "0",
         };
-        self.push_toast(format!("Elemental Mod: {label}"));
+        self.push_toast(format!(
+            "{}: {label}",
+            tr4(
+                self.locale,
+                "元素修正",
+                "元素修正",
+                "Elemental Mod",
+                "属性補正"
+            )
+        ));
     }
 
     pub fn render(&mut self, frame: &mut Frame) {
@@ -415,7 +710,6 @@ impl PreviewStageApp {
             self.locale,
         );
 
-        // Fill root canvas background
         {
             let buf = frame.buffer_mut();
             let root_style = Style::default().fg(theme.text).bg(theme.bg);
@@ -427,14 +721,15 @@ impl PreviewStageApp {
         }
 
         self.card_row_rects.clear();
+        self.card_row_abs.clear();
         self.theme_row_rects.clear();
         self.button_rects.clear();
         self.hero_card_rect = None;
 
-        // Minimum terminal size guard (Contract 5 / Doc 06: 80x24)
         if area.width < 80 || area.height < 24 {
+            let back_key = if self.standalone { "[Q]" } else { "[Esc]" };
             let msg = format!(
-                "{} ({}x{} < 80x24)  [Q] {}",
+                "{} ({}x{} < 80x24)  {back_key} {}",
                 tr4(
                     self.locale,
                     "窗口过小，请放大至至少 80×24",
@@ -459,7 +754,6 @@ impl PreviewStageApp {
             return;
         }
 
-        // Top HUD (3 rows) + Main Body + Bottom ButtonBar (3 rows)
         let header_h = 3u16;
         let footer_h = 3u16;
         let body_h = area.height.saturating_sub(header_h + footer_h);
@@ -486,34 +780,33 @@ impl PreviewStageApp {
     ) {
         let title = tr4(
             self.locale,
-            "TRIPLE TRIAD TUI · 九宫幻卡 (Wave 1 视觉与引擎底座预览)",
-            "TRIPLE TRIAD TUI · 九宮幻卡 (Wave 1 視覺與引擎底座預覽)",
-            "TRIPLE TRIAD TUI · FFVIII Edition (Wave 1 UI & .px v3 Preview)",
-            "TRIPLE TRIAD TUI · トリプルトライアド (Wave 1 プレビュー)",
+            "TRIPLE TRIAD TUI · 110 卡像素画廊",
+            "TRIPLE TRIAD TUI · 110 卡像素畫廊",
+            "TRIPLE TRIAD TUI · 110-Card Pixel Gallery",
+            "TRIPLE TRIAD TUI · 110枚ピクセルギャラリー",
         );
         let inner = render_ff8_panel(frame.buffer_mut(), area, Some(title), true, theme);
         if inner.width == 0 || inner.height == 0 {
             return;
         }
 
-        let focus_tag = if self.terminal_focused {
-            "FOCUS:ON"
-        } else {
-            "FOCUS:OFF"
-        };
         let device_tag = if glyphs.is_gamepad() {
             format!("PAD:{:?}", glyphs.style())
         } else {
             "KB/MOUSE".to_string()
         };
-        let info = format!(
-            " {} | {} | {} | {} | {} ",
+        let mut info = format!(
+            " {} | {} | {} | {} | {}/{} ",
             self.theme_id.label(self.locale),
             self.locale.display_name(),
             self.graphics_mode.label(self.locale),
             device_tag,
-            focus_tag,
+            self.selected_card + 1,
+            self.cards.len(),
         );
+        if !self.terminal_focused {
+            info.push_str("| FOCUS:OFF ");
+        }
         let buf = frame.buffer_mut();
         let clipped = truncate_ellipsis(&info, inner.width as usize);
         buf.set_string(
@@ -525,7 +818,7 @@ impl PreviewStageApp {
     }
 
     fn render_body(&mut self, frame: &mut Frame, area: Rect, theme: &ThemePalette) {
-        // Explicit integer column split (zero Constraint::Ratio)
+        // Explicit integer column split (zero `Constraint::Ratio`)
         let left_w = (area.width / 4).clamp(22, 30);
         let right_w = (area.width / 4).clamp(24, 34);
         let center_w = area.width.saturating_sub(left_w + right_w);
@@ -542,43 +835,81 @@ impl PreviewStageApp {
     fn render_left_card_list(&mut self, frame: &mut Frame, area: Rect, theme: &ThemePalette) {
         let title = tr4(
             self.locale,
-            "试点卡牌 (.px v3)",
-            "試點卡牌 (.px v3)",
-            "Pilot Cards (.px v3)",
-            "試作カード (.px v3)",
+            "110 卡索引",
+            "110 卡索引",
+            "110-Card Index",
+            "110枚 索引",
         );
         let inner = render_ff8_panel(frame.buffer_mut(), area, Some(title), true, theme);
-        if inner.width < 6 || inner.height < 3 {
+        if inner.width < 10 || inner.height < 6 {
             return;
         }
 
-        let buf = frame.buffer_mut();
-        // Title emblem header inside left panel
-        let subtitle = tr4(
-            self.locale,
-            "↑↓ 选卡 · 1-5 快选",
-            "↑↓ 選卡 · 1-5 快選",
-            "Up/Dn Select · 1-5",
-            "↑↓ 選択 · 1-5",
-        );
-        buf.set_string(
-            inner.x,
-            inner.y,
-            truncate_ellipsis(subtitle, inner.width as usize),
-            Style::default().fg(theme.text_muted).bg(theme.panel_bg),
-        );
+        let total = self.cards.len();
+        let list_rows = (inner.height as usize).saturating_sub(4).max(1);
+        self.last_view_rows = list_rows;
+        if total > 0 && self.selected_card >= total {
+            self.selected_card = total - 1;
+        }
+        self.scroll_offset = centered_scroll(self.selected_card, list_rows, total);
 
-        let list_y0 = inner.y + 2;
-        let max_rows = inner.height.saturating_sub(3) as usize;
-        for (idx, card) in self.cards.iter().enumerate().take(max_rows) {
-            let y = list_y0 + idx as u16;
-            let row_rect = Rect::new(inner.x, y, inner.width, 1);
+        let x0 = inner.x;
+        let w = inner.width;
+        let max_y = inner.y + inner.height;
+        let text_w = w.saturating_sub(2) as usize;
+        let buf = frame.buffer_mut();
+
+        // Row 0: current kind tag (left) + `n/120` position counter (right).
+        for x in x0..(x0 + w) {
+            buf[(x, inner.y)]
+                .set_symbol(" ")
+                .set_style(Style::default().bg(theme.panel_bg));
+        }
+        if let Some(sel) = self.cards.get(self.selected_card) {
+            let tag = sel.kind_tag(self.locale);
+            buf.set_string(
+                x0,
+                inner.y,
+                truncate_ellipsis(&tag, w as usize),
+                Style::default()
+                    .fg(theme.accent)
+                    .bg(theme.panel_bg)
+                    .add_modifier(Modifier::BOLD),
+            );
+        }
+        if total > 0 {
+            let counter = format!(" {}/{} ", self.selected_card.min(total - 1) + 1, total);
+            let cw = (counter.width() as u16).min(w);
+            buf.set_string(
+                x0 + w - cw,
+                inner.y,
+                &counter,
+                Style::default()
+                    .fg(theme.status_fg)
+                    .bg(theme.panel_bg)
+                    .add_modifier(Modifier::BOLD),
+            );
+        }
+
+        // Scrolling viewport rows (viewport index -> absolute gallery index).
+        let list_y0 = inner.y + 1;
+        for vis in 0..list_rows {
+            let idx = self.scroll_offset + vis;
+            if idx >= total {
+                break;
+            }
+            let y = list_y0 + vis as u16;
+            if y >= max_y {
+                break;
+            }
+            let row_rect = Rect::new(x0, y, w, 1);
             self.card_row_rects.push(row_rect);
+            self.card_row_abs.push(idx);
 
             let selected = idx == self.selected_card;
-            let row_bg = if selected {
+            let base_bg = if selected {
                 theme.select_bg
-            } else if y < area.y + area.height / 2 {
+            } else if vis % 2 == 0 {
                 theme.panel_bg
             } else {
                 theme.panel_bg_alt
@@ -586,64 +917,170 @@ impl PreviewStageApp {
             let style = if selected {
                 Style::default()
                     .fg(theme.select_fg)
-                    .bg(row_bg)
+                    .bg(base_bg)
                     .add_modifier(Modifier::BOLD)
+            } else if self.cards[idx].is_card() {
+                Style::default().fg(theme.text).bg(base_bg)
             } else {
-                Style::default().fg(theme.text).bg(row_bg)
+                Style::default().fg(theme.accent_alt).bg(base_bg)
             };
-
-            for x in row_rect.x..(row_rect.x + row_rect.width) {
+            for x in x0..(x0 + w) {
                 buf[(x, y)].set_symbol(" ").set_style(style);
             }
 
             let prefix = if selected { "▸ " } else { "  " };
-            let id_tag = match card.id {
-                Some(id) => format!("#{id:03}"),
-                None => "BACK".to_string(),
-            };
-            let line = format!("{prefix}{id_tag} {}", card.localized_name(self.locale));
-            buf.set_string(
-                row_rect.x,
-                y,
-                truncate_ellipsis(&line, row_rect.width as usize),
-                style,
-            );
+            let line = format!("{prefix}{}", self.cards[idx].title(self.locale));
+            buf.set_string(x0, y, truncate_ellipsis(&line, text_w), style);
         }
 
-        // Selected card summary at bottom of left panel
-        if let Some(card) = self.cards.get(self.selected_card)
-            && inner.height >= 4
-        {
-            let y = inner.y + inner.height - 1;
-            let summary = if card.is_card_back {
-                format!("slug: {}", card.slug)
-            } else {
-                format!(
-                    "Lv{} {}-{}-{}-{} {}",
-                    card.level,
-                    format_rank(card.ranks[0]),
-                    format_rank(card.ranks[1]),
-                    format_rank(card.ranks[2]),
-                    format_rank(card.ranks[3]),
-                    element_name(card.element, self.locale),
-                )
-            };
-            buf.set_string(
-                inner.x,
-                y,
-                truncate_ellipsis(&summary, inner.width as usize),
-                Style::default().fg(theme.accent).bg(theme.panel_bg_alt),
-            );
+        // Right-edge scrollbar thumb.
+        if total > list_rows {
+            let sb_x = x0 + w - 1;
+            let track = Style::default().fg(theme.border_subtle).bg(theme.panel_bg);
+            for vis in 0..list_rows {
+                let y = list_y0 + vis as u16;
+                if y >= max_y {
+                    break;
+                }
+                buf[(sb_x, y)].set_symbol("│").set_style(track);
+            }
+            let thumb_len = (list_rows * list_rows / total.max(1)).clamp(1, list_rows);
+            let max_off = total - list_rows;
+            let thumb_start = self
+                .scroll_offset
+                .min(max_off)
+                .saturating_mul(list_rows - thumb_len)
+                .checked_div(max_off)
+                .unwrap_or(0);
+            let thumb_style = Style::default()
+                .fg(theme.accent)
+                .bg(theme.select_bg)
+                .add_modifier(Modifier::BOLD);
+            for k in 0..thumb_len {
+                let y = list_y0 + (thumb_start + k) as u16;
+                if y >= max_y {
+                    break;
+                }
+                buf[(sb_x, y)].set_symbol("█").set_style(thumb_style);
+            }
         }
+
+        // Bottom 3 rows: localized name, canonical stats, viewport hint.
+        let name_y = inner.y + inner.height - 3;
+        let stat_y = inner.y + inner.height - 2;
+        let hint_y = inner.y + inner.height - 1;
+        for y in [name_y, stat_y, hint_y] {
+            for x in x0..(x0 + w) {
+                buf[(x, y)]
+                    .set_symbol(" ")
+                    .set_style(Style::default().bg(theme.panel_bg_alt));
+            }
+        }
+        if let Some(sel) = self.cards.get(self.selected_card) {
+            let name = sel.title(self.locale);
+            buf.set_string(
+                x0 + 1,
+                name_y,
+                truncate_ellipsis(&name, (w.saturating_sub(1)) as usize),
+                Style::default()
+                    .fg(theme.accent)
+                    .bg(theme.panel_bg_alt)
+                    .add_modifier(Modifier::BOLD),
+            );
+            match sel.kind {
+                GalleryEntryKind::Card(id) => {
+                    let def = CardCatalog::canonical().card(id);
+                    let mut x = x0 + 1;
+                    let max_x = x0 + w;
+                    put_clipped(
+                        buf,
+                        &mut x,
+                        stat_y,
+                        max_x,
+                        &format!("Lv{} ", def.level),
+                        Style::default().fg(theme.text_muted).bg(theme.panel_bg_alt),
+                    );
+                    let ranks = [
+                        def.ranks.up,
+                        def.ranks.right,
+                        def.ranks.down,
+                        def.ranks.left,
+                    ];
+                    for (i, rank) in ranks.iter().enumerate() {
+                        let st = if *rank >= 10 {
+                            Style::default()
+                                .fg(theme.rank_ace)
+                                .bg(theme.panel_bg_alt)
+                                .add_modifier(Modifier::BOLD)
+                        } else {
+                            Style::default()
+                                .fg(theme.text)
+                                .bg(theme.panel_bg_alt)
+                                .add_modifier(Modifier::BOLD)
+                        };
+                        let mut chunk = format_rank(*rank).to_string();
+                        if i + 1 < ranks.len() {
+                            chunk.push('-');
+                        }
+                        put_clipped(buf, &mut x, stat_y, max_x, &chunk, st);
+                    }
+                    put_clipped(
+                        buf,
+                        &mut x,
+                        stat_y,
+                        max_x,
+                        " ",
+                        Style::default().bg(theme.panel_bg_alt),
+                    );
+                    put_clipped(
+                        buf,
+                        &mut x,
+                        stat_y,
+                        max_x,
+                        element_name(def.element, self.locale),
+                        Style::default().fg(theme.accent_alt).bg(theme.panel_bg_alt),
+                    );
+                }
+                _ => {
+                    let msg = tr4(
+                        self.locale,
+                        "辅助资产 · 无四向数值",
+                        "輔助資產 · 無四向數值",
+                        "Auxiliary asset · no ranks",
+                        "補助素材 · 数値なし",
+                    );
+                    buf.set_string(
+                        x0 + 1,
+                        stat_y,
+                        truncate_ellipsis(msg, (w.saturating_sub(1)) as usize),
+                        Style::default().fg(theme.text_muted).bg(theme.panel_bg_alt),
+                    );
+                }
+            }
+        }
+        buf.set_string(
+            x0,
+            hint_y,
+            truncate_ellipsis("PgUp/PgDn · Home/End · 1-0", w as usize),
+            Style::default().fg(theme.text_dim).bg(theme.panel_bg_alt),
+        );
     }
 
     fn render_center_stage(&mut self, frame: &mut Frame, area: Rect, theme: &ThemePalette) {
         if area.width < 18 || area.height < 12 {
             return;
         }
+        let Some(entry) = self.cards.get(self.selected_card).cloned() else {
+            return;
+        };
+        let locale = self.locale;
+        let backdrop = self.backdrop;
+        let graphics_mode = self.graphics_mode;
+        let element_mod = self.element_mod;
+        let show_overlay = self.show_overlay;
         let buf = frame.buffer_mut();
 
-        // Warm walnut tabletop mat surface with antique brass border
+        // Warm walnut tabletop mat with antique brass border.
         for y in area.y..(area.y + area.height) {
             for x in area.x..(area.x + area.width) {
                 buf[(x, y)]
@@ -669,16 +1106,68 @@ impl PreviewStageApp {
             buf[(x1, y)].set_symbol("║").set_style(mat_border);
         }
 
+        let inner = Rect::new(
+            area.x + 2,
+            area.y + 1,
+            area.width.saturating_sub(4),
+            area.height.saturating_sub(2),
+        );
+        let hint_y = inner.y + inner.height.saturating_sub(1);
+
+        // ---- HD world map: full-width showcase (no ranks / no corner overlay) ----------------
+        if entry.kind == GalleryEntryKind::WorldMap {
+            let map_title = tr4(
+                locale,
+                "FFVIII 世界地图 · 高清宽幅",
+                "FFVIII 世界地圖 · 高清寬幅",
+                "FFVIII World Map · HD Wide",
+                "FFVIII ワールドマップ · HD ワイド",
+            );
+            draw_centered_text(
+                buf,
+                Rect::new(area.x + 1, area.y, area.width.saturating_sub(2), 1),
+                area.y,
+                map_title,
+                Style::default()
+                    .fg(theme.accent)
+                    .bg(theme.board_mat)
+                    .add_modifier(Modifier::BOLD),
+            );
+            let map_rect = Rect::new(
+                inner.x,
+                inner.y,
+                inner.width,
+                inner.height.saturating_sub(1),
+            );
+            let loaded = entry_sprite(&self.sprites, &entry);
+            let grid = loaded.and_then(|sprite| {
+                select_world_map_section(&sprite.sprite, map_rect.width, map_rect.height)
+            });
+            render_grid_with_backdrop(
+                buf,
+                map_rect,
+                grid,
+                CardBackdrop::Solid(Color::Rgb(0x16, 0x26, 0x3A)),
+                theme,
+                graphics_mode,
+                true,
+                map_title,
+            );
+            self.render_center_hint(buf, Rect::new(inner.x, hint_y, inner.width, 1), theme);
+            return;
+        }
+
+        // ---- Cards / card back / elemental badges -------------------------------------------
         let stage_title = format!(
             " {} · {} ",
             tr4(
-                self.locale,
-                "PS1 POLY_G4 实时渐变舞台",
-                "PS1 POLY_G4 即時漸層舞台",
+                locale,
+                "PS1 POLY_G4 渐变舞台",
+                "PS1 POLY_G4 漸層舞台",
                 "PS1 POLY_G4 Live Gradient Stage",
                 "PS1 POLY_G4 リアルタイム舞台",
             ),
-            self.backdrop.label(self.locale),
+            backdrop.label(locale),
         );
         draw_centered_text(
             buf,
@@ -691,74 +1180,69 @@ impl PreviewStageApp {
                 .add_modifier(Modifier::BOLD),
         );
 
-        let inner = Rect::new(
-            area.x + 2,
-            area.y + 1,
-            area.width.saturating_sub(4),
-            area.height.saturating_sub(2),
-        );
-        let Some(card) = self.cards.get(self.selected_card) else {
-            return;
-        };
-        let loaded = self.sprites.get_by_slug(&card.slug);
-        let detail_grid = loaded.and_then(|s| s.detail());
-        let board_grid = loaded.and_then(|s| s.board());
+        let loaded = entry_sprite(&self.sprites, &entry);
+        let detail_grid = loaded.and_then(|sprite| sprite.detail());
+        let board_grid = loaded.and_then(|sprite| sprite.board());
 
-        let owner_for_backdrop = match self.backdrop {
+        let owner_for_backdrop = match backdrop {
             CardBackdrop::Blue => Some(Owner::Player),
             CardBackdrop::Red => Some(Owner::Opponent),
             _ => None,
         };
-        let overlay = (!card.is_card_back && self.show_overlay).then(|| {
-            CardCornerOverlay::new(
-                card.ranks,
-                card.element,
-                self.element_mod,
-                owner_for_backdrop,
-            )
-        });
-        let caption = card.localized_name(self.locale);
+        let overlay = match entry.kind {
+            GalleryEntryKind::Card(id) if show_overlay => {
+                let def = CardCatalog::canonical().card(id);
+                Some(CardCornerOverlay::new(
+                    [
+                        def.ranks.up,
+                        def.ranks.right,
+                        def.ranks.down,
+                        def.ranks.left,
+                    ],
+                    def.element,
+                    element_mod,
+                    owner_for_backdrop,
+                ))
+            }
+            _ => None,
+        };
+        let caption = entry.title(locale);
 
-        // Decide hero + board side-by-side layout vs single centered card depending on terminal size
         let can_show_hero_32x40 = inner.width >= 34 && inner.height >= 22;
         let can_show_side_board = inner.width >= 54 && inner.height >= 22;
 
         if can_show_side_board {
-            // Left: 32x40 Hero Detail (32 cols x 20 rows + 2 border = 34x22)
-            // Right: 16x20 Board Card (18x12) + 3-faction mini swatch strip below
             let total_w = 34 + 2 + 18;
             let ox = inner.x + inner.width.saturating_sub(total_w) / 2;
             let oy = inner.y + inner.height.saturating_sub(22) / 2;
 
             let hero_frame = Rect::new(ox, oy, 34, 22);
-            let hero_inner = draw_card_frame(buf, hero_frame, self.backdrop, theme, "32×40 Hero");
+            let hero_inner = draw_card_frame(buf, hero_frame, backdrop, theme, "32×40");
             self.hero_card_rect = Some(hero_frame);
             render_card_surface(
                 buf,
                 hero_inner,
                 detail_grid,
-                self.backdrop,
+                backdrop,
                 overlay.as_ref(),
-                Some(caption),
+                Some(&caption),
                 theme,
-                self.graphics_mode,
+                graphics_mode,
             );
 
             let board_frame = Rect::new(ox + 36, oy, 18, 12);
-            let board_inner =
-                draw_card_frame(buf, board_frame, self.backdrop, theme, "16×20 Board");
+            let board_inner = draw_card_frame(buf, board_frame, backdrop, theme, "16×20");
             render_card_surface(
                 buf,
                 board_inner,
                 board_grid,
-                self.backdrop,
+                backdrop,
                 overlay.as_ref(),
                 None,
                 theme,
-                self.graphics_mode,
+                graphics_mode,
             );
 
-            // Below board card: side-by-side Blue / Red / Dimmed mini comparison tiles
             let strip_y = oy + 13;
             if strip_y + 7 <= inner.y + inner.height {
                 let swatches = [
@@ -775,7 +1259,7 @@ impl PreviewStageApp {
                         board_grid,
                         *bd,
                         theme,
-                        self.graphics_mode,
+                        graphics_mode,
                         true,
                         tag,
                     );
@@ -791,55 +1275,74 @@ impl PreviewStageApp {
             let ox = inner.x + inner.width.saturating_sub(34) / 2;
             let oy = inner.y + inner.height.saturating_sub(22) / 2;
             let hero_frame = Rect::new(ox, oy, 34, 22);
-            let hero_inner = draw_card_frame(buf, hero_frame, self.backdrop, theme, "32×40 Hero");
+            let hero_inner = draw_card_frame(buf, hero_frame, backdrop, theme, "32×40");
             self.hero_card_rect = Some(hero_frame);
             render_card_surface(
                 buf,
                 hero_inner,
                 detail_grid,
-                self.backdrop,
+                backdrop,
                 overlay.as_ref(),
-                Some(caption),
+                Some(&caption),
                 theme,
-                self.graphics_mode,
+                graphics_mode,
             );
         } else {
-            // Compact terminal (e.g. 80x24): crisp 16x20 board card (18x12) centered
+            // Compact terminal (e.g. 80×24): crisp 16×20 board card centred on the mat.
             let card_w = inner.width.min(18);
             let card_h = inner.height.saturating_sub(2).clamp(6, 12);
             let ox = inner.x + inner.width.saturating_sub(card_w) / 2;
             let oy = inner.y + inner.height.saturating_sub(card_h + 1) / 2;
             let frame_rect = Rect::new(ox, oy, card_w, card_h);
-            let card_inner = draw_card_frame(buf, frame_rect, self.backdrop, theme, "16×20 Board");
+            let card_inner = draw_card_frame(buf, frame_rect, backdrop, theme, "16×20");
             self.hero_card_rect = Some(frame_rect);
             render_card_surface(
                 buf,
                 card_inner,
                 board_grid,
-                self.backdrop,
+                backdrop,
                 overlay.as_ref(),
-                Some(caption),
+                Some(&caption),
                 theme,
-                self.graphics_mode,
+                graphics_mode,
             );
         }
 
-        // Bottom toast or hint inside tabletop mat
-        let hint_y = inner.y + inner.height.saturating_sub(1);
-        let hint_text = self.status_toast.as_deref().unwrap_or_else(|| {
+        self.render_center_hint(buf, Rect::new(inner.x, hint_y, inner.width, 1), theme);
+    }
+
+    /// Bottom hint/toast line inside the tabletop mat (width adaptive, never truncated mid-bracket).
+    fn render_center_hint(
+        &self,
+        buf: &mut ratatui::buffer::Buffer,
+        rect: Rect,
+        theme: &ThemePalette,
+    ) {
+        let hint = if self.status_toast.is_some() {
+            ""
+        } else if rect.width >= 52 {
             tr4(
                 self.locale,
-                "[F] 蓝/红/暗化  [I] 开关角标  [E] 元素±1  [X] 反转确认  [Ctrl+R] 热重载",
-                "[F] 藍/紅/暗化  [I] 開關角標  [E] 元素±1  [X] 反轉確認  [Ctrl+R] 熱重載",
-                "[F] Flip Blue/Red/Dim  [I] Overlay  [E] Elem±1  [X] Swap Pad  [Ctrl+R] Reload",
-                "[F] 青/赤/暗転  [I] 数値表示  [E] 属性±1  [X] 決定反転  [Ctrl+R] 再読込",
+                "[F] 翻面  [I] 角标  [E] 元素±1  [T] 主题  [M] 模式  [R] 重载",
+                "[F] 翻面  [I] 角標  [E] 元素±1  [T] 主題  [M] 模式  [R] 重載",
+                "[F] Flip  [I] Overlay  [E] Elem±1  [T] Theme  [M] Mode  [R] Reload",
+                "[F] 反転  [I] 数値  [E] 属性±1  [T] テーマ  [M] 表示  [R] 再読込",
             )
-        });
+        } else {
+            tr4(
+                self.locale,
+                "[F] 翻面 [I] 角标 [T] 主题",
+                "[F] 翻面 [I] 角標 [T] 主題",
+                "[F] Flip [I] Overlay [T] Theme",
+                "[F] 反転 [I] 数値 [T] テーマ",
+            )
+        };
+        let text = self.status_toast.as_deref().unwrap_or(hint);
         draw_centered_text(
             buf,
-            Rect::new(inner.x, hint_y, inner.width, 1),
-            hint_y,
-            hint_text,
+            rect,
+            rect.y,
+            text,
             Style::default()
                 .fg(if self.status_toast.is_some() {
                     theme.warning
@@ -853,30 +1356,32 @@ impl PreviewStageApp {
     fn render_right_inspector(&mut self, frame: &mut Frame, area: Rect, theme: &ThemePalette) {
         let title = tr4(
             self.locale,
-            "7 套主题与资产状态",
-            "7 套主題與資產狀態",
-            "7 Themes & Telemetry",
-            "7テーマ・状態",
+            "主题与资产",
+            "主題與資產",
+            "Themes & Assets",
+            "テーマと資産",
         );
         let inner = render_ff8_panel(frame.buffer_mut(), area, Some(title), false, theme);
         if inner.width < 8 || inner.height < 8 {
             return;
         }
+        let locale = self.locale;
+        let max_y = inner.y + inner.height;
         let buf = frame.buffer_mut();
 
-        // 7 clickable theme rows
+        // 7 clickable theme rows.
         for (idx, tid) in ThemeId::ALL.iter().enumerate() {
             let y = inner.y + idx as u16;
-            if y >= inner.y + inner.height {
+            if y >= max_y {
                 break;
             }
             let row_rect = Rect::new(inner.x, y, inner.width, 1);
             self.theme_row_rects.push(row_rect);
 
             let active = *tid == self.theme_id;
-            let row_bg = if active {
+            let base_bg = if active {
                 theme.select_bg
-            } else if y < area.y + area.height / 2 {
+            } else if idx % 2 == 0 {
                 theme.panel_bg
             } else {
                 theme.panel_bg_alt
@@ -884,10 +1389,10 @@ impl PreviewStageApp {
             let style = if active {
                 Style::default()
                     .fg(theme.select_fg)
-                    .bg(row_bg)
+                    .bg(base_bg)
                     .add_modifier(Modifier::BOLD)
             } else {
-                Style::default().fg(theme.text).bg(row_bg)
+                Style::default().fg(theme.text).bg(base_bg)
             };
             for x in row_rect.x..(row_rect.x + row_rect.width) {
                 buf[(x, y)].set_symbol(" ").set_style(style);
@@ -902,92 +1407,155 @@ impl PreviewStageApp {
             );
         }
 
-        // Gradient RGB swatches & sprite telemetry below theme list
-        let mut cy = inner.y + (ThemeId::ALL.len() as u16) + 1;
-        let max_y = inner.y + inner.height;
-
-        if cy + 3 <= max_y {
-            let draw_swatch = |buf: &mut ratatui::buffer::Buffer,
-                               y: u16,
-                               label: &str,
-                               g: crate::theme::CardGradient| {
-                let row_bg = if y < area.y + area.height / 2 {
-                    theme.panel_bg
-                } else {
-                    theme.panel_bg_alt
-                };
-                buf.set_string(
-                    inner.x,
-                    y,
-                    label,
-                    Style::default().fg(theme.text_muted).bg(row_bg),
-                );
-                let sx = inner.x + label.width() as u16 + 1;
-                let stops = [g.top, g.mid, g.bottom];
-                for (i, (r, gr, b)) in stops.iter().enumerate() {
-                    let bx = sx + (i as u16) * 3;
-                    if bx + 2 <= inner.x + inner.width {
-                        buf.set_string(
-                            bx,
-                            y,
-                            "██ ",
-                            Style::default().fg(Color::Rgb(*r, *gr, *b)).bg(row_bg),
-                        );
-                    }
-                }
-            };
-            draw_swatch(buf, cy, "Blue", theme.blue_gradient);
-            draw_swatch(buf, cy + 1, "Red ", theme.red_gradient);
-            draw_swatch(buf, cy + 2, "Dim ", theme.dim_gradient);
-            cy += 4;
+        let mut cy = inner.y + ThemeId::ALL.len() as u16;
+        if cy < max_y {
+            for x in inner.x..(inner.x + inner.width) {
+                buf[(x, cy)]
+                    .set_symbol("─")
+                    .set_style(Style::default().fg(theme.border_subtle).bg(theme.panel_bg));
+            }
+            cy += 1;
         }
 
-        // Sprite loader telemetry
-        let sum = self.sprites.last_summary();
-        let active_sprite = self
+        // Asset provenance (FFRK / PS1-original / local override) + real pixel resolutions.
+        let summary = self.sprites.last_summary();
+        let active = self
             .cards
             .get(self.selected_card)
-            .and_then(|c| self.sprites.get_by_slug(&c.slug));
+            .and_then(|entry| entry_sprite(&self.sprites, entry));
 
-        let lines = [
+        let mut rows: Vec<(String, Color)> = Vec::new();
+        rows.push((
             format!(
-                "Assets: {} (disk:{}, ovr:{})",
-                sum.total_count, sum.disk_loaded_count, sum.override_loaded_count
+                "{} {} · {} {}",
+                tr4(locale, "资产", "資產", "Assets", "資産"),
+                summary.total_count,
+                tr4(locale, "磁盘", "磁碟", "disk", "ディスク"),
+                summary.disk_loaded_count
             ),
-            format!(
-                "Origin: {}",
-                active_sprite.map(|s| s.origin.badge()).unwrap_or("none")
-            ),
-            format!(
-                "Colors: {}/24  Err: {}",
-                active_sprite.map(|s| s.sprite.palette_len()).unwrap_or(0),
-                sum.disk_errors
-            ),
-            format!(
-                "Pad: {}",
-                self.connected_gamepad_name
-                    .as_deref()
-                    .unwrap_or("None (KB/Mouse)")
-            ),
-            format!(
-                "DataDir: {}",
-                self.data_dir
-                    .as_ref()
-                    .map(|p| p.display().to_string())
-                    .unwrap_or_else(|| "default".into())
-            ),
-        ];
-        for line in lines {
-            if cy >= max_y {
+            theme.text,
+        ));
+        if summary.override_loaded_count > 0 {
+            rows.push((
+                format!(
+                    "{} {}",
+                    tr4(locale, "覆写", "覆寫", "Override", "上書き"),
+                    summary.override_loaded_count
+                ),
+                theme.positive,
+            ));
+        }
+        if summary.disk_errors > 0 {
+            rows.push((
+                format!(
+                    "{} {}",
+                    tr4(
+                        locale,
+                        "磁盘错误",
+                        "磁碟錯誤",
+                        "Disk errors",
+                        "ディスクエラー"
+                    ),
+                    summary.disk_errors
+                ),
+                theme.warning,
+            ));
+        }
+        let source_label = tr4(locale, "来源", "來源", "Source", "出典");
+        match active {
+            Some(sprite) => {
+                rows.push((
+                    format!(
+                        "{source_label} {}",
+                        px_source_label(&sprite.sprite.source, locale)
+                    ),
+                    theme.accent,
+                ));
+                let sections = section_label(&sprite.sprite);
+                if !sections.is_empty() {
+                    rows.push((
+                        format!(
+                            "{} {sections}",
+                            tr4(locale, "像素", "像素", "Pixel", "ドット")
+                        ),
+                        theme.text,
+                    ));
+                }
+                let colors = sprite.sprite.palette_len();
+                if colors > 0 {
+                    rows.push((
+                        format!(
+                            "{} {colors} {}",
+                            tr4(locale, "调色", "調色", "Colors", "配色"),
+                            tr4(locale, "色", "色", "col", "色")
+                        ),
+                        theme.text_muted,
+                    ));
+                }
+            }
+            None => rows.push((
+                format!(
+                    "{source_label} {}",
+                    tr4(locale, "缺失", "缺失", "Missing", "未検出")
+                ),
+                theme.warning,
+            )),
+        }
+
+        let mut y = cy;
+        for (line, fg) in rows {
+            if y >= max_y {
                 break;
+            }
+            for x in inner.x..(inner.x + inner.width) {
+                buf[(x, y)]
+                    .set_symbol(" ")
+                    .set_style(Style::default().bg(theme.panel_bg));
             }
             buf.set_string(
                 inner.x,
-                cy,
+                y,
                 truncate_ellipsis(&line, inner.width as usize),
-                Style::default().fg(theme.text_muted).bg(theme.panel_bg_alt),
+                Style::default().fg(fg).bg(theme.panel_bg),
             );
-            cy += 1;
+            y += 1;
+        }
+
+        // PS1 `POLY_G4` gradient swatches when the panel still has room.
+        if y + 3 <= max_y {
+            let grads = [
+                ("Blue", theme.blue_gradient),
+                ("Red ", theme.red_gradient),
+                ("Dim ", theme.dim_gradient),
+            ];
+            for (i, (label, gradient)) in grads.iter().enumerate() {
+                let sw_y = y + i as u16;
+                for x in inner.x..(inner.x + inner.width) {
+                    buf[(x, sw_y)]
+                        .set_symbol(" ")
+                        .set_style(Style::default().bg(theme.panel_bg));
+                }
+                buf.set_string(
+                    inner.x,
+                    sw_y,
+                    *label,
+                    Style::default().fg(theme.text_muted).bg(theme.panel_bg),
+                );
+                let stops = [gradient.top, gradient.mid, gradient.bottom];
+                for (k, (r, g, b)) in stops.iter().enumerate() {
+                    let bx = inner.x + 6 + (k as u16) * 3;
+                    if bx + 2 <= inner.x + inner.width {
+                        buf.set_string(
+                            bx,
+                            sw_y,
+                            "██",
+                            Style::default()
+                                .fg(Color::Rgb(*r, *g, *b))
+                                .bg(theme.panel_bg),
+                        );
+                    }
+                }
+            }
         }
     }
 
@@ -1008,28 +1576,32 @@ impl PreviewStageApp {
             ),
             tr4(self.locale, "[L] 语言", "[L] 語言", "[L] Lang", "[L] 言語"),
             tr4(self.locale, "[F] 翻面", "[F] 翻面", "[F] Flip", "[F] 反転"),
+            tr4(self.locale, "[M] 模式", "[M] 模式", "[M] Mode", "[M] 表示"),
             tr4(
                 self.locale,
-                "[M] 像素/字",
-                "[M] 像素/字",
-                "[M] Mode",
-                "[M] 表示",
-            ),
-            tr4(
-                self.locale,
-                "[Ctrl+R] 重载",
-                "[Ctrl+R] 重載",
-                "[Ctrl+R] Reload",
-                "[Ctrl+R] 再読込",
+                "[R] 重载",
+                "[R] 重載",
+                "[R] Reload",
+                "[R] 再読込",
             ),
             tr4(
                 self.locale,
                 "[?] 帮助",
-                "[?] 說明",
+                "[?] 説明",
                 "[?] Help",
                 "[?] ヘルプ",
             ),
-            tr4(self.locale, "[Q] 退出", "[Q] 離開", "[Q] Quit", "[Q] 終了"),
+            if self.standalone {
+                tr4(self.locale, "[Q] 退出", "[Q] 離開", "[Q] Quit", "[Q] 終了")
+            } else {
+                tr4(
+                    self.locale,
+                    "[Esc] 返回",
+                    "[Esc] 返回",
+                    "[Esc] Back",
+                    "[Esc] 戻る",
+                )
+            },
         ];
         let specs = [
             ButtonSpec::new(labels[0], theme.accent),
@@ -1045,9 +1617,9 @@ impl PreviewStageApp {
             area,
             &specs,
             self.button_cursor,
-            !self.show_help,
+            self.button_focus && !self.show_help,
             ButtonOrientation::Horizontal,
-            1,
+            0,
             theme,
             glyphs,
         );
@@ -1070,10 +1642,10 @@ impl PreviewStageApp {
         );
         let title = tr4(
             self.locale,
-            "Wave 1 实机预览操作说明",
-            "Wave 1 實機預覽操作說明",
-            "Wave 1 Preview Controls",
-            "Wave 1 プレビュー操作一覧",
+            "像素画廊操作说明",
+            "像素畫廊操作說明",
+            "Pixel Gallery Controls",
+            "ピクセルギャラリー操作一覧",
         );
         let inner = render_ff8_panel(frame.buffer_mut(), modal, Some(title), true, theme);
         let lines = [
@@ -1082,21 +1654,51 @@ impl PreviewStageApp {
                 glyphs.dir_ud(),
                 tr4(
                     self.locale,
-                    "切换试点卡牌 (或数字键 1-5)",
-                    "切換試點卡牌 (或數字鍵 1-5)",
-                    "Select Pilot Card (or 1-5)",
-                    "試作カード切替 (1-5)"
+                    "选择画廊条目 (滚动自动跟随光标)",
+                    "選擇畫廊條目 (捲動自動跟隨游標)",
+                    "Select Entry (Viewport Follows Cursor)",
+                    "項目を選択 (自動捲動)"
                 )
             ),
             format!(
-                "{}  {}",
+                "PgUp/PgDn  {}",
+                tr4(
+                    self.locale,
+                    "按页翻动索引列表",
+                    "按頁翻動索引列表",
+                    "Page Up / Page Down",
+                    "ページ送り"
+                )
+            ),
+            format!(
+                "Home/End  {}",
+                tr4(
+                    self.locale,
+                    "跳到首项 / 末项 (含卡背 / 元素 / 地图)",
+                    "跳到首項 / 末項 (含卡背 / 元素 / 地圖)",
+                    "Jump First / Last (cards, aux assets)",
+                    "先頭 / 末尾へ"
+                )
+            ),
+            format!(
+                "{} / 1-0  {}",
                 glyphs.dir_lr(),
                 tr4(
                     self.locale,
-                    "移动底部 ButtonBar 焦点",
-                    "移動底部 ButtonBar 焦點",
-                    "Navigate Bottom ButtonBar",
-                    "下部ボタンバー移動"
+                    "按等级跳转 (1..9, 0=Lv10)",
+                    "按等級跳轉 (1..9, 0=Lv10)",
+                    "Jump by Level (1..9, 0=Lv10)",
+                    "レベル別ジャンプ (1..9, 0=Lv10)"
+                )
+            ),
+            format!(
+                "[Tab]  {}",
+                tr4(
+                    self.locale,
+                    "聚焦 / 离开底部按钮栏",
+                    "聚焦 / 離開底部按鈕列",
+                    "Focus / Leave the Button Bar",
+                    "下部ボタン列へフォーカス"
                 )
             ),
             format!(
@@ -1104,21 +1706,20 @@ impl PreviewStageApp {
                 glyphs.confirm(),
                 tr4(
                     self.locale,
-                    "触发当前聚焦按钮",
-                    "觸發目前聚焦按鈕",
+                    "触发聚焦按钮",
+                    "觸發聚焦按鈕",
                     "Activate Focused Button",
                     "選択中ボタンを実行"
                 )
             ),
             format!(
-                "[T] / {}  {}",
-                glyphs.prev_next_tab(),
+                "[T]  {}",
                 tr4(
                     self.locale,
-                    "循环切换 7 套 FFVIII 主题",
-                    "循環切換 7 套 FFVIII 主題",
+                    "循环 7 套 FFVIII 主题",
+                    "循環 7 套 FFVIII 主題",
                     "Cycle All 7 FFVIII Themes",
-                    "7テーマ切替"
+                    "7 テーマ切替"
                 )
             ),
             format!(
@@ -1128,28 +1729,27 @@ impl PreviewStageApp {
                     "切换 4 国语言 (简中/繁中/EN/JA)",
                     "切換 4 國語言 (簡中/繁中/EN/JA)",
                     "Cycle 4 Locales (zh-CN/zh-TW/EN/JA)",
-                    "4言語切替"
+                    "4 言語切替"
                 )
             ),
             format!(
                 "[F]  {}",
                 tr4(
                     self.locale,
-                    "切换蓝方 / 红方 / 暗化 / 桌垫渐变",
-                    "切換藍方 / 紅方 / 暗化 / 桌墊漸層",
-                    "Cycle Blue / Red / Dimmed / Mat Gradient",
-                    "青/赤/暗転/マット切替"
+                    "切换蓝方 / 红方 / 暗化 渐变",
+                    "切換藍方 / 紅方 / 暗化 漸層",
+                    "Cycle Blue / Red / Dimmed Gradient",
+                    "青 / 赤 / 暗転切替"
                 )
             ),
             format!(
-                "{}  {}",
-                glyphs.inspect(),
+                "[I]  {}",
                 tr4(
                     self.locale,
-                    "开关左上四向数值与右上元素角标",
-                    "開關左上四向數值與右上元素角標",
-                    "Toggle 4-Way Ranks & Element Badge",
-                    "四方向数値・属性表示切替"
+                    "开关四向数值与元素角标",
+                    "開關四向數值與元素角標",
+                    "Toggle Ranks & Element Badge",
+                    "数値・属性表示切替"
                 )
             ),
             format!(
@@ -1158,8 +1758,8 @@ impl PreviewStageApp {
                     self.locale,
                     "预览元素格修正 (0 / +1 / -1)",
                     "預覽元素格修正 (0 / +1 / -1)",
-                    "Cycle Elemental Modifier (0 / +1 / -1)",
-                    "属性補正プレビュー (0/+1/-1)"
+                    "Cycle Elemental Modifier (0/+1/-1)",
+                    "属性補正 (0/+1/-1)"
                 )
             ),
             format!(
@@ -1167,18 +1767,18 @@ impl PreviewStageApp {
                 glyphs.render_mode(),
                 tr4(
                     self.locale,
-                    "切换 Halfblock 像素 / TextOnly 字符模式",
-                    "切換 Halfblock 像素 / TextOnly 字元模式",
-                    "Toggle Halfblock Pixel / TextOnly Mode",
-                    "ピクセル / 文字モード切替"
+                    "切换 Halfblock 像素 / TextOnly",
+                    "切換 Halfblock 像素 / TextOnly",
+                    "Toggle Halfblock / TextOnly",
+                    "ピクセル / 文字切替"
                 )
             ),
             format!(
-                "[Ctrl+R]  {}",
+                "[R]  {}",
                 tr4(
                     self.locale,
-                    "热重载外部 .px v3 资产目录",
-                    "熱重載外部 .px v3 資產目錄",
+                    "热重载外部 .px v3 资产",
+                    "熱重載外部 .px v3 資產",
                     "Hot-Reload External .px v3 Assets",
                     "外部 .px v3 再読込"
                 )
@@ -1188,10 +1788,10 @@ impl PreviewStageApp {
                 glyphs.cancel_or_rclick(),
                 tr4(
                     self.locale,
-                    "关闭帮助弹窗",
-                    "關閉說明視窗",
-                    "Close This Help Overlay",
-                    "ヘルプを閉じる"
+                    "关闭帮助 / 返回 Play Hub",
+                    "關閉說明 / 返回 Play Hub",
+                    "Close Help / Back to Play Hub",
+                    "ヘルプを閉じる / 戻る"
                 )
             ),
         ];
@@ -1201,7 +1801,7 @@ impl PreviewStageApp {
             if y >= inner.y + inner.height {
                 break;
             }
-            let bg = if y < modal.y + modal.height / 2 {
+            let bg = if i % 2 == 0 {
                 theme.panel_bg
             } else {
                 theme.panel_bg_alt
@@ -1213,6 +1813,100 @@ impl PreviewStageApp {
                 Style::default().fg(theme.text).bg(bg),
             );
         }
+    }
+}
+
+/// First viewport offset that keeps `selected` visible while centring it until it pins to the edges.
+fn centered_scroll(selected: usize, view_rows: usize, total: usize) -> usize {
+    if total == 0 || view_rows == 0 || total <= view_rows {
+        return 0;
+    }
+    let sel = selected.min(total - 1);
+    let offset = sel.saturating_sub(view_rows / 2);
+    offset.min(total - view_rows)
+}
+
+/// Resolve the loaded `.px v3` sprite backing one gallery entry.
+fn entry_sprite<'a>(
+    sprites: &'a SpriteRegistry,
+    entry: &PreviewCardEntry,
+) -> Option<&'a LoadedSprite> {
+    match entry.kind {
+        GalleryEntryKind::Card(id) => sprites
+            .get_by_id(id)
+            .or_else(|| sprites.get_by_slug(&entry.slug)),
+        GalleryEntryKind::CardBack | GalleryEntryKind::WorldMap => sprites.get_by_slug(&entry.slug),
+        GalleryEntryKind::Element(el) => sprites
+            .get_element_badge(el)
+            .or_else(|| sprites.get_by_slug(&entry.slug)),
+    }
+}
+
+/// `32×40 · 16×20` / `160×90 · 96×54` / `8×8` — real resolutions from the `.px v3` sections.
+fn section_label(sprite: &PxSprite) -> String {
+    let mut dims: Vec<(usize, usize)> = sprite.sections.keys().copied().collect();
+    dims.sort_by_key(|(w, h)| std::cmp::Reverse(w * h));
+    let mut out = String::new();
+    for (w, h) in dims.into_iter().take(2) {
+        if !out.is_empty() {
+            out.push_str(" · ");
+        }
+        out.push_str(&format!("{w}×{h}"));
+    }
+    out
+}
+
+/// Localized asset provenance (`FFRK 适配` / `原创 PS1` / `本地覆盖`).
+fn px_source_label(source: &PxSource, locale: Locale) -> String {
+    match source {
+        PxSource::AdaptedFfrk => tr4(
+            locale,
+            "FFRK 适配",
+            "FFRK 適配",
+            "FFRK adapted",
+            "FFRK 変換",
+        )
+        .to_string(),
+        PxSource::OriginalTtt => tr4(
+            locale,
+            "原创 PS1",
+            "原創 PS1",
+            "Original PS1",
+            "オリジナル PS1",
+        )
+        .to_string(),
+        PxSource::UserLocal => tr4(
+            locale,
+            "本地覆盖",
+            "本機覆寫",
+            "Local override",
+            "ローカル上書き",
+        )
+        .to_string(),
+        PxSource::Other(name) => name.clone(),
+    }
+}
+
+/// Write `text` char-by-char so wide CJK glyphs never get split mid-UTF-8 at a panel edge.
+fn put_clipped(
+    buf: &mut ratatui::buffer::Buffer,
+    x: &mut u16,
+    y: u16,
+    max_x: u16,
+    text: &str,
+    style: Style,
+) {
+    for ch in text.chars() {
+        let cw = UnicodeWidthChar::width(ch).unwrap_or(0) as u16;
+        if cw == 0 {
+            continue;
+        }
+        if (*x).saturating_add(cw) > max_x {
+            break;
+        }
+        let mut tmp = [0u8; 4];
+        buf.set_string(*x, y, ch.encode_utf8(&mut tmp), style);
+        *x += cw;
     }
 }
 
@@ -1258,103 +1952,52 @@ fn draw_card_frame(
     Rect::new(rect.x + 1, rect.y + 1, rect.width - 2, rect.height - 2)
 }
 
-fn build_preview_card_list(sprites: &SpriteRegistry) -> Vec<PreviewCardEntry> {
-    let mut entries = vec![
-        PreviewCardEntry {
-            slug: "109_squall".into(),
-            id: Some(109),
-            name_zh_hans: "斯考尔".into(),
-            name_zh_hant: "史克爾".into(),
-            name_en: "Squall".into(),
-            name_ja: "スコール".into(),
-            level: 10,
-            ranks: [10, 9, 6, 4],
-            element: Element::None,
-            is_card_back: false,
-        },
-        PreviewCardEntry {
-            slug: "107_edea".into(),
-            id: Some(107),
-            name_zh_hans: "伊迪雅".into(),
-            name_zh_hant: "伊迪雅".into(),
-            name_en: "Edea".into(),
-            name_ja: "イデア".into(),
-            level: 10,
-            ranks: [10, 3, 3, 10],
-            element: Element::None,
-            is_card_back: false,
-        },
-        PreviewCardEntry {
-            slug: "084_ifrit".into(),
-            id: Some(84),
-            name_zh_hans: "伊弗利特".into(),
-            name_zh_hant: "伊弗利特".into(),
-            name_en: "Ifrit".into(),
-            name_ja: "イフリート".into(),
-            level: 8,
-            ranks: [9, 6, 2, 8],
-            element: Element::Fire,
-            is_card_back: false,
-        },
-        PreviewCardEntry {
-            slug: "036_bomb".into(),
-            id: Some(36),
-            name_zh_hans: "爆弹怪".into(),
-            name_zh_hant: "爆彈怪".into(),
-            name_en: "Bomb".into(),
-            name_ja: "ボム".into(),
-            level: 4,
-            ranks: [2, 7, 6, 3],
-            element: Element::Fire,
-            is_card_back: false,
-        },
-        PreviewCardEntry {
-            slug: "000_geezard".into(),
-            id: Some(0),
-            name_zh_hans: "基扎德".into(),
-            name_zh_hant: "基札德".into(),
-            name_en: "Geezard".into(),
-            name_ja: "ハウリザード".into(),
-            level: 1,
-            ranks: [1, 4, 1, 5],
-            element: Element::None,
-            is_card_back: false,
-        },
-        PreviewCardEntry {
-            slug: "card_back".into(),
-            id: None,
-            name_zh_hans: "九宫卡背".into(),
-            name_zh_hant: "九宮卡背".into(),
-            name_en: "Card Back".into(),
-            name_ja: "カード裏面".into(),
-            level: 0,
-            ranks: [1, 1, 1, 1],
-            element: Element::None,
-            is_card_back: true,
-        },
-    ];
-
-    // Append any additional `.px v3` card sprites loaded dynamically from disk / override dirs
-    for loaded in sprites.card_sprites() {
-        if entries.iter().any(|e| e.slug == loaded.slug()) {
-            continue;
-        }
-        let name = loaded.slug().to_string();
+/// Build the canonical gallery list: `#000..=#109` → card back → 8 elemental badges → world map.
+fn build_gallery_entries(sprites: &SpriteRegistry) -> Vec<PreviewCardEntry> {
+    let mut entries = Vec::with_capacity(CARD_COUNT + 10);
+    for id in 0..CARD_COUNT as CardId {
+        let slug = sprites
+            .get_by_id(id)
+            .map(|sprite| sprite.slug().to_string())
+            .unwrap_or_else(|| format!("{id:03}"));
         entries.push(PreviewCardEntry {
-            slug: loaded.slug().to_string(),
-            id: loaded.id(),
-            name_zh_hans: name.clone(),
-            name_zh_hant: name.clone(),
-            name_en: name.clone(),
-            name_ja: name,
-            level: 1,
-            ranks: [5, 5, 5, 5],
-            element: Element::None,
-            is_card_back: false,
+            slug,
+            kind: GalleryEntryKind::Card(id),
         });
     }
-
+    entries.push(PreviewCardEntry {
+        slug: "card_back".to_string(),
+        kind: GalleryEntryKind::CardBack,
+    });
+    for el in Element::ALL_NON_NONE {
+        let slug = sprites
+            .get_element_badge(el)
+            .map(|sprite| sprite.slug().to_string())
+            .unwrap_or_else(|| element_slug(el).to_string());
+        entries.push(PreviewCardEntry {
+            slug,
+            kind: GalleryEntryKind::Element(el),
+        });
+    }
+    entries.push(PreviewCardEntry {
+        slug: "ff8_world".to_string(),
+        kind: GalleryEntryKind::WorldMap,
+    });
     entries
+}
+
+fn element_slug(el: Element) -> &'static str {
+    match el {
+        Element::None => "element_none",
+        Element::Earth => "earth",
+        Element::Fire => "fire",
+        Element::Water => "water",
+        Element::Poison => "poison",
+        Element::Holy => "holy",
+        Element::Thunder => "thunder",
+        Element::Wind => "wind",
+        Element::Ice => "ice",
+    }
 }
 
 #[cfg(test)]
@@ -1362,20 +2005,374 @@ mod tests {
     use super::*;
     use ratatui::{Terminal, backend::TestBackend};
 
+    fn render_at(app: &mut PreviewStageApp, w: u16, h: u16) -> ratatui::buffer::Buffer {
+        let mut terminal = Terminal::new(TestBackend::new(w, h)).expect("test terminal");
+        terminal.draw(|f| app.render(f)).expect("frame render");
+        terminal.backend().buffer().clone()
+    }
+
+    fn buffer_text(buf: &ratatui::buffer::Buffer) -> String {
+        let mut out = String::new();
+        let area = buf.area;
+        for y in area.y..(area.y + area.height) {
+            for x in area.x..(area.x + area.width) {
+                out.push_str(buf[(x, y)].symbol());
+            }
+            out.push('\n');
+        }
+        out
+    }
+
+    /// Wide CJK glyphs occupy two buffer cells (the second one is a blank). Strip all
+    /// whitespace from both haystack and needle when asserting on rendered text.
+    fn squash(s: &str) -> String {
+        s.chars().filter(|c| !c.is_whitespace()).collect()
+    }
+
+    fn key(code: KeyCode) -> KeyEvent {
+        KeyEvent::new(code, KeyModifiers::NONE)
+    }
+
+    fn click(column: u16, row: u16) -> MouseEvent {
+        MouseEvent {
+            kind: MouseEventKind::Down(MouseButton::Left),
+            column,
+            row,
+            modifiers: KeyModifiers::NONE,
+        }
+    }
+
+    fn new_app(locale: Locale) -> PreviewStageApp {
+        PreviewStageApp::new(None, None, Some(locale), Some(ThemeId::FF8Classic))
+    }
+
     #[test]
-    fn preview_stage_renders_across_all_themes_and_breakpoints_without_panic() {
-        let mut app =
-            PreviewStageApp::new(None, None, Some(Locale::ZhHans), Some(ThemeId::FF8Classic));
-        for &(w, h) in &[(70, 20), (80, 24), (120, 40), (160, 50)] {
-            let backend = TestBackend::new(w, h);
-            let mut terminal = Terminal::new(backend).unwrap();
-            for tid in ThemeId::ALL {
-                app.theme_id = tid;
-                terminal.draw(|f| app.render(f)).unwrap();
+    fn gallery_lists_canonical_cards_then_aux_assets_in_id_order() {
+        let app = new_app(Locale::ZhHans);
+        assert_eq!(app.cards.len(), CARD_COUNT + 10);
+        let catalog = CardCatalog::canonical();
+        let i18n = I18nTable::canonical();
+
+        for (idx, entry) in app.cards.iter().enumerate().take(CARD_COUNT) {
+            match entry.kind {
+                GalleryEntryKind::Card(id) => assert_eq!(id as usize, idx),
+                other => panic!("entry {idx} is not a canonical card: {other:?}"),
+            }
+            let def = catalog.card(idx as CardId);
+            assert_eq!(entry.kind_tag(Locale::ZhHans), format!("Lv{}", def.level));
+            let title_zh = entry.title(Locale::ZhHans);
+            assert!(title_zh.starts_with(&format!("#{idx:03} ")), "{title_zh}");
+            assert!(
+                title_zh.contains(i18n.card_name(idx as CardId, Locale::ZhHans)),
+                "{title_zh}"
+            );
+            let title_en = entry.title(Locale::En);
+            assert!(title_en.starts_with(&format!("#{idx:03} ")), "{title_en}");
+            assert!(
+                title_en.contains(i18n.card_name(idx as CardId, Locale::En)),
+                "{title_en}"
+            );
+        }
+
+        assert_eq!(app.cards[CARD_COUNT].kind, GalleryEntryKind::CardBack);
+        for (i, el) in Element::ALL_NON_NONE.iter().enumerate() {
+            assert_eq!(
+                app.cards[CARD_COUNT + 1 + i].kind,
+                GalleryEntryKind::Element(*el)
+            );
+        }
+        assert_eq!(app.cards[CARD_COUNT + 9].kind, GalleryEntryKind::WorldMap);
+    }
+
+    #[test]
+    fn gallery_render_shows_real_catalog_stats_not_fake_ranks() {
+        let mut app = new_app(Locale::ZhHans);
+        app.set_selected(15);
+        let text = buffer_text(&render_at(&mut app, 120, 40));
+
+        let def = CardCatalog::canonical().card(15);
+        let name = I18nTable::canonical().card_name(15, Locale::ZhHans);
+        let flat = squash(&text);
+        assert!(flat.contains(&squash(name)), "#015 name missing:\n{text}");
+        let stats = format!(
+            "Lv{} {}-{}-{}-{}",
+            def.level,
+            format_rank(def.ranks.up),
+            format_rank(def.ranks.right),
+            format_rank(def.ranks.down),
+            format_rank(def.ranks.left)
+        );
+        assert!(
+            flat.contains(&squash(&stats)),
+            "real ranks '{stats}' missing:\n{text}"
+        );
+        assert!(
+            flat.contains(&squash(element_name(def.element, Locale::ZhHans))),
+            "real element missing:\n{text}"
+        );
+
+        // A-highlight: a `10` rank must render as `A`, never as a hardcoded `5`.
+        let ace = (0..CARD_COUNT)
+            .map(|id| CardCatalog::canonical().card(id as CardId))
+            .find(|card| card.ranks.up >= 10 || card.ranks.right >= 10)
+            .expect("catalog must contain at least one A rank");
+        app.set_selected(ace.id as usize);
+        let text = buffer_text(&render_at(&mut app, 120, 40));
+        assert!(text.contains('A'), "A rank highlight missing:\n{text}");
+    }
+
+    #[test]
+    fn gallery_scroll_keeps_cursor_visible_and_mouse_hits_map_to_absolute_rows() {
+        let mut app = new_app(Locale::ZhHans);
+        for _ in 0..15 {
+            app.on_key(key(KeyCode::Down));
+        }
+        assert_eq!(app.selected_card, 15);
+
+        let text = buffer_text(&render_at(&mut app, 80, 24));
+        assert!(
+            app.scroll_offset > 0,
+            "viewport must scroll once the cursor leaves the first page"
+        );
+        assert!(app.scroll_offset <= 15);
+        assert!(text.contains("16/120"), "position counter missing:\n{text}");
+
+        // Selected row must be on screen, and viewport rows must map to absolute indices.
+        let sel_vis = app
+            .card_row_abs
+            .iter()
+            .position(|&abs| abs == 15)
+            .expect("selected entry must stay visible");
+        assert_eq!(app.card_row_abs.first().copied(), Some(app.scroll_offset));
+        assert_eq!(app.card_row_abs.len(), app.card_row_rects.len());
+        let row_rect = app.card_row_rects[sel_vis];
+        assert!(row_rect.y >= 3 && row_rect.y + row_rect.height <= 21);
+
+        // Clicking a scrolled row hits its real absolute index (no off-by-scroll miss).
+        let first_abs = app.card_row_abs[0];
+        let first_rect = app.card_row_rects[0];
+        app.on_mouse(click(first_rect.x + 2, first_rect.y));
+        assert_eq!(app.selected_card, first_abs);
+
+        let _ = render_at(&mut app, 80, 24);
+        let vis = app.card_row_abs.len() / 2;
+        let expected = app.card_row_abs[vis];
+        let rect = app.card_row_rects[vis];
+        app.on_mouse(click(rect.x + 1, rect.y));
+        assert_eq!(app.selected_card, expected);
+
+        // Wheel scrolling moves the cursor and re-windows the viewport.
+        let before = app.selected_card;
+        app.on_mouse(MouseEvent {
+            kind: MouseEventKind::ScrollDown,
+            column: 5,
+            row: 10,
+            modifiers: KeyModifiers::NONE,
+        });
+        assert_eq!(app.selected_card, before + 1);
+        let _ = render_at(&mut app, 80, 24);
+        assert!(app.scroll_offset <= app.selected_card);
+    }
+
+    #[test]
+    fn gallery_keyboard_pages_home_end_and_level_jumps() {
+        let mut app = new_app(Locale::ZhHans);
+        let last = app.cards.len() - 1;
+
+        app.on_key(key(KeyCode::End));
+        assert_eq!(app.selected_card, last);
+        app.on_key(key(KeyCode::Home));
+        assert_eq!(app.selected_card, 0);
+
+        let _ = render_at(&mut app, 80, 24);
+        let page = app.last_view_rows.saturating_sub(1).max(1);
+        app.on_key(key(KeyCode::PageDown));
+        assert_eq!(app.selected_card, page);
+        app.on_key(key(KeyCode::PageDown));
+        assert_eq!(app.selected_card, page * 2);
+        app.on_key(key(KeyCode::PageUp));
+        assert_eq!(app.selected_card, page);
+
+        for level in 1u8..=10 {
+            let ch = if level == 10 {
+                '0'
+            } else {
+                (b'0' + level) as char
+            };
+            app.on_key(key(KeyCode::Char(ch)));
+            assert!(
+                app.selected_card < CARD_COUNT,
+                "level {level} must land on a real card"
+            );
+            assert_eq!(
+                CardCatalog::canonical()
+                    .card(app.selected_card as CardId)
+                    .level,
+                level
+            );
+        }
+
+        app.on_key(key(KeyCode::Char('5')));
+        let lv5 = app.selected_card;
+        assert_eq!(CardCatalog::canonical().card(lv5 as CardId).level, 5);
+        app.on_key(key(KeyCode::Right));
+        assert_eq!(
+            CardCatalog::canonical()
+                .card(app.selected_card as CardId)
+                .level,
+            6
+        );
+        app.on_key(key(KeyCode::Left));
+        assert_eq!(app.selected_card, lv5);
+
+        // Walking right past Lv10 enters the auxiliary tail; walking left returns to Lv10.
+        app.on_key(key(KeyCode::Char('0')));
+        assert_eq!(
+            CardCatalog::canonical()
+                .card(app.selected_card as CardId)
+                .level,
+            10
+        );
+        app.on_key(key(KeyCode::Right));
+        assert!(!app.cards[app.selected_card].is_card());
+        app.on_key(key(KeyCode::Left));
+        assert_eq!(
+            CardCatalog::canonical()
+                .card(app.selected_card as CardId)
+                .level,
+            10
+        );
+    }
+
+    #[test]
+    fn gallery_button_bar_focus_help_and_back_are_consistent() {
+        let mut app = new_app(Locale::ZhHans);
+        let _ = render_at(&mut app, 80, 24);
+        assert_eq!(app.button_rects.len(), StageButton::ALL.len());
+
+        app.on_key(key(KeyCode::Tab));
+        assert!(app.button_focus);
+        app.on_key(key(KeyCode::Left));
+        assert_eq!(app.button_cursor, StageButton::Back as usize);
+        app.on_key(key(KeyCode::Right));
+        assert_eq!(app.button_cursor, StageButton::NextTheme as usize);
+
+        let theme_before = app.theme_id;
+        app.on_key(key(KeyCode::Enter));
+        assert_ne!(app.theme_id, theme_before);
+
+        // Esc drops ButtonBar focus first, a second Esc requests the back/quit action.
+        app.on_key(key(KeyCode::Esc));
+        assert!(!app.button_focus);
+        assert!(!app.should_quit);
+        app.on_key(key(KeyCode::Esc));
+        assert!(app.should_quit);
+        app.should_quit = false;
+
+        app.on_key(key(KeyCode::Char('?')));
+        assert!(app.show_help);
+        app.on_key(key(KeyCode::Esc));
+        assert!(!app.show_help);
+        assert!(!app.should_quit);
+
+        // Mouse click on a footer button must route through the real hit rect.
+        let _ = render_at(&mut app, 120, 40);
+        let rect = app.button_rects[StageButton::ToggleHelp as usize];
+        app.on_mouse(click(rect.x + 1, rect.y + 1));
+        assert!(app.show_help);
+        app.on_mouse(click(rect.x + 1, rect.y + 1));
+        assert!(!app.show_help);
+
+        // Theme row click selects that theme.
+        let theme_rect = app.theme_row_rects[3];
+        app.on_mouse(click(theme_rect.x + 1, theme_rect.y));
+        assert_eq!(app.theme_id, ThemeId::ALL[3]);
+    }
+
+    #[test]
+    fn gallery_standalone_back_label_switches_between_esc_and_quit() {
+        let mut app = new_app(Locale::ZhHans);
+        assert!(!app.standalone);
+        let text = buffer_text(&render_at(&mut app, 160, 40));
+        assert!(
+            text.contains("[Esc]"),
+            "in-app footer must hint Esc:\n{text}"
+        );
+
+        app.set_standalone(true);
+        let text = buffer_text(&render_at(&mut app, 160, 40));
+        assert!(
+            text.contains("[Q]"),
+            "standalone footer must hint Q:\n{text}"
+        );
+    }
+
+    #[test]
+    fn gallery_tiny_terminal_and_hot_reload_do_not_panic() {
+        let mut app = new_app(Locale::ZhHans);
+        let text = buffer_text(&render_at(&mut app, 30, 8));
+        assert!(text.contains("80"), "size hint missing:\n{text}");
+
+        app.on_key(key(KeyCode::Char('r')));
+        assert!(app.status_toast.is_some());
+        assert_eq!(app.cards.len(), CARD_COUNT + 10);
+        assert!(app.selected_card < app.cards.len());
+
+        app.set_selected(9_999);
+        assert_eq!(app.selected_card, app.cards.len() - 1);
+        app.set_selected(0);
+        assert_eq!(app.selected_card, 0);
+    }
+
+    #[test]
+    fn gallery_renders_every_locale_theme_and_breakpoint_without_placeholder_text() {
+        for &(w, h) in &[(40u16, 12u16), (80, 24), (120, 40), (160, 50)] {
+            for locale in [Locale::ZhHans, Locale::ZhHant, Locale::En, Locale::Ja] {
+                let mut app = new_app(locale);
+                for theme in ThemeId::ALL {
+                    app.theme_id = theme;
+                    for sel in [0usize, 15, CARD_COUNT, CARD_COUNT + 1, CARD_COUNT + 9] {
+                        app.set_selected(sel);
+                        app.show_help = false;
+                        let text = buffer_text(&render_at(&mut app, w, h));
+                        assert!(
+                            !text.contains("Wave") && !text.contains("wave"),
+                            "dev-wave text leaked ({locale:?} {w}x{h}):\n{text}"
+                        );
+                        assert!(
+                            !text.contains("试点") && !text.contains("試點"),
+                            "pilot wording leaked ({locale:?}):\n{text}"
+                        );
+                        assert!(
+                            !text.contains("DataDir") && !text.contains("slug:"),
+                            "debug telemetry leaked ({locale:?}):\n{text}"
+                        );
+                    }
+                }
             }
         }
-        assert!(!app.button_rects.is_empty());
-        assert!(!app.theme_row_rects.is_empty());
-        assert!(!app.card_row_rects.is_empty());
+    }
+
+    #[test]
+    fn gallery_help_modal_and_world_map_render_on_every_mode() {
+        for mode in [GraphicsMode::Halfblock, GraphicsMode::TextOnly] {
+            for &(w, h) in &[(80u16, 24u16), (160, 50)] {
+                let mut app = new_app(Locale::En);
+                app.graphics_mode = mode;
+                app.set_selected(CARD_COUNT + 9);
+                app.show_help = true;
+                let text = buffer_text(&render_at(&mut app, w, h));
+                assert!(
+                    !text.contains("Wave"),
+                    "help modal must not mention dev waves:\n{text}"
+                );
+                app.show_help = false;
+                let text = buffer_text(&render_at(&mut app, w, h));
+                assert!(
+                    text.contains("World Map"),
+                    "world map showcase missing:\n{text}"
+                );
+            }
+        }
     }
 }

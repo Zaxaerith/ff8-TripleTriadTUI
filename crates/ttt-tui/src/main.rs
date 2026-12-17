@@ -61,7 +61,7 @@ fn print_help() {
          \t--engine-p2 <CMD>   Mount external TTI v1 stdio engine as Red Opponent (e.g. \"ttt-engine\")\n\
          \t--assets-dir <DIR>  Load/hot-reload .px v3 sprites from external directory\n\
          \t--data-dir <DIR>    Override local save/profile data directory\n\
-         \t--preview           Launch directly in the Wave 1 .px v3 & 7-theme preview stage\n\
+        \t--preview           Launch the standalone 110-card Pixel Gallery (.px v3)\n\
          \t-V, --version       Show version and GNU GPLv3 license notice\n\
          \t-h, --help          Show this help message",
         ThemeId::cli_help_list()
@@ -322,12 +322,9 @@ fn main() -> io::Result<()> {
     install_panic_hook();
     let mut terminal = setup_terminal()?;
     let mut runtime = if opts.start_preview {
-        ActiveRuntime::Preview(Box::new(PreviewStageApp::new(
-            opts.assets_dir,
-            opts.data_dir,
-            opts.lang,
-            opts.theme,
-        )))
+        let mut stage = PreviewStageApp::new(opts.assets_dir, opts.data_dir, opts.lang, opts.theme);
+        stage.set_standalone(true);
+        ActiveRuntime::Preview(Box::new(stage))
     } else {
         ActiveRuntime::Full(Box::new(App::new(
             opts.assets_dir,

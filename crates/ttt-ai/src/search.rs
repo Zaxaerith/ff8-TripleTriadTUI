@@ -229,13 +229,13 @@ impl<'a> SearchWorker<'a> {
         if !self.allow_abort {
             return false;
         }
+        if let Some(limit) = self.max_nodes
+            && self.nodes >= limit
+        {
+            self.aborted = true;
+            return true;
+        }
         if (self.nodes & 1023) == 0 {
-            if let Some(limit) = self.max_nodes
-                && self.nodes >= limit
-            {
-                self.aborted = true;
-                return true;
-            }
             if let Some(flag) = &self.stop_flag
                 && flag.load(Ordering::Relaxed)
             {

@@ -1268,8 +1268,8 @@
       "ja": "ティンバー出口の衛兵"
     },
     "gg_ponytail_cadet": {
-      "zh-Hans": "加园马尾学员",
-      "zh-Hant": "加園馬尾學員",
+      "zh-Hans": "加尔巴迪亚学园马尾学员",
+      "zh-Hant": "加爾巴迪亞學園馬尾學員",
       "en": "G-Garden Ponytail Cadet",
       "ja": "Gガーデン・ポニーテールの生徒"
     },
@@ -1286,8 +1286,8 @@
       "ja": "飛行訓練生（キー2）"
     },
     "gg_fidgeting_cadet": {
-      "zh-Hans": "加园正门学员",
-      "zh-Hant": "加園正門學員",
+      "zh-Hans": "加尔巴迪亚学园正门学员",
+      "zh-Hant": "加爾巴迪亞學園正門學員",
       "en": "Sitting Cadet at Entrance",
       "ja": "Gガーデン入口の生徒"
     },
@@ -1508,8 +1508,8 @@
       "ja": "F.H.広場の少年"
     },
     "trabia_entrance_guy": {
-      "zh-Hans": "特园入口男学员",
-      "zh-Hant": "特園入口男學員",
+      "zh-Hans": "特拉比亚学园入口男学员",
+      "zh-Hant": "特拉比亞學園入口男學員",
       "en": "Guy at Trabia Entrance",
       "ja": "トラビア入口の男子生徒"
     },
@@ -1520,8 +1520,8 @@
       "ja": "セルフィーの親友"
     },
     "trabia_staff_member": {
-      "zh-Hans": "特园职员",
-      "zh-Hant": "特園職員",
+      "zh-Hans": "特拉比亚学园职员",
+      "zh-Hant": "特拉比亞學園職員",
       "en": "Trabia Staff Member",
       "ja": "トラビア学園スタッフ"
     },
@@ -1532,14 +1532,14 @@
       "ja": "仮設宿舎の居眠り生徒"
     },
     "trabia_uniform_woman": {
-      "zh-Hans": "蓝制服特园女学员",
-      "zh-Hant": "藍制服特園女學員",
+      "zh-Hans": "蓝制服特拉比亚学园女学员",
+      "zh-Hant": "藍制服特拉比亞學園女學員",
       "en": "Woman in Trabia Uniform",
       "ja": "トラビア制服の女子生徒"
     },
     "trabia_instructor": {
-      "zh-Hans": "特园金发教官",
-      "zh-Hant": "特園金髮教官",
+      "zh-Hans": "特拉比亚学园金发教官",
+      "zh-Hant": "特拉比亞學園金髮教官",
       "en": "Trabia Instructor",
       "ja": "トラビアの教官"
     },
@@ -2081,6 +2081,42 @@
       "en": "Quit",
       "ja": "終了"
     },
+    "menu.gallery": {
+      "zh-Hans": "像素画廊",
+      "zh-Hant": "像素畫廊",
+      "en": "Pixel Gallery",
+      "ja": "ピクセルギャラリー"
+    },
+    "menu.workshop": {
+      "zh-Hans": "残局工坊",
+      "zh-Hant": "殘局工坊",
+      "en": "Puzzle Workshop",
+      "ja": "パズル工房"
+    },
+    "menu.daily": {
+      "zh-Hans": "每日挑战",
+      "zh-Hant": "每日挑戰",
+      "en": "Daily Challenge",
+      "ja": "デイリーチャレンジ"
+    },
+    "menu.achievements": {
+      "zh-Hans": "成就与荣誉殿堂",
+      "zh-Hant": "成就與榮譽殿堂",
+      "en": "Achievements & Hall of Fame",
+      "ja": "実績・栄誉の殿堂"
+    },
+    "menu.arena": {
+      "zh-Hans": "引擎竞技场",
+      "zh-Hant": "引擎競技場",
+      "en": "Engine Arena",
+      "ja": "エンジン・アリーナ"
+    },
+    "menu.meta": {
+      "zh-Hans": "卡牌强度分析",
+      "zh-Hant": "卡牌強度分析",
+      "en": "Card Strength Analysis",
+      "ja": "カード強度分析"
+    },
     "match.player_blue": {
       "zh-Hans": "玩家（蓝方）",
       "zh-Hant": "玩家（藍方）",
@@ -2102,7 +2138,7 @@
     "match.opp_turn": {
       "zh-Hans": "对手思考中…",
       "zh-Hant": "對手思考中…",
-      "en": "Opponent Thinking…",
+      "en": "Opponent Thinking...",
       "ja": "相手が思考中…"
     },
     "match.you_win": {
@@ -2114,8 +2150,8 @@
     "match.you_lose": {
       "zh-Hans": "战败…",
       "zh-Hant": "戰敗…",
-      "en": "You Lose…",
-      "ja": "YOU LOSE…"
+      "en": "You Lose...",
+      "ja": "YOU LOSE..."
     },
     "match.draw": {
       "zh-Hans": "平局",
@@ -2445,7 +2481,7 @@
       "zh-Hans": "魔法灯试炼（迪亚波罗斯）",
       "zh-Hant": "魔法燈試煉（迪亞波羅斯）",
       "en": "Magical Lamp Trial (Diablos)",
-      "ja": "魔法のランプ試練（ディアボロス）"
+      "ja": "魔法のランプトライアル（ディアボロス）"
     },
     "trial.trial_tomb_of_unknown_king": {
       "zh-Hans": "无名王之墓试炼（兄弟神）",
@@ -2469,7 +2505,7 @@
       "zh-Hans": "加尔巴迪亚学园试炼（刻耳柏洛斯）",
       "zh-Hant": "加爾巴迪亞學園試煉（刻耳柏洛斯）",
       "en": "Galbadia Garden Trial (Cerberus)",
-      "ja": "ガルバディア試練（ケルベロス）"
+      "ja": "ガルバディア学園トライアル（ケルベロス）"
     },
     "trial.trial_white_seed_shiva": {
       "zh-Hans": "白SeeD船试炼（希瓦）",
@@ -2487,13 +2523,817 @@
       "zh-Hans": "深海研究中心试炼（巴哈姆特）",
       "zh-Hant": "深海研究中心試煉（巴哈姆特）",
       "en": "Deep Sea Research Trial (Bahamut)",
-      "ja": "海洋探査人工島試練（バハムート）"
+      "ja": "海洋探査人工島トライアル（バハムート）"
     },
     "trial.trial_deep_sea_ultima": {
       "zh-Hans": "深海最深处试炼（伊甸）",
       "zh-Hant": "深海最深處試煉（伊甸）",
       "en": "Deep Sea Deposit Trial (Eden)",
-      "ja": "大海のよどみ最深部試練（エデン）"
+      "ja": "大海のよどみ最深部トライアル（エデン）"
+    },
+    "gallery.title": {
+      "zh-Hans": "像素画廊",
+      "zh-Hant": "像素畫廊",
+      "en": "Pixel Gallery",
+      "ja": "ピクセルギャラリー"
+    },
+    "gallery.subtitle": {
+      "zh-Hans": "110 卡像素画廊",
+      "zh-Hant": "110 卡像素畫廊",
+      "en": "110-Card Pixel Gallery",
+      "ja": "110枚ピクセルギャラリー"
+    },
+    "gallery.index": {
+      "zh-Hans": "110 卡索引",
+      "zh-Hant": "110 卡索引",
+      "en": "Card Index (110)",
+      "ja": "カード索引（110枚）"
+    },
+    "gallery.card_back": {
+      "zh-Hans": "卡背",
+      "zh-Hant": "卡背",
+      "en": "Card Back",
+      "ja": "カード裏面"
+    },
+    "gallery.element_badge": {
+      "zh-Hans": "元素",
+      "zh-Hant": "元素",
+      "en": "Element",
+      "ja": "属性"
+    },
+    "gallery.world_map": {
+      "zh-Hans": "世界地图",
+      "zh-Hant": "世界地圖",
+      "en": "World Map",
+      "ja": "ワールドマップ"
+    },
+    "gallery.theme": {
+      "zh-Hans": "主题",
+      "zh-Hant": "主題",
+      "en": "Theme",
+      "ja": "テーマ"
+    },
+    "gallery.render_mode": {
+      "zh-Hans": "渲染模式",
+      "zh-Hant": "渲染模式",
+      "en": "Render Mode",
+      "ja": "描画モード"
+    },
+    "gallery.corner_marks_on": {
+      "zh-Hans": "四向数值与元素角标：开启",
+      "zh-Hant": "四向數值與元素角標：開啟",
+      "en": "Corner digits and element badge: ON",
+      "ja": "四隅の数値・属性バッジ：オン"
+    },
+    "gallery.corner_marks_off": {
+      "zh-Hans": "四向数值与元素角标：关闭（纯像素）",
+      "zh-Hant": "四向數值與元素角標：關閉（純像素）",
+      "en": "Corner digits and element badge: OFF (pure pixels)",
+      "ja": "四隅の数値・属性バッジ：オフ（素ドット）"
+    },
+    "gallery.sprites": {
+      "zh-Hans": "精灵",
+      "zh-Hant": "精靈",
+      "en": "Sprites",
+      "ja": "スプライト"
+    },
+    "gallery.disk": {
+      "zh-Hans": "磁盘",
+      "zh-Hant": "磁碟",
+      "en": "Disk",
+      "ja": "ディスク"
+    },
+    "gallery.backdrop": {
+      "zh-Hans": "渐变背景",
+      "zh-Hant": "漸層背景",
+      "en": "Backdrop",
+      "ja": "背景"
+    },
+    "gallery.assets_reloaded": {
+      "zh-Hans": "资产已重载",
+      "zh-Hant": "資產已重載",
+      "en": "Assets reloaded",
+      "ja": "アセットを再読み込みしました"
+    },
+    "gallery.element_modifier": {
+      "zh-Hans": "元素修正",
+      "zh-Hant": "元素修正",
+      "en": "Element Bonus",
+      "ja": "属性補正"
+    },
+    "gallery.zoom": {
+      "zh-Hans": "放大预览",
+      "zh-Hant": "放大預覽",
+      "en": "Zoom Preview",
+      "ja": "拡大プレビュー"
+    },
+    "gallery.pure_pixel_mode": {
+      "zh-Hans": "纯像素模式",
+      "zh-Hant": "純像素模式",
+      "en": "Pure Pixel Mode",
+      "ja": "素ドットモード"
+    },
+    "gallery.cycle_entry": {
+      "zh-Hans": "左右切换条目 · Tab 切换分类 · Enter 放大",
+      "zh-Hant": "左右切換條目 · Tab 切換分類 · Enter 放大",
+      "en": "Left/Right cycles entries, Tab switches category, Enter zooms",
+      "ja": "左右で項目移動・Tabで分類切替・Enterで拡大"
+    },
+    "gallery.window_too_small": {
+      "zh-Hans": "窗口过小，请放大至至少 80×24",
+      "zh-Hant": "視窗過小，請放大至至少 80×24",
+      "en": "Window too small, enlarge to at least 80x24",
+      "ja": "ウィンドウが小さすぎます（最小 80×24）"
+    },
+    "gallery.quit": {
+      "zh-Hans": "退出画廊",
+      "zh-Hant": "離開畫廊",
+      "en": "Quit Gallery",
+      "ja": "ギャラリーを終了"
+    },
+    "workshop.title": {
+      "zh-Hans": "残局工坊",
+      "zh-Hant": "殘局工坊",
+      "en": "Puzzle Workshop",
+      "ja": "パズル工房"
+    },
+    "workshop.subtitle": {
+      "zh-Hans": "自建九宫残局，校验通过即可试玩",
+      "zh-Hant": "自建九宮殘局，校驗通過即可試玩",
+      "en": "Build your own board, validate it, then playtest",
+      "ja": "自作の盤面を作成し、検証してから試遊できます"
+    },
+    "workshop.editor": {
+      "zh-Hans": "编辑器",
+      "zh-Hant": "編輯器",
+      "en": "Editor",
+      "ja": "エディタ"
+    },
+    "workshop.draft": {
+      "zh-Hans": "草稿",
+      "zh-Hant": "草稿",
+      "en": "Draft",
+      "ja": "下書き"
+    },
+    "workshop.slots": {
+      "zh-Hans": "残局槽位",
+      "zh-Hant": "殘局槽位",
+      "en": "Puzzle Slots",
+      "ja": "パズルスロット"
+    },
+    "workshop.slot_empty": {
+      "zh-Hans": "空槽位",
+      "zh-Hant": "空槽位",
+      "en": "Empty Slot",
+      "ja": "空きスロット"
+    },
+    "workshop.slot_saved": {
+      "zh-Hans": "已保存到槽位",
+      "zh-Hant": "已儲存到槽位",
+      "en": "Saved to slot",
+      "ja": "スロットに保存しました"
+    },
+    "workshop.slot_deleted": {
+      "zh-Hans": "槽位已清空",
+      "zh-Hant": "槽位已清空",
+      "en": "Slot cleared",
+      "ja": "スロットを消去しました"
+    },
+    "workshop.validate": {
+      "zh-Hans": "校验草稿",
+      "zh-Hant": "校驗草稿",
+      "en": "Validate Draft",
+      "ja": "下書きを検証"
+    },
+    "workshop.valid": {
+      "zh-Hans": "校验通过，可以试玩",
+      "zh-Hant": "校驗通過，可以試玩",
+      "en": "Draft is valid and playable",
+      "ja": "検証に合格しました。試遊できます"
+    },
+    "workshop.invalid": {
+      "zh-Hans": "校验未通过，请修正下列问题",
+      "zh-Hant": "校驗未通過，請修正下列問題",
+      "en": "Draft has validation issues; fix them below",
+      "ja": "検証に失敗しました。以下の問題を修正してください"
+    },
+    "workshop.playtest": {
+      "zh-Hans": "试玩残局",
+      "zh-Hant": "試玩殘局",
+      "en": "Playtest",
+      "ja": "試遊"
+    },
+    "workshop.export": {
+      "zh-Hans": "导出 JSON",
+      "zh-Hant": "匯出 JSON",
+      "en": "Export JSON",
+      "ja": "JSONを書き出す"
+    },
+    "workshop.import": {
+      "zh-Hans": "导入 JSON",
+      "zh-Hant": "匯入 JSON",
+      "en": "Import JSON",
+      "ja": "JSONを読み込む"
+    },
+    "workshop.history": {
+      "zh-Hans": "历史记录",
+      "zh-Hant": "歷史記錄",
+      "en": "History",
+      "ja": "履歴"
+    },
+    "workshop.history_cleared": {
+      "zh-Hans": "历史记录已清空",
+      "zh-Hant": "歷史記錄已清空",
+      "en": "History cleared",
+      "ja": "履歴を消去しました"
+    },
+    "workshop.undo": {
+      "zh-Hans": "撤销",
+      "zh-Hant": "復原",
+      "en": "Undo",
+      "ja": "元に戻す"
+    },
+    "workshop.redo": {
+      "zh-Hans": "重做",
+      "zh-Hant": "重做",
+      "en": "Redo",
+      "ja": "やり直す"
+    },
+    "workshop.title_field": {
+      "zh-Hans": "残局标题",
+      "zh-Hant": "殘局標題",
+      "en": "Puzzle Title",
+      "ja": "パズルタイトル"
+    },
+    "workshop.clone_official": {
+      "zh-Hans": "克隆官方残局",
+      "zh-Hant": "複製官方殘局",
+      "en": "Clone Official Puzzle",
+      "ja": "公式パズルを複製"
+    },
+    "workshop.export_ttpos": {
+      "zh-Hans": "导出 TTPos",
+      "zh-Hant": "匯出 TTPos",
+      "en": "Export TTPos",
+      "ja": "TTPosを書き出す"
+    },
+    "workshop.import_ttpos": {
+      "zh-Hans": "导入 TTPos",
+      "zh-Hant": "匯入 TTPos",
+      "en": "Import TTPos",
+      "ja": "TTPosを読み込む"
+    },
+    "workshop.turn_to_move": {
+      "zh-Hans": "待行动方",
+      "zh-Hant": "待行動方",
+      "en": "Side to Move",
+      "ja": "手番側"
+    },
+    "workshop.issue_card_out_of_range": {
+      "zh-Hans": "卡牌编号越界",
+      "zh-Hant": "卡牌編號越界",
+      "en": "Card id is out of range",
+      "ja": "カード番号が範囲外です"
+    },
+    "workshop.issue_hand_too_large": {
+      "zh-Hans": "手牌超过五张",
+      "zh-Hant": "手牌超過五張",
+      "en": "Hand holds more than five cards",
+      "ja": "手札が5枚を超えています"
+    },
+    "workshop.issue_duplicate_card": {
+      "zh-Hans": "同一张卡重复出现",
+      "zh-Hant": "同一張卡重複出現",
+      "en": "Duplicate card in the draft",
+      "ja": "同じカードが重複しています"
+    },
+    "workshop.issue_card_count_mismatch": {
+      "zh-Hans": "双方用卡总数不一致",
+      "zh-Hant": "雙方用卡總數不一致",
+      "en": "Card counts do not match",
+      "ja": "両者のカード枚数が一致しません"
+    },
+    "workshop.issue_turn_parity_mismatch": {
+      "zh-Hans": "先后手出牌数不符合轮次",
+      "zh-Hant": "先後手出牌數不符合輪次",
+      "en": "Turn parity is inconsistent",
+      "ja": "手番の順序が整合していません"
+    },
+    "workshop.issue_active_side_has_no_cards": {
+      "zh-Hans": "待行动一方没有可出的牌",
+      "zh-Hant": "待行動一方沒有可出的牌",
+      "en": "The side to move has no cards",
+      "ja": "手番側に出すカードがありません"
+    },
+    "workshop.issue_draft_already_finished": {
+      "zh-Hans": "草稿已终局，无法继续落子",
+      "zh-Hant": "草稿已終局，無法繼續落子",
+      "en": "Draft is already finished",
+      "ja": "下書きはすでに終局しています"
+    },
+    "workshop.issue_empty_title": {
+      "zh-Hans": "标题为空",
+      "zh-Hant": "標題為空",
+      "en": "Title is empty",
+      "ja": "タイトルが空です"
+    },
+    "daily.title": {
+      "zh-Hans": "每日挑战",
+      "zh-Hant": "每日挑戰",
+      "en": "Daily Challenge",
+      "ja": "デイリーチャレンジ"
+    },
+    "daily.subtitle": {
+      "zh-Hans": "每日一局固定牌局，换一副牌换一套思路",
+      "zh-Hant": "每日一局固定牌局，換一副牌換一套思路",
+      "en": "One curated board each day, a fresh puzzle for your deck",
+      "ja": "毎日ひとつの固定局面。デッキを替えて挑みましょう"
+    },
+    "daily.theme": {
+      "zh-Hans": "今日主题",
+      "zh-Hant": "今日主題",
+      "en": "Today's Theme",
+      "ja": "本日のテーマ"
+    },
+    "daily.goal": {
+      "zh-Hans": "挑战目标",
+      "zh-Hant": "挑戰目標",
+      "en": "Objective",
+      "ja": "目標"
+    },
+    "daily.medal_bronze": {
+      "zh-Hans": "铜牌",
+      "zh-Hant": "銅牌",
+      "en": "Bronze",
+      "ja": "ブロンズ"
+    },
+    "daily.medal_silver": {
+      "zh-Hans": "银牌",
+      "zh-Hant": "銀牌",
+      "en": "Silver",
+      "ja": "シルバー"
+    },
+    "daily.medal_gold": {
+      "zh-Hans": "金牌",
+      "zh-Hant": "金牌",
+      "en": "Gold",
+      "ja": "ゴールド"
+    },
+    "daily.medals": {
+      "zh-Hans": "奖牌",
+      "zh-Hant": "獎牌",
+      "en": "Medals",
+      "ja": "メダル"
+    },
+    "daily.medal_points": {
+      "zh-Hans": "奖牌积分",
+      "zh-Hant": "獎牌積分",
+      "en": "Medal Points",
+      "ja": "メダルポイント"
+    },
+    "daily.streak": {
+      "zh-Hans": "连续天数",
+      "zh-Hant": "連續天數",
+      "en": "Streak",
+      "ja": "連続日数"
+    },
+    "daily.streak_best": {
+      "zh-Hans": "最长连续",
+      "zh-Hant": "最長連續",
+      "en": "Best Streak",
+      "ja": "最長記録"
+    },
+    "daily.completed": {
+      "zh-Hans": "今日已完成",
+      "zh-Hant": "今日已完成",
+      "en": "Completed Today",
+      "ja": "本日はクリア済み"
+    },
+    "daily.not_started": {
+      "zh-Hans": "今日尚未挑战",
+      "zh-Hant": "今日尚未挑戰",
+      "en": "Not Started Today",
+      "ja": "本日は未挑戦"
+    },
+    "daily.start": {
+      "zh-Hans": "开始挑战",
+      "zh-Hant": "開始挑戰",
+      "en": "Start Challenge",
+      "ja": "チャレンジ開始"
+    },
+    "daily.retry": {
+      "zh-Hans": "再挑一次",
+      "zh-Hant": "再挑一次",
+      "en": "Retry",
+      "ja": "もう一度挑戦"
+    },
+    "daily.seed": {
+      "zh-Hans": "牌局种子",
+      "zh-Hant": "牌局種子",
+      "en": "Board Seed",
+      "ja": "局面シード"
+    },
+    "daily.region": {
+      "zh-Hans": "地区",
+      "zh-Hant": "地區",
+      "en": "Region",
+      "ja": "地方"
+    },
+    "daily.rules": {
+      "zh-Hans": "规则",
+      "zh-Hant": "規則",
+      "en": "Rules",
+      "ja": "ルール"
+    },
+    "daily.reward": {
+      "zh-Hans": "完成奖励",
+      "zh-Hant": "完成獎勵",
+      "en": "Reward",
+      "ja": "クリア報酬"
+    },
+    "daily.offline_note": {
+      "zh-Hans": "离线生成，无需联网，每天仅一局",
+      "zh-Hant": "離線產生，無需連網，每天僅一局",
+      "en": "Generated offline with no network access, one board per day",
+      "ja": "オフライン生成。通信不要、1日1局のみ"
+    },
+    "achievement.title": {
+      "zh-Hans": "成就荣誉",
+      "zh-Hant": "成就榮譽",
+      "en": "Achievements",
+      "ja": "実績"
+    },
+    "achievement.subtitle": {
+      "zh-Hans": "二十七项成就，记录你的九宫幻卡生涯",
+      "zh-Hant": "二十七項成就，記錄你的九宮幻卡生涯",
+      "en": "Twenty-seven achievements across your Triple Triad career",
+      "ja": "27個の実績でカード人生を記録します"
+    },
+    "achievement.tier_bronze": {
+      "zh-Hans": "铜",
+      "zh-Hant": "銅",
+      "en": "Bronze",
+      "ja": "ブロンズ"
+    },
+    "achievement.tier_silver": {
+      "zh-Hans": "银",
+      "zh-Hant": "銀",
+      "en": "Silver",
+      "ja": "シルバー"
+    },
+    "achievement.tier_gold": {
+      "zh-Hans": "金",
+      "zh-Hant": "金",
+      "en": "Gold",
+      "ja": "ゴールド"
+    },
+    "achievement.tier_platinum": {
+      "zh-Hans": "白金",
+      "zh-Hant": "白金",
+      "en": "Platinum",
+      "ja": "プラチナ"
+    },
+    "achievement.progress": {
+      "zh-Hans": "进度",
+      "zh-Hant": "進度",
+      "en": "Progress",
+      "ja": "進捗"
+    },
+    "achievement.unlocked": {
+      "zh-Hans": "已解锁",
+      "zh-Hant": "已解鎖",
+      "en": "Unlocked",
+      "ja": "解除済み"
+    },
+    "achievement.locked": {
+      "zh-Hans": "未解锁",
+      "zh-Hant": "未解鎖",
+      "en": "Locked",
+      "ja": "未解除"
+    },
+    "achievement.points": {
+      "zh-Hans": "成就积分",
+      "zh-Hant": "成就積分",
+      "en": "Achievement Points",
+      "ja": "実績ポイント"
+    },
+    "achievement.completion": {
+      "zh-Hans": "完成度",
+      "zh-Hant": "完成度",
+      "en": "Completion",
+      "ja": "達成率"
+    },
+    "achievement.filter_all": {
+      "zh-Hans": "全部",
+      "zh-Hant": "全部",
+      "en": "All",
+      "ja": "すべて"
+    },
+    "achievement.filter_unlocked": {
+      "zh-Hans": "仅已解锁",
+      "zh-Hant": "僅已解鎖",
+      "en": "Unlocked Only",
+      "ja": "解除済みのみ"
+    },
+    "achievement.filter_locked": {
+      "zh-Hans": "仅未解锁",
+      "zh-Hant": "僅未解鎖",
+      "en": "Locked Only",
+      "ja": "未解除のみ"
+    },
+    "achievement.condition": {
+      "zh-Hans": "解锁条件",
+      "zh-Hant": "解鎖條件",
+      "en": "Unlock Condition",
+      "ja": "解除条件"
+    },
+    "achievement.new_unlock": {
+      "zh-Hans": "新成就达成",
+      "zh-Hant": "新成就達成",
+      "en": "Achievement Unlocked",
+      "ja": "実績解除"
+    },
+    "achievement.recent": {
+      "zh-Hans": "最近获得",
+      "zh-Hant": "最近獲得",
+      "en": "Recently Earned",
+      "ja": "最近の獲得"
+    },
+    "achievement.empty": {
+      "zh-Hans": "尚无成就解锁",
+      "zh-Hant": "尚無成就解鎖",
+      "en": "No achievements yet",
+      "ja": "まだ実績がありません"
+    },
+    "achievement.reward_note": {
+      "zh-Hans": "成就仅作荣誉记录，不影响对局平衡",
+      "zh-Hant": "成就僅作榮譽記錄，不影響對局平衡",
+      "en": "Achievements are honorary records and do not affect balance",
+      "ja": "実績は名誉記録であり、対局バランスには影響しません"
+    },
+    "achievement.hall_of_fame": {
+      "zh-Hans": "荣誉殿堂",
+      "zh-Hant": "榮譽殿堂",
+      "en": "Hall of Fame",
+      "ja": "栄誉の殿堂"
+    },
+    "arena.title": {
+      "zh-Hans": "引擎竞技场",
+      "zh-Hant": "引擎競技場",
+      "en": "Engine Arena",
+      "ja": "エンジン・アリーナ"
+    },
+    "arena.subtitle": {
+      "zh-Hans": "内置 AI 与外部 TTI 引擎的自定义对局",
+      "zh-Hant": "內建 AI 與外部 TTI 引擎的自訂對局",
+      "en": "Pit the built-in AI against an external TTI engine",
+      "ja": "内蔵AIと外部TTIエンジンを対戦させます"
+    },
+    "arena.participant_a": {
+      "zh-Hans": "甲方",
+      "zh-Hant": "甲方",
+      "en": "Participant A",
+      "ja": "参加者A"
+    },
+    "arena.participant_b": {
+      "zh-Hans": "乙方",
+      "zh-Hant": "乙方",
+      "en": "Participant B",
+      "ja": "参加者B"
+    },
+    "arena.builtin": {
+      "zh-Hans": "内置 AI",
+      "zh-Hant": "內建 AI",
+      "en": "Built-in AI",
+      "ja": "内蔵AI"
+    },
+    "arena.external": {
+      "zh-Hans": "外部引擎",
+      "zh-Hant": "外部引擎",
+      "en": "External Engine",
+      "ja": "外部エンジン"
+    },
+    "arena.command": {
+      "zh-Hans": "引擎命令",
+      "zh-Hant": "引擎指令",
+      "en": "Engine Command",
+      "ja": "エンジンコマンド"
+    },
+    "arena.movetime": {
+      "zh-Hans": "单步思考上限（毫秒）",
+      "zh-Hant": "單步思考上限（毫秒）",
+      "en": "Move Time Limit (ms)",
+      "ja": "一手の思考上限（ミリ秒）"
+    },
+    "arena.games": {
+      "zh-Hans": "对局数",
+      "zh-Hant": "對局數",
+      "en": "Games",
+      "ja": "対局数"
+    },
+    "arena.wins": {
+      "zh-Hans": "胜",
+      "zh-Hant": "勝",
+      "en": "Wins",
+      "ja": "勝ち"
+    },
+    "arena.draws": {
+      "zh-Hans": "平",
+      "zh-Hant": "平",
+      "en": "Draws",
+      "ja": "引き分け"
+    },
+    "arena.forfeits": {
+      "zh-Hans": "弃权",
+      "zh-Hant": "棄權",
+      "en": "Forfeits",
+      "ja": "放棄"
+    },
+    "arena.timeouts": {
+      "zh-Hans": "超时",
+      "zh-Hant": "超時",
+      "en": "Timeouts",
+      "ja": "タイムアウト"
+    },
+    "arena.illegal_moves": {
+      "zh-Hans": "非法着手",
+      "zh-Hant": "非法著手",
+      "en": "Illegal Moves",
+      "ja": "不正な手"
+    },
+    "arena.avg_move_ms": {
+      "zh-Hans": "平均单步耗时",
+      "zh-Hant": "平均單步耗時",
+      "en": "Average Move Time",
+      "ja": "平均思考時間"
+    },
+    "arena.score_rate": {
+      "zh-Hans": "得分率",
+      "zh-Hant": "得分率",
+      "en": "Score Rate",
+      "ja": "得点率"
+    },
+    "arena.elo_diff": {
+      "zh-Hans": "实力分差",
+      "zh-Hant": "實力分差",
+      "en": "Elo Difference",
+      "ja": "レーティング差"
+    },
+    "arena.running": {
+      "zh-Hans": "对局进行中",
+      "zh-Hant": "對局進行中",
+      "en": "Match in Progress",
+      "ja": "対局中"
+    },
+    "arena.finished": {
+      "zh-Hans": "对局结束",
+      "zh-Hant": "對局結束",
+      "en": "Match Finished",
+      "ja": "対局終了"
+    },
+    "arena.spawn_failed": {
+      "zh-Hans": "外部引擎启动失败",
+      "zh-Hant": "外部引擎啟動失敗",
+      "en": "Failed to start the external engine",
+      "ja": "外部エンジンの起動に失敗しました"
+    },
+    "arena.handshake_failed": {
+      "zh-Hans": "引擎握手失败，请检查 TTI v1 输出",
+      "zh-Hant": "引擎握手失敗，請檢查 TTI v1 輸出",
+      "en": "Handshake failed, check the TTI v1 output",
+      "ja": "ハンドシェイクに失敗しました。TTI v1 の出力を確認してください"
+    },
+    "meta.title": {
+      "zh-Hans": "卡牌强度分析",
+      "zh-Hant": "卡牌強度分析",
+      "en": "Card Strength Analysis",
+      "ja": "カード強度分析"
+    },
+    "meta.subtitle": {
+      "zh-Hans": "大规模对局采样，给出各等级最优卡与推荐卡组",
+      "zh-Hant": "大規模對局取樣，給出各等級最優卡與推薦卡組",
+      "en": "Large-sample match simulation ranking cards and decks by level",
+      "ja": "大規模対局のサンプリングで、レベル別の最適カードとデッキを算出します"
+    },
+    "meta.preset": {
+      "zh-Hans": "规则预设",
+      "zh-Hant": "規則預設",
+      "en": "Rule Preset",
+      "ja": "ルールプリセット"
+    },
+    "meta.preset_open_basic": {
+      "zh-Hans": "明牌基础",
+      "zh-Hant": "明牌基礎",
+      "en": "Open Basic",
+      "ja": "オープン・ベーシック"
+    },
+    "meta.preset_open_same_plus": {
+      "zh-Hans": "明牌 + 相同 + 加算",
+      "zh-Hant": "明牌 + 相同 + 加算",
+      "en": "Open + Same + Plus",
+      "ja": "オープン + セイム + プラス"
+    },
+    "meta.preset_open_elemental": {
+      "zh-Hans": "明牌 + 元素",
+      "zh-Hant": "明牌 + 元素",
+      "en": "Open + Elemental",
+      "ja": "オープン + エレメンタル"
+    },
+    "meta.preset_open_same_plus_elemental": {
+      "zh-Hans": "明牌 + 相同 + 加算 + 元素",
+      "zh-Hant": "明牌 + 相同 + 加算 + 元素",
+      "en": "Open + Same + Plus + Elemental",
+      "ja": "オープン + セイム + プラス + エレメンタル"
+    },
+    "meta.level": {
+      "zh-Hans": "等级",
+      "zh-Hant": "等級",
+      "en": "Level",
+      "ja": "レベル"
+    },
+    "meta.top_cards": {
+      "zh-Hans": "各级最优卡",
+      "zh-Hant": "各級最優卡",
+      "en": "Top Cards by Level",
+      "ja": "レベル別ベストカード"
+    },
+    "meta.recommended_deck": {
+      "zh-Hans": "推荐卡组",
+      "zh-Hant": "推薦卡組",
+      "en": "Recommended Deck",
+      "ja": "おすすめデッキ"
+    },
+    "meta.win_rate": {
+      "zh-Hans": "胜率",
+      "zh-Hant": "勝率",
+      "en": "Win Rate",
+      "ja": "勝率"
+    },
+    "meta.avg_net_score": {
+      "zh-Hans": "平均净胜分",
+      "zh-Hant": "平均淨勝分",
+      "en": "Average Net Score",
+      "ja": "平均得失点差"
+    },
+    "meta.sim_games": {
+      "zh-Hans": "采样对局数",
+      "zh-Hant": "採樣對局數",
+      "en": "Sampled Games",
+      "ja": "サンプル対局数"
+    },
+    "meta.strength_rank": {
+      "zh-Hans": "强度排名",
+      "zh-Hant": "強度排名",
+      "en": "Strength Rank",
+      "ja": "強さ順位"
+    },
+    "meta.static_profile": {
+      "zh-Hans": "静态卡面资料",
+      "zh-Hant": "靜態卡面資料",
+      "en": "Static Card Profile",
+      "ja": "カード静的データ"
+    },
+    "meta.export_report": {
+      "zh-Hans": "导出报告",
+      "zh-Hant": "匯出報告",
+      "en": "Export Report",
+      "ja": "レポートを書き出す"
+    },
+    "meta.computing": {
+      "zh-Hans": "计算中，请稍候",
+      "zh-Hant": "計算中，請稍候",
+      "en": "Computing, please wait",
+      "ja": "計算中です。しばらくお待ちください"
+    },
+    "meta.cache_hit": {
+      "zh-Hans": "命中缓存结果",
+      "zh-Hant": "命中快取結果",
+      "en": "Cached Result",
+      "ja": "キャッシュ済み"
+    },
+    "meta.no_data": {
+      "zh-Hans": "暂无分析数据，请先运行一次分析",
+      "zh-Hant": "暫無分析資料，請先執行一次分析",
+      "en": "No analysis yet, run one first",
+      "ja": "分析データがありません。まず実行してください"
+    },
+    "meta.pos_corner": {
+      "zh-Hans": "角落胜率",
+      "zh-Hant": "角落勝率",
+      "en": "Corner Win Rate",
+      "ja": "角配置勝率"
+    },
+    "meta.pos_edge": {
+      "zh-Hans": "边位胜率",
+      "zh-Hant": "邊位勝率",
+      "en": "Edge Win Rate",
+      "ja": "辺配置勝率"
+    },
+    "meta.pos_center": {
+      "zh-Hans": "中心胜率",
+      "zh-Hant": "中心勝率",
+      "en": "Center Win Rate",
+      "ja": "中央配置勝率"
     }
   }
 }

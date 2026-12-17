@@ -14,6 +14,7 @@ import json
 import os
 import re
 import sys
+import unicodedata
 
 VALID_ELEMENTS = {
     "none",
@@ -65,10 +66,164 @@ PLACEHOLDER_PATTERNS = [
 ]
 SLUG_RE = re.compile(r"^\d{3}_[a-z0-9_]+$")
 
+# --- i18n structural style rules (Wave 5 / v1.1.0) -------------------------
+
+#: `ui` keys are always `<namespace>.<snake_case_key>`.
+I18N_UI_KEY_RE = re.compile(r"^[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*$")
+
+#: Every `ui` namespace the TUI is allowed to look up must be present. The six
+#: v1.1.0 feature namespaces are contractual: `ttt data` must supply them and
+#: `ttt ui` / `ttt ai` / `ttt core` panels rely on them existing.
+REQUIRED_UI_NAMESPACES = {
+    "app",
+    "menu",
+    "match",
+    "action",
+    "ai_tier",
+    "category",
+    "element",
+    "role",
+    "world",
+    "trial",
+    "gallery",
+    "workshop",
+    "daily",
+    "achievement",
+    "arena",
+    "meta",
+}
+
+#: `WorkshopValidationIssue::code()` values in crates/ttt-core/src/workshop.rs.
+#: Every code needs a human label so the workshop can render its issue list.
+REQUIRED_WORKSHOP_ISSUE_KEYS = {
+    "workshop.issue_card_out_of_range",
+    "workshop.issue_hand_too_large",
+    "workshop.issue_duplicate_card",
+    "workshop.issue_card_count_mismatch",
+    "workshop.issue_turn_parity_mismatch",
+    "workshop.issue_active_side_has_no_cards",
+    "workshop.issue_draft_already_finished",
+    "workshop.issue_empty_title",
+}
+
+#: `MetaRulePreset::code()` values in crates/ttt-ai/src/meta_stats.rs.
+REQUIRED_META_PRESET_KEYS = {
+    "meta.preset_open_basic",
+    "meta.preset_open_same_plus",
+    "meta.preset_open_elemental",
+    "meta.preset_open_same_plus_elemental",
+}
+
+#: Contractual v1.1.0 top-level menu labels for the six new feature areas.
+REQUIRED_V11_MENU_KEYS = {
+    "menu.gallery",
+    "menu.workshop",
+    "menu.daily",
+    "menu.achievements",
+    "menu.arena",
+    "menu.meta",
+}
+
+#: Minimum key count per v1.1.0 feature namespace; guards against a namespace
+#: being silently emptied while the overall `ui` count still looks healthy.
+MIN_FEATURE_NAMESPACE_KEYS = {
+    "gallery": 15,
+    "workshop": 20,
+    "daily": 18,
+    "achievement": 18,
+    "arena": 19,
+    "meta": 18,
+}
+
+#: Absolute floor for the whole `ui` section (was 20 pre-v1.1.0).
+MIN_UI_KEYS = 200
+
+#: Long-form keys whose job is to explain something, so they may run longer.
+LONG_FORM_KEY_SUFFIXES = (
+    ".subtitle",
+    ".note",
+    ".offline_note",
+    ".reward_note",
+    ".cycle_entry",
+    ".prompt",
+    ".help",
+    ".tip",
+    ".description",
+    ".window_too_small",
+    ".handshake_failed",
+)
+
+#: Per-locale display-width ceilings for short `ui` labels (terminal cells).
+UI_SHORT_WIDTH = {"zh-Hans": 44, "zh-Hant": 44, "en": 60, "ja": 56}
+
+#: Per-locale display-width ceilings for long-form `ui` copy.
+UI_LONG_WIDTH = {"zh-Hans": 72, "zh-Hant": 72, "en": 80, "ja": 80}
+
+#: Display-width ceiling for data-name sections (cards / world / rules).
+DATA_NAME_WIDTH = 48
+
+#: Any ASCII punctuation here is a mistake inside a CJK string (must use the
+#: fullwidth form instead); all-ASCII banner strings are exempt.
+ASCII_PUNCT_IN_CJK = (",", ";", ":", "!", "?")
+
+CJK_RANGES = (
+    (0x3040, 0x30FF),  # Hiragana + Katakana
+    (0x3400, 0x4DBF),  # CJK Extension A
+    (0x4E00, 0x9FFF),  # CJK Unified Ideographs
+    (0xF900, 0xFAFF),  # CJK Compatibility Ideographs
+    (0xFF01, 0xFF60),  # Fullwidth forms
+)
+
+
+def display_width(text):
+    """Terminal cell width of `text` (East Asian Wide/Fullwidth count as 2)."""
+    width = 0
+    for ch in text:
+        width += 2 if unicodedata.east_asian_width(ch) in ("W", "F") else 1
+    return width
+
+
+def has_cjk(text):
+    """True when `text` contains at least one CJK character."""
+    for ch in text:
+        cp = ord(ch)
+        for lo, hi in CJK_RANGES:
+            if lo <= cp <= hi:
+                return True
+    return False
+
+
+def terminal_punctuation(text):
+    """Classify a sentence-final punctuation family, or None for a bare label.
+
+    Only *emphatic* terminals are compared across locales: `...`/`…`, `!`/`！`
+    and `?`/`？`. A trailing `.` is treated as part of an abbreviation
+    (`Student V.P.`) and `。` likewise never pairs with a Latin full stop, so
+    both classify as None.
+    """
+    if text.endswith("...") or text.endswith(u"\u2026"):
+        return "ellipsis"
+    last = text[-1]
+    if last in ("!", u"\uff01"):
+        return "bang"
+    if last in ("?", u"\uff1f"):
+        return "question"
+    return None
+
 
 class ValidationCollector(object):
     def __init__(self):
         self.errors = []
+        #: Non-fatal facts gathered while validating, echoed in the pass report.
+        self.stats = {}
+        #: Parsed documents and derived indexes, filled in by `validate_tree`.
+        self.cards_doc = None
+        self.world_doc = None
+        self.i18n_doc = None
+        self.cards_by_id = {}
+        self.regions_by_id = {}
+        self.sublocations_by_id = {}
+        self.npcs_by_id = {}
 
     def check(self, cond, msg):
         if not cond:
@@ -386,7 +541,7 @@ def validate_world(world_doc, cards_by_id, v):
     return regions_by_id, sublocations_by_id, npcs_by_id
 
 
-def check_locale_entry(section, key, entry, v, expected_en=None):
+def check_locale_entry(section, key, entry, v, expected_en=None, short_form=None):
     prefix = "i18n.{}.{}".format(section, key)
     v.check(isinstance(entry, dict), "{} must be an object".format(prefix))
     if not isinstance(entry, dict):
@@ -399,6 +554,50 @@ def check_locale_entry(section, key, entry, v, expected_en=None):
             v.check(val == val.strip(), "{}.{} has leading/trailing whitespace".format(prefix, loc))
             for pat in PLACEHOLDER_PATTERNS:
                 v.check(not pat.search(val), "{}.{} contains placeholder text: {!r}".format(prefix, loc, val))
+            # `en` is the ASCII reference column: no smart quotes, en dashes,
+            # ellipsis or fullwidth punctuation may leak into it.
+            if loc == "en":
+                bad = [ch for ch in val if ord(ch) > 126]
+                v.check(
+                    not bad,
+                    "{}.en must be pure ASCII, found non-ASCII {!r} (U+{})".format(
+                        prefix, bad, ", U+".join("{:04X}".format(ord(c)) for c in bad)
+                    ),
+                )
+            # CJK columns must use fullwidth punctuation, never ASCII `,;:!?`.
+            # All-ASCII strings (banners such as `YOU WIN!`) are intentional.
+            elif has_cjk(val):
+                bad = [ch for ch in ASCII_PUNCT_IN_CJK if ch in val]
+                v.check(
+                    not bad,
+                    "{}.{} must use fullwidth CJK punctuation, found ASCII {}".format(prefix, loc, bad),
+                )
+            # A double space is always a typo in a translated label.
+            v.check("  " not in val, "{}.{} contains a double space: {!r}".format(prefix, loc, val))
+            # Display-width ceiling keeps TUI panels from being blown out by a
+            # single overlong translation.
+            if short_form is None:
+                cap = DATA_NAME_WIDTH
+            else:
+                cap = UI_SHORT_WIDTH[loc] if short_form else UI_LONG_WIDTH[loc]
+            width = display_width(val)
+            v.check(
+                width <= cap,
+                "{}.{} is {} cells wide (cap {}): {!r}".format(prefix, loc, width, cap, val),
+            )
+    # Every locale must agree on whether the sentence ends emphatically, so a
+    # "You Win!" never becomes a flat "胜利" in one language.
+    en_mark = terminal_punctuation(entry.get("en") or "")
+    for loc in REQUIRED_LOCALES:
+        val = entry.get(loc)
+        if loc == "en" or not isinstance(val, str):
+            continue
+        v.check(
+            terminal_punctuation(val) == en_mark,
+            "{}.{} terminal punctuation mismatch: en={!r} vs {!r}".format(
+                prefix, loc, entry.get("en"), val
+            ),
+        )
     if expected_en is not None:
         v.check(
             entry.get("en") == expected_en,
@@ -483,16 +682,87 @@ def validate_i18n(i18n_doc, cards_by_id, regions_by_id, sublocations_by_id, npcs
 
     # 6. Core UI strings
     ui_t = i18n_doc.get("ui")
-    v.check(isinstance(ui_t, dict) and len(ui_t) >= 20, "i18n.ui must contain at least 20 core UI entries")
+    v.check(
+        isinstance(ui_t, dict) and len(ui_t) >= MIN_UI_KEYS,
+        "i18n.ui must contain at least {} entries (found {})".format(
+            MIN_UI_KEYS, len(ui_t) if isinstance(ui_t, dict) else 0
+        ),
+    )
     if isinstance(ui_t, dict):
         for uk, entry in ui_t.items():
-            check_locale_entry("ui", uk, entry, v)
+            v.check(
+                I18N_UI_KEY_RE.match(uk) is not None,
+                "i18n.ui key {!r} must match '<namespace>.<snake_case_key>'".format(uk),
+            )
+            short = not any(uk.endswith(suffix) for suffix in LONG_FORM_KEY_SUFFIXES)
+            check_locale_entry("ui", uk, entry, v, short_form=short)
+
+        # 6a. Contractual namespaces: v1.1.0 features must all be present.
+        present_ns = {uk.split(".", 1)[0] for uk in ui_t if "." in uk}
+        missing_ns = REQUIRED_UI_NAMESPACES - present_ns
+        v.check(
+            not missing_ns,
+            "i18n.ui missing required namespaces: {}".format(sorted(missing_ns)),
+        )
+        unknown_ns = present_ns - REQUIRED_UI_NAMESPACES
+        v.check(
+            not unknown_ns,
+            "i18n.ui has undeclared namespaces (add them to REQUIRED_UI_NAMESPACES): {}".format(
+                sorted(unknown_ns)
+            ),
+        )
+
+        # 6b. Per-namespace volume guards.
+        ns_counts = {}
+        for uk in ui_t:
+            ns = uk.split(".", 1)[0]
+            ns_counts[ns] = ns_counts.get(ns, 0) + 1
+        for ns, minimum in MIN_FEATURE_NAMESPACE_KEYS.items():
+            v.check(
+                ns_counts.get(ns, 0) >= minimum,
+                "i18n.ui namespace '{}' needs >= {} keys, found {}".format(
+                    ns, minimum, ns_counts.get(ns, 0)
+                ),
+            )
+
+        # 6c. Engine-facing key sets must stay in sync with the Rust enums.
+        for key in sorted(REQUIRED_WORKSHOP_ISSUE_KEYS):
+            v.check(key in ui_t, "i18n.ui missing workshop issue label {!r}".format(key))
+        for key in sorted(REQUIRED_META_PRESET_KEYS):
+            v.check(key in ui_t, "i18n.ui missing meta preset label {!r}".format(key))
+        for key in sorted(REQUIRED_V11_MENU_KEYS):
+            v.check(key in ui_t, "i18n.ui missing v1.1.0 menu label {!r}".format(key))
+
+        # 6d. Aggregate statistics for the pass report.
+        v.stats["ui_namespaces"] = len(ns_counts)
+
+    # 7. Cross-locale duplication inside one namespace is almost always a
+    #    copy-paste slip, but shared short labels (Bronze/Silver/Gold medals vs
+    #    tiers) are legitimate, so only flag long-form copy.
+    for loc in REQUIRED_LOCALES:
+        seen = {}
+        for section in ("ui",):
+            section_map = i18n_doc.get(section) or {}
+            for uk, entry in section_map.items():
+                if not isinstance(entry, dict):
+                    continue
+                text = entry.get(loc)
+                if not isinstance(text, str) or len(text) < 24:
+                    continue
+                slot = (section, uk.split(".", 1)[0], text)
+                if slot in seen:
+                    v.check(
+                        False,
+                        "i18n.{} [{}] {!r} duplicates {!r}".format(
+                            section, loc, text, seen[slot]
+                        ),
+                    )
+                else:
+                    seen[slot] = uk
 
 
-def main():
-    script_dir = os.path.dirname(os.path.abspath(__file__))
-    repo_root = os.path.abspath(os.path.join(script_dir, os.pardir))
-
+def validate_tree(repo_root):
+    """Validate the datasets under `repo_root`; returns the collector."""
     cards_path = os.path.join(repo_root, "assets", "data", "cards.v1.json")
     world_path = os.path.join(repo_root, "assets", "data", "world.v1.json")
     i18n_path = os.path.join(repo_root, "assets", "i18n", "i18n.v1.json")
@@ -508,6 +778,143 @@ def main():
     )
     if i18n_doc is not None:
         validate_i18n(i18n_doc, cards_by_id, regions_by_id, sublocations_by_id, npcs_by_id, v)
+    v.cards_by_id = cards_by_id
+    v.regions_by_id = regions_by_id
+    v.sublocations_by_id = sublocations_by_id
+    v.npcs_by_id = npcs_by_id
+    v.i18n_doc = i18n_doc
+    v.cards_doc = cards_doc
+    v.world_doc = world_doc
+    return v
+
+
+SELF_TEST_MUTATIONS = (
+    (
+        "missing workshop issue label",
+        lambda ui: ui.pop("workshop.issue_empty_title"),
+        "workshop issue label",
+    ),
+    (
+        "missing meta preset label",
+        lambda ui: ui.pop("meta.preset_open_elemental"),
+        "meta preset label",
+    ),
+    (
+        "non-ascii in en column",
+        lambda ui: ui["gallery.title"].__setitem__("en", u"Pixel Gallery\u2026"),
+        "must be pure ASCII",
+    ),
+    (
+        "ascii bang inside cjk",
+        lambda ui: ui["daily.title"].__setitem__("zh-Hans", u"\u6bcf\u65e5! \u6311\u6218"),
+        "must use fullwidth CJK punctuation",
+    ),
+    (
+        "double space",
+        lambda ui: ui["arena.title"].__setitem__("en", "Engine  Arena"),
+        "double space",
+    ),
+    (
+        "terminal punctuation mismatch",
+        lambda ui: ui["match.you_win"].__setitem__("zh-Hans", u"\u80dc\u5229"),
+        "terminal punctuation mismatch",
+    ),
+    (
+        "overlong short label",
+        lambda ui: ui["daily.title"].__setitem__("en", "D" * 200),
+        "cells wide (cap",
+    ),
+    (
+        "undersized feature namespace",
+        lambda ui: [ui.pop(k) for k in (
+            "arena.command", "arena.movetime", "arena.score_rate",
+            "arena.elo_diff", "arena.running")],
+        "namespace 'arena' needs",
+    ),
+    (
+        "duplicate long-form copy",
+        lambda ui: ui["arena.handshake_failed"].update(ui["arena.spawn_failed"]),
+        "duplicates",
+    ),
+)
+
+
+def _run_self_test(repo_root):
+    """Inject one defect per case into a temp tree; every case must be rejected."""
+    import shutil
+    import tempfile
+
+    tree = tempfile.mkdtemp(prefix="ttt_validate_selftest_")
+    failures = []
+    try:
+        for sub in ("assets/data", "assets/i18n"):
+            os.makedirs(os.path.join(tree, *sub.split("/")))
+        for rel in ("assets/data/cards.v1.json", "assets/data/world.v1.json"):
+            shutil.copyfile(os.path.join(repo_root, rel), os.path.join(tree, rel))
+        pristine = os.path.join(repo_root, "assets", "i18n", "i18n.v1.json")
+        with open(pristine, "r", encoding="utf-8") as fh:
+            base_text = fh.read()
+
+        def load_json_ordered(text):
+            import collections
+            return json.loads(text, object_pairs_hook=collections.OrderedDict)
+
+        def write_i18n(text):
+            with open(os.path.join(tree, "assets", "i18n", "i18n.v1.json"),
+                      "w", encoding="utf-8", newline="\n") as fh:
+                fh.write(text)
+
+        # Baseline: the pristine copy must pass, otherwise the harness lies.
+        write_i18n(base_text)
+        baseline = validate_tree(tree)
+        if baseline.errors:
+            failures.append("pristine tree should pass, got: {}".format(baseline.errors[:3]))
+
+        for name, mutate, expect in SELF_TEST_MUTATIONS:
+            doc = load_json_ordered(base_text)
+            mutate(doc["ui"])
+            write_i18n(json.dumps(doc, indent=2, ensure_ascii=False) + "\n")
+            v = validate_tree(tree)
+            matched = any(expect in err for err in v.errors)
+            if not matched:
+                failures.append(
+                    "{}: expected an error containing {!r}, got {}".format(
+                        name, expect, v.errors[:3] if v.errors else "no errors"
+                    )
+                )
+            print("  [{}] {}".format("ok" if matched else "FAIL", name))
+    finally:
+        shutil.rmtree(tree, ignore_errors=True)
+
+    total = len(SELF_TEST_MUTATIONS) + 1
+    if failures:
+        for f in failures:
+            print("  [FAIL] {}".format(f))
+        print("validate_data.py --self-test FAILED ({} problems)".format(len(failures)))
+        return 1
+    print("validate_data.py --self-test PASSED: {} cases".format(total))
+    return 0
+
+
+def main():
+    script_dir = os.path.dirname(os.path.abspath(__file__))
+    repo_root = os.path.abspath(os.path.join(script_dir, os.pardir))
+    if "--self-test" in sys.argv[1:]:
+        return _run_self_test(repo_root)
+
+    v = validate_tree(repo_root)
+    cards_doc = v.cards_doc
+    world_doc = v.world_doc
+    i18n_doc = v.i18n_doc
+    cards_by_id = v.cards_by_id
+    regions_by_id = v.regions_by_id
+    sublocations_by_id = v.sublocations_by_id
+    npcs_by_id = v.npcs_by_id
+    if cards_doc is None or world_doc is None or i18n_doc is None:
+        print("VALIDATION FAILED: could not load one or more datasets")
+        for err in v.errors:
+            print("  [FAIL] {}".format(err))
+        return 1
 
     if v.errors:
         print("VALIDATION FAILED with {} error(s):".format(len(v.errors)))
@@ -530,6 +937,9 @@ def main():
     ))
     print("  i18n.v1.json  : {} keys x 4 locales = {} strings (100% non-empty)".format(
         total_i18n_keys, total_i18n_keys * 4
+    ))
+    print("  i18n.ui       : {} keys across {} namespaces (6 v1.1.0 feature areas)".format(
+        len(i18n_doc["ui"]), v.stats.get("ui_namespaces", 0)
     ))
     return 0
 

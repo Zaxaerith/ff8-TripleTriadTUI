@@ -29,6 +29,7 @@ pub enum SpriteOrigin {
 }
 
 impl SpriteOrigin {
+    #[allow(dead_code)]
     pub const fn badge(self) -> &'static str {
         match self {
             Self::BuiltInPilot => "built-in .px3",
@@ -51,6 +52,7 @@ impl LoadedSprite {
         &self.sprite.slug
     }
 
+    #[allow(dead_code)]
     pub fn id(&self) -> Option<CardId> {
         self.sprite.id
     }

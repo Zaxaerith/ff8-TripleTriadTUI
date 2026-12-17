@@ -99,7 +99,16 @@ impl App {
                 self.sync_tutorial_cursors();
             }
             Err(err) => {
-                self.push_toast(format!("Tutorial error: {err}"));
+                self.push_toast(format!(
+                    "{} {err}",
+                    tr4(
+                        self.locale,
+                        "教学错误：",
+                        "教學錯誤：",
+                        "Tutorial error:",
+                        "チュートリアルエラー："
+                    )
+                ));
             }
         }
     }
@@ -209,7 +218,16 @@ impl App {
                 self.drain_tutorial_instant_anim();
             }
             Err(err) => {
-                self.push_toast(format!("Tutorial move error: {err}"));
+                self.push_toast(format!(
+                    "{} {err}",
+                    tr4(
+                        self.locale,
+                        "教学落子无效：",
+                        "教學落子無效：",
+                        "Tutorial move error:",
+                        "チュートリアル無効な手："
+                    )
+                ));
             }
         }
     }
@@ -458,8 +476,8 @@ impl App {
             st.profile(),
             Owner::Player,
             entry.initial_owner,
-            self.tutorial.board_cursor,
             entry.card_id,
+            self.tutorial.board_cursor,
             self.data.catalog,
         );
         let emod = element_modifier(
@@ -1210,4 +1228,320 @@ pub(super) fn wrap_text_cols(text: &str, max_cols: usize) -> Vec<String> {
         lines.push(cur);
     }
     lines
+}
+
+#[cfg(test)]
+mod tutorial_e2e_tests {
+    use super::*;
+    use crate::input::AnimSpeed;
+    use crate::theme::ThemeId;
+    use crossterm::event::{
+        KeyCode, KeyEvent, KeyModifiers, MouseButton, MouseEvent, MouseEventKind,
+    };
+    use ratatui::{Terminal, backend::TestBackend};
+
+    const SIZES: [(u16, u16); 3] = [(80, 24), (120, 40), (160, 50)];
+
+    struct Harness {
+        app: App,
+        term: Terminal<TestBackend>,
+    }
+
+    impl Harness {
+        fn new(w: u16, h: u16) -> Self {
+            let mut app = App::new_in_memory(Some(Locale::ZhHans), Some(ThemeId::FF8Classic));
+            app.controls.anim_speed = AnimSpeed::Normal;
+            let term = Terminal::new(TestBackend::new(w, h)).expect("TestBackend terminal");
+            Self { app, term }
+        }
+
+        fn draw(&mut self) {
+            let app = &mut self.app;
+            self.term
+                .draw(|f| app.render(f))
+                .expect("tutorial frame must render without panic");
+        }
+
+        fn press(&mut self, code: KeyCode) {
+            self.app.on_key(KeyEvent::new(code, KeyModifiers::NONE));
+            self.draw();
+        }
+
+        fn click_rect(&mut self, rect: Rect) {
+            let col = rect.x + rect.width / 2;
+            let row = rect.y + rect.height / 2;
+            self.app.on_mouse(MouseEvent {
+                kind: MouseEventKind::Down(MouseButton::Left),
+                column: col,
+                row,
+                modifiers: KeyModifiers::NONE,
+            });
+            self.draw();
+        }
+
+        fn mouse_scroll(&mut self, down: bool) {
+            let kind = if down {
+                MouseEventKind::ScrollDown
+            } else {
+                MouseEventKind::ScrollUp
+            };
+            self.app.on_mouse(MouseEvent {
+                kind,
+                column: 1,
+                row: 1,
+                modifiers: KeyModifiers::NONE,
+            });
+            self.draw();
+        }
+
+        /// Pump real frame ticks (16 ms) until the presenter and opponent reply settle.
+        fn pump_anim(&mut self) {
+            for _ in 0..600 {
+                self.app.tick(Duration::from_millis(16));
+                self.draw();
+                if !self.app.tutorial.presenter.is_blocking()
+                    && self.app.tutorial.pending_opp_reply.is_none()
+                {
+                    return;
+                }
+            }
+            panic!("tutorial animation did not settle");
+        }
+
+        fn expected(&self) -> MoveAction {
+            self.app
+                .tutorial
+                .session
+                .as_ref()
+                .and_then(|s| s.expected_move())
+                .expect("active tutorial step with expected move")
+        }
+
+        /// Move `board_cursor` to `target` using real arrow key presses only.
+        fn navigate_board_keys(&mut self, target: CellIdx) {
+            for _ in 0..12 {
+                if self.app.tutorial.board_cursor == target {
+                    return;
+                }
+                let cur = self.app.tutorial.board_cursor;
+                let (cr, cc) = (cur / 3, cur % 3);
+                let (tr, tc) = (target / 3, target % 3);
+                let code = if cr != tr {
+                    if (tr + 3 - cr) % 3 == 1 {
+                        KeyCode::Down
+                    } else {
+                        KeyCode::Up
+                    }
+                } else if (tc + 3 - cc) % 3 == 1 {
+                    KeyCode::Right
+                } else {
+                    KeyCode::Left
+                };
+                self.press(code);
+            }
+            panic!("failed to navigate board cursor to {target}");
+        }
+
+        /// Move `hand_cursor` to `target` using real arrow key presses only.
+        fn navigate_hand_keys(&mut self, target: usize, hand_len: usize) {
+            for _ in 0..hand_len + 2 {
+                if self.app.tutorial.hand_cursor == target {
+                    return;
+                }
+                let cur = self.app.tutorial.hand_cursor;
+                if (target + hand_len - cur) % hand_len == 1 {
+                    self.press(KeyCode::Down);
+                } else {
+                    self.press(KeyCode::Up);
+                }
+            }
+            panic!("failed to navigate hand cursor to {target}");
+        }
+    }
+
+    fn drive_lesson_with_keys(h: &mut Harness, lesson_idx: usize) {
+        h.app.open_tutorial(ScreenMode::Hub);
+        h.draw();
+        for _ in 0..lesson_idx {
+            h.press(KeyCode::Down);
+        }
+        assert_eq!(h.app.tutorial.lesson_cursor, lesson_idx);
+        h.press(KeyCode::Enter);
+        assert_eq!(h.app.tutorial.view, TutorialView::Play);
+        h.draw();
+
+        let mut guard = 0usize;
+        while let Some(session) = h.app.tutorial.session.as_ref()
+            && !session.is_completed()
+        {
+            guard += 1;
+            assert!(guard < 40, "lesson {lesson_idx} failed to progress");
+            let hand_len = session.state().hand(Owner::Player).len();
+            let expected = h.expected();
+            let exp_slot = usize::from(expected.hand_slot);
+            assert!(exp_slot < hand_len);
+
+            // --- SelectCard: wrong hand slot triggers gentle coaching, no crash ---
+            if hand_len > 1 {
+                h.navigate_hand_keys((exp_slot + 1) % hand_len, hand_len);
+                h.press(KeyCode::Enter);
+                assert!(matches!(
+                    h.app.tutorial.coaching,
+                    Some(CoachingFeedback::WrongHandSlot { .. })
+                ));
+                assert_eq!(h.app.tutorial.play_state, PlayInputState::SelectCard);
+            }
+
+            // --- SelectCard: lock the recommended card ---
+            h.navigate_hand_keys(exp_slot, hand_len);
+            h.press(KeyCode::Enter);
+            assert_eq!(h.app.tutorial.play_state, PlayInputState::PlaceCard);
+            assert_eq!(h.app.tutorial.locked_hand_slot, Some(exp_slot));
+            // Preview frame while hovering the guided cell (the old panic site).
+            h.navigate_board_keys(expected.cell);
+            h.draw();
+
+            // --- PlaceCard: wrong cell triggers coaching, then Cancel returns to SelectCard ---
+            let wrong_cell = (expected.cell + 1) % 9;
+            h.navigate_board_keys(wrong_cell);
+            h.press(KeyCode::Enter);
+            assert!(matches!(
+                h.app.tutorial.coaching,
+                Some(CoachingFeedback::WrongCell { .. })
+            ));
+            assert_eq!(h.app.tutorial.play_state, PlayInputState::PlaceCard);
+            h.press(KeyCode::Esc);
+            assert_eq!(h.app.tutorial.play_state, PlayInputState::SelectCard);
+
+            // --- SelectCard → PlaceCard → Confirm correct cell ---
+            h.navigate_hand_keys(exp_slot, hand_len);
+            h.press(KeyCode::Enter);
+            h.navigate_board_keys(expected.cell);
+            h.press(KeyCode::Enter);
+            assert!(h.app.tutorial.coaching.is_none());
+            // Exercise the fast-forward (Space) path on the first beat of each lesson.
+            if guard == 1 && h.app.tutorial.presenter.is_blocking() {
+                h.press(KeyCode::Char(' '));
+            }
+            h.pump_anim();
+        }
+
+        assert!(
+            h.app
+                .tutorial
+                .session
+                .as_ref()
+                .is_some_and(TutorialSession::is_completed)
+        );
+        assert!(h.app.tutorial_progress.is_lesson_completed(lesson_idx));
+        // Completion overlay renders with 3 focusable buttons.
+        h.draw();
+        assert_eq!(h.app.hits.modal_button_rects.len(), 3);
+        h.press(KeyCode::Right);
+        h.press(KeyCode::Left);
+        h.press(KeyCode::Up);
+        h.press(KeyCode::Down);
+    }
+
+    #[test]
+    fn all_five_lessons_keyboard_flow_renders_every_frame_across_three_sizes() {
+        for &(w, h) in &SIZES {
+            for lesson_idx in 0..TUTORIAL_LESSON_COUNT {
+                let mut harness = Harness::new(w, h);
+                drive_lesson_with_keys(&mut harness, lesson_idx);
+                if lesson_idx == TUTORIAL_LESSON_COUNT - 1 && (w, h) == (120, 40) {
+                    // Graduation button on lesson 5 jumps straight into Career World.
+                    harness.press(KeyCode::Enter);
+                    assert_eq!(harness.app.screen, ScreenMode::CareerWorld);
+                } else if (w, h) == (80, 24) && lesson_idx == 0 {
+                    // Next Lesson button advances straight to lesson 2.
+                    harness.press(KeyCode::Enter);
+                    assert_eq!(harness.app.tutorial.view, TutorialView::Play);
+                    assert_eq!(harness.app.tutorial.lesson_cursor, 1);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn lesson_two_mouse_only_flow_with_wrong_slot_and_wrong_cell_coaching() {
+        let mut h = Harness::new(120, 40);
+        h.app.open_tutorial(ScreenMode::Hub);
+        h.draw();
+        // Wheel scroll works in lesson select list, then reset to lesson 0 with Up.
+        h.mouse_scroll(true);
+        assert_eq!(h.app.tutorial.lesson_cursor, 1);
+        h.mouse_scroll(false);
+        assert_eq!(h.app.tutorial.lesson_cursor, 0);
+        // Click the lesson 2 row directly.
+        let row = h.app.hits.list_rows[1];
+        h.click_rect(row);
+        assert_eq!(h.app.tutorial.view, TutorialView::Play);
+        assert_eq!(h.app.tutorial.lesson_cursor, 1);
+        h.draw();
+
+        let mut guard = 0usize;
+        while let Some(session) = h.app.tutorial.session.as_ref()
+            && !session.is_completed()
+        {
+            guard += 1;
+            assert!(guard < 40);
+            let hand_len = session.state().hand(Owner::Player).len();
+            let expected = h.expected();
+            let exp_slot = usize::from(expected.hand_slot);
+            assert_eq!(h.app.hits.player_hand_rects.len(), hand_len);
+
+            // Wrong hand slot click → coaching, stays in SelectCard.
+            if hand_len > 1 {
+                let wrong_rect = h.app.hits.player_hand_rects[(exp_slot + 1) % hand_len];
+                h.click_rect(wrong_rect);
+                assert!(matches!(
+                    h.app.tutorial.coaching,
+                    Some(CoachingFeedback::WrongHandSlot { .. })
+                ));
+                assert_eq!(h.app.tutorial.play_state, PlayInputState::SelectCard);
+            }
+            // Click correct hand card → locks & enters PlaceCard.
+            let good_rect = h.app.hits.player_hand_rects[exp_slot];
+            h.click_rect(good_rect);
+            assert_eq!(h.app.tutorial.play_state, PlayInputState::PlaceCard);
+
+            // Click wrong board cell → coaching only.
+            let wrong_cell = ((expected.cell + 1) % 9) as usize;
+            let wrong_cell_rect = h.app.hits.board_cells[wrong_cell];
+            h.click_rect(wrong_cell_rect);
+            assert!(matches!(
+                h.app.tutorial.coaching,
+                Some(CoachingFeedback::WrongCell { .. })
+            ));
+            assert_eq!(h.app.tutorial.play_state, PlayInputState::PlaceCard);
+
+            // Click the correct board cell → move accepted.
+            let good_cell_rect = h.app.hits.board_cells[usize::from(expected.cell)];
+            h.click_rect(good_cell_rect);
+            assert!(h.app.tutorial.coaching.is_none());
+            h.pump_anim();
+        }
+        assert!(
+            h.app
+                .tutorial
+                .session
+                .as_ref()
+                .is_some_and(TutorialSession::is_completed)
+        );
+        h.draw();
+        assert_eq!(h.app.hits.modal_button_rects.len(), 3);
+        // Click the "Replay Lesson" overlay button (index 1) → lesson restarts cleanly.
+        let replay_btn = h.app.hits.modal_button_rects[1];
+        h.click_rect(replay_btn);
+        assert_eq!(h.app.tutorial.view, TutorialView::Play);
+        assert!(
+            !h.app
+                .tutorial
+                .session
+                .as_ref()
+                .is_some_and(TutorialSession::is_completed)
+        );
+        h.draw();
+    }
 }

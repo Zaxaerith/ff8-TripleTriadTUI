@@ -60,8 +60,21 @@ impl App {
             ..MatchConfig::default()
         };
 
-        let state = MatchState::new(cfg, p_hand, o_hand)
-            .expect("valid canonical card IDs must construct MatchState");
+        let state = match MatchState::new(cfg, p_hand, o_hand) {
+            Ok(state) => state,
+            Err(_) => {
+                // Never crash the game on a malformed setup: report and return to the Hub.
+                self.push_toast(tr4(
+                    self.locale,
+                    "对局初始化失败：卡组数据无效",
+                    "對局初始化失敗：卡組資料無效",
+                    "Failed to start match: invalid deck data",
+                    "対戦の初期化に失敗しました：デッキデータが無効です",
+                ));
+                self.screen = ScreenMode::Hub;
+                return;
+            }
+        };
         let label = format!(
             "Quick · {} · {}",
             format_rules_summary(rules, self.locale),
@@ -169,9 +182,21 @@ impl App {
         self.multipv_result = None;
         if self.multipv_enabled {
             self.maybe_spawn_multipv();
-            self.push_toast("Multi-PV Fair Analysis: ON");
+            self.push_toast(tr4(
+                self.locale,
+                "公平 Multi-PV 分析：开启",
+                "公平 Multi-PV 分析：開啟",
+                "Multi-PV Fair Analysis: ON",
+                "公平 Multi-PV 解析：ON",
+            ));
         } else {
-            self.push_toast("Multi-PV Fair Analysis: OFF");
+            self.push_toast(tr4(
+                self.locale,
+                "公平 Multi-PV 分析：关闭",
+                "公平 Multi-PV 分析：關閉",
+                "Multi-PV Fair Analysis: OFF",
+                "公平 Multi-PV 解析：OFF",
+            ));
         }
     }
 
@@ -253,8 +278,10 @@ impl App {
                     MatchPhase::InProgress => self.begin_active_turn(false),
                     MatchPhase::SuddenDeathPending { next_round } => {
                         let next_first = st.first_turn().flip();
-                        self.match_log
-                            .push(format!("5-5 Draw → Sudden Death R{next_round}!"));
+                        self.match_log.push(format!(
+                            "5-5 {} → Sudden Death R{next_round}!",
+                            tr4(self.locale, "平局", "平局", "Draw", "引き分け")
+                        ));
                         self.presenter
                             .start_sudden_death_swap(next_round, next_first, speed);
                         self.drain_instant_presentation();
@@ -268,8 +295,23 @@ impl App {
                 }
             }
             PresenterCommand::SuddenDeathReady => {
-                if let Some(ref mut st) = self.match_state {
-                    let _ = st.advance_sudden_death();
+                let advanced = match self.match_state.as_mut() {
+                    Some(st) => st.advance_sudden_death().is_ok(),
+                    None => false,
+                };
+                if !advanced {
+                    // Never continue into a desynced Sudden Death round: bail out cleanly.
+                    self.push_toast(tr4(
+                        self.locale,
+                        "加时赛切换失败，已返回主菜单",
+                        "加時賽切換失敗，已返回主選單",
+                        "Sudden Death swap failed — returning to the Hub",
+                        "サドンデス切替に失敗しました（ハブへ戻ります）",
+                    ));
+                    self.match_state = None;
+                    self.hotseat_curtain = None;
+                    self.screen = ScreenMode::Hub;
+                    return;
                 }
                 self.multipv_result = None;
                 self.multipv_job = None;
@@ -382,7 +424,14 @@ impl App {
         let res = match st.apply_move(action, self.data.catalog) {
             Ok(r) => r,
             Err(err) => {
-                self.push_toast(format!("Move error: {err}"));
+                let label = tr4(
+                    self.locale,
+                    "落子无效",
+                    "落子無效",
+                    "Move error",
+                    "着手エラー",
+                );
+                self.push_toast(format!("{label}: {err}"));
                 return;
             }
         };
@@ -401,9 +450,9 @@ impl App {
         let c = res.cell % 3 + 1;
         let mut entry = format!("{side_s}: {card_name}→({r},{c})");
         if res.triggered_same {
-            entry.push_str(" SAME!");
+            entry.push_str(tr4(self.locale, " 同数!", " 同數!", " SAME!", " セイム!"));
         } else if res.triggered_plus {
-            entry.push_str(" PLUS!");
+            entry.push_str(tr4(self.locale, " 加算!", " 加算!", " PLUS!", " プラス!"));
         }
         let flips = res.total_flips();
         if flips > 0 {
@@ -939,7 +988,10 @@ impl App {
                 self.data.region_name(*region_id, self.locale)
             }
             ActiveMatchContext::QuickMatch => match self.quick_cfg.region_preset_idx {
-                Some(idx) => self.data.region_name(REGION_PRESETS[idx].id, self.locale),
+                Some(idx) => match REGION_PRESETS.get(idx) {
+                    Some(preset) => self.data.region_name(preset.id, self.locale),
+                    None => tr4(self.locale, "自定义", "自訂", "Custom", "カスタム"),
+                },
                 None => tr4(self.locale, "自定义", "自訂", "Custom", "カスタム"),
             },
         };
@@ -1218,7 +1270,7 @@ impl App {
                         }
                     }
                 }
-                InputAction::Cancel => self.screen = ScreenMode::Hub,
+                InputAction::Cancel => self.exit_trade_screen(false),
                 InputAction::Quit => self.should_quit = true,
                 _ => {}
             }
@@ -1233,9 +1285,58 @@ impl App {
                 let idx = trade.button_cursor;
                 self.activate_trade_button(idx);
             }
-            InputAction::Cancel => self.screen = ScreenMode::Hub,
+            InputAction::Cancel => self.exit_trade_screen(false),
             InputAction::Quit => self.should_quit = true,
             _ => {}
+        }
+    }
+
+    /// Canonical exit from the Trade screen. If the manual picker is still open the pending
+    /// trade is resolved deterministically first (current picks, or the first `required_picks`
+    /// candidates when the selection is incomplete) so career rewards and replays are never
+    /// silently dropped, then routes to Career World or the Hub (or Quick Setup when asked).
+    pub(super) fn exit_trade_screen(&mut self, to_setup: bool) {
+        let is_career = self.match_context != ActiveMatchContext::QuickMatch;
+        let pending_slots: Option<Vec<usize>> = self.trade_state.as_ref().and_then(|t| {
+            t.manual_picker.as_ref().map(|p| {
+                let sel = p.selected_slots();
+                if sel.len() == p.required_picks && !sel.is_empty() {
+                    sel
+                } else {
+                    (0..p.required_picks.min(p.candidate_cards.len())).collect()
+                }
+            })
+        });
+        if let Some(slots) = pending_slots {
+            let outcome = self
+                .trade_state
+                .as_ref()
+                .map(|t| t.outcome)
+                .unwrap_or(MatchOutcome::Draw);
+            let resolved = self.match_state.as_ref().and_then(|st| {
+                resolve_trade(st, Some(&slots), self.data.catalog)
+                    .ok()
+                    .or_else(|| resolve_trade(st, None, self.data.catalog).ok())
+            });
+            if let Some(res) = resolved {
+                let settled = res.clone();
+                if let Some(ref mut t) = self.trade_state {
+                    t.settlement = Some(res);
+                    t.manual_picker = None;
+                    t.button_cursor = 0;
+                }
+                if !self.trade_career_finalized {
+                    self.trade_career_finalized = true;
+                    self.finalize_career_after_trade(outcome, &settled);
+                }
+            }
+        }
+        if is_career {
+            self.open_career_world();
+        } else if to_setup {
+            self.screen = ScreenMode::QuickSetup;
+        } else {
+            self.screen = ScreenMode::Hub;
         }
     }
 
@@ -1244,35 +1345,16 @@ impl App {
             .trade_state
             .as_ref()
             .is_some_and(|t| t.manual_picker.is_some());
-        let is_career = self.match_context != ActiveMatchContext::QuickMatch;
         if is_picking {
             match idx {
                 0 => self.handle_trade_action(InputAction::Confirm),
-                _ => {
-                    if is_career {
-                        self.open_career_world();
-                    } else {
-                        self.screen = ScreenMode::Hub;
-                    }
-                }
+                _ => self.exit_trade_screen(false),
             }
         } else {
             match idx {
                 0 => self.rematch_current_context(),
-                1 => {
-                    if is_career {
-                        self.open_career_world();
-                    } else {
-                        self.screen = ScreenMode::QuickSetup;
-                    }
-                }
-                _ => {
-                    if is_career {
-                        self.open_career_world();
-                    } else {
-                        self.screen = ScreenMode::Hub;
-                    }
-                }
+                1 => self.exit_trade_screen(true),
+                _ => self.exit_trade_screen(false),
             }
         }
     }

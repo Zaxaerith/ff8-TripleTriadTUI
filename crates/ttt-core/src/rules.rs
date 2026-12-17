@@ -8,7 +8,8 @@ use thiserror::Error;
 use crate::cards::{CARD_COUNT, CardCatalog, FIRST_RARE_CARD_ID, PUPU_CARD_ID};
 use crate::rng::Mulberry32;
 use crate::state::{
-    BoardCell, CaptureCause, FlipEvent, MatchOutcome, MatchPhase, MatchState, SpecialBanner,
+    BoardCell, CaptureCause, FlipEvent, MatchError, MatchOutcome, MatchPhase, MatchState,
+    SpecialBanner,
 };
 use crate::types::{CardId, CellIdx, Dir, Element, Owner, RuleFlags, RuleProfile, TradeRule};
 
@@ -41,6 +42,31 @@ pub struct PlacementOutcome {
 }
 
 impl PlacementOutcome {
+    /// Neutral, board-preserving outcome used when a placement request is rejected
+    /// by [`try_resolve_placement`] (defensive anti-crash path).
+    #[inline]
+    pub const fn noop() -> Self {
+        Self {
+            element_mod: 0,
+            triggered_same: false,
+            triggered_plus: false,
+            same_wall_used: false,
+            initial_flips: Vec::new(),
+            combo_waves: Vec::new(),
+        }
+    }
+
+    /// Whether this outcome is a rejected no-op ([`Self::noop`]).
+    #[inline]
+    pub fn is_noop(&self) -> bool {
+        self.element_mod == 0
+            && !self.triggered_same
+            && !self.triggered_plus
+            && !self.same_wall_used
+            && self.initial_flips.is_empty()
+            && self.combo_waves.is_empty()
+    }
+
     /// PS1 visual banner priority: `Same` takes precedence over `Plus`.
     #[inline]
     pub const fn banner(&self) -> Option<SpecialBanner> {
@@ -210,11 +236,84 @@ pub fn deal_npc_hand(
     Ok([hand[0], hand[1], hand[2], hand[3], hand[4]])
 }
 
+/// Checked, panic-free variant of [`resolve_placement`].
+///
+/// Rejects (leaving `board` completely untouched) when `cell >= 9`, when
+/// `board[cell]` is already occupied, or when `card_id` is outside `0..110`.
+/// Every valid placement produces exactly the same outcome as the historical
+/// `resolve_placement` implementation.
+#[allow(clippy::too_many_arguments)]
+pub fn try_resolve_placement(
+    board: &mut [Option<BoardCell>; 9],
+    cell_elements: &[Element; 9],
+    rules: RuleFlags,
+    profile: RuleProfile,
+    actor: Owner,
+    initial_owner: Owner,
+    card_id: CardId,
+    cell: CellIdx,
+    catalog: &CardCatalog,
+) -> Result<PlacementOutcome, MatchError> {
+    if usize::from(cell) >= 9 {
+        return Err(MatchError::InvalidCell(cell));
+    }
+    if board[usize::from(cell)].is_some() {
+        return Err(MatchError::CellOccupied(cell));
+    }
+    if usize::from(card_id) >= CARD_COUNT || catalog.get(card_id).is_none() {
+        return Err(MatchError::InvalidCardId(card_id));
+    }
+    Ok(resolve_placement_unchecked(
+        board,
+        cell_elements,
+        rules,
+        profile,
+        actor,
+        initial_owner,
+        card_id,
+        cell,
+        catalog,
+    ))
+}
+
 /// Place a card onto `board[cell]` and execute PS1 / ModernStrict capture & Combo resolution.
 ///
-/// Caller must guarantee `cell < 9`, `board[cell].is_none()`, and `card_id < 110`.
+/// Defensive hardening: this is the historical infallible entry point, but it
+/// no longer panics on malformed arguments (for example a UI argument-order
+/// slip passing a card id as the cell). Out-of-range `cell`/`card_id`, or an
+/// already-occupied target cell, leave the board untouched and return
+/// [`PlacementOutcome::noop`]. Callers that need explicit error reporting should
+/// use [`try_resolve_placement`] instead.
 #[allow(clippy::too_many_arguments)]
 pub fn resolve_placement(
+    board: &mut [Option<BoardCell>; 9],
+    cell_elements: &[Element; 9],
+    rules: RuleFlags,
+    profile: RuleProfile,
+    actor: Owner,
+    initial_owner: Owner,
+    card_id: CardId,
+    cell: CellIdx,
+    catalog: &CardCatalog,
+) -> PlacementOutcome {
+    try_resolve_placement(
+        board,
+        cell_elements,
+        rules,
+        profile,
+        actor,
+        initial_owner,
+        card_id,
+        cell,
+        catalog,
+    )
+    .unwrap_or_else(|_| PlacementOutcome::noop())
+}
+
+/// Inner unchecked engine. Callers must guarantee `cell < 9`, `board[cell].is_none()`,
+/// and `card_id < 110` (enforced by [`try_resolve_placement`]).
+#[allow(clippy::too_many_arguments)]
+fn resolve_placement_unchecked(
     board: &mut [Option<BoardCell>; 9],
     cell_elements: &[Element; 9],
     rules: RuleFlags,

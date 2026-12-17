@@ -184,6 +184,74 @@ impl TutorialSession {
         self.trade_settlement.as_ref()
     }
 
+    /// Whether a guided step is still available to play (`false` once completed).
+    #[inline]
+    pub fn is_step_ready(&self) -> bool {
+        self.current_step().is_some()
+    }
+
+    /// Total number of steps in the current lesson (always `>= 1` for canonical lessons).
+    #[inline]
+    pub const fn step_count(&self) -> usize {
+        self.lesson.steps.len()
+    }
+
+    /// Zero-based progress of the current lesson in `0.0..=1.0`, safe before/after completion.
+    #[inline]
+    pub fn progress_ratio(&self) -> f32 {
+        let total = self.lesson.steps.len();
+        if total == 0 {
+            return 1.0;
+        }
+        let done = self.step_index.min(total);
+        done as f32 / total as f32
+    }
+
+    /// The hand slot the player is expected to use next, or `None` once completed.
+    #[inline]
+    pub fn expected_hand_slot(&self) -> Option<u8> {
+        self.current_step().map(|s| s.expected_move.hand_slot)
+    }
+
+    /// The board cell the player is expected to target next, or `None` once completed.
+    #[inline]
+    pub fn expected_cell(&self) -> Option<CellIdx> {
+        self.current_step().map(|s| s.expected_move.cell)
+    }
+
+    /// Execute the current guided move automatically (`true` if a step advanced).
+    ///
+    /// Purely a convenience for automated walkthroughs and tests; it can never
+    /// panic and simply reports `false` when the lesson is already completed or
+    /// when the canonical script cannot be applied to the current state.
+    pub fn play_current_step(&mut self, catalog: &CardCatalog) -> bool {
+        let Some(action) = self.expected_move() else {
+            return false;
+        };
+        matches!(
+            self.apply_move(action, catalog),
+            Ok(TutorialStepResult::Accepted { .. })
+        )
+    }
+
+    /// Run the entire lesson from step 0 to completion; returns `true` on full success.
+    ///
+    /// Bounded by `step_count() + 1` iterations so a pathological script can never
+    /// loop forever, and it re-derives the action from the *current* step each
+    /// iteration (never from a cached index).
+    pub fn play_lesson_to_end(&mut self, catalog: &CardCatalog) -> bool {
+        let budget = self.lesson.steps.len().saturating_add(1);
+        for _ in 0..budget {
+            if self.completed {
+                return true;
+            }
+            if !self.play_current_step(catalog) {
+                return false;
+            }
+        }
+        self.completed
+    }
+
     /// Reset this lesson back to step 0.
     pub fn reset(&mut self) -> Result<(), TutorialError> {
         *self = Self::new(usize::from(self.lesson.index))?;
@@ -192,6 +260,12 @@ impl TutorialSession {
 
     /// Submit a player move. If the player deviates from the guided move, the board
     /// remains untouched and gentle [`CoachingFeedback`] is returned.
+    ///
+    /// Hardening (Wave 5 audit): the guided player move and its scripted opponent
+    /// reply are rehearsed on a staged clone first. If either is rejected, the
+    /// session (board, hands, turn, `step_index`, completion flag) is left
+    /// completely untouched, so a rejected move can never desynchronise the
+    /// tutorial state from the lesson script or wedge the player on a stale step.
     pub fn apply_move(
         &mut self,
         action: MoveAction,
@@ -218,24 +292,32 @@ impl TutorialSession {
             ));
         }
 
-        let player_resolution = self.state.apply_move(action, catalog)?;
+        // Stage every mutation on a clone so errors never leave partial state behind.
+        let mut staged = self.state.clone();
+        let player_resolution = staged.apply_move(action, catalog)?;
 
         let mut opp_reply = None;
         if let Some(reply_mv) = step.scripted_opp_reply
-            && self.state.phase() == MatchPhase::InProgress
-            && self.state.turn() == Owner::Opponent
+            && staged.phase() == MatchPhase::InProgress
+            && staged.turn() == Owner::Opponent
         {
-            let res = self.state.apply_move(reply_mv, catalog)?;
+            let res = staged.apply_move(reply_mv, catalog)?;
             opp_reply = Some((reply_mv, res));
         }
 
-        self.step_index += 1;
-        if self.step_index >= self.lesson.steps.len() {
-            self.completed = true;
-            if matches!(self.state.phase(), MatchPhase::Finished(_)) {
-                self.trade_settlement = resolve_trade(&self.state, None, catalog).ok();
-            }
-        }
+        let next_step_index = self.step_index.saturating_add(1);
+        let lesson_completed = next_step_index >= self.lesson.steps.len();
+        let trade_settlement =
+            if lesson_completed && matches!(staged.phase(), MatchPhase::Finished(_)) {
+                resolve_trade(&staged, None, catalog).ok()
+            } else {
+                None
+            };
+
+        self.state = staged;
+        self.step_index = next_step_index;
+        self.completed = lesson_completed;
+        self.trade_settlement = trade_settlement;
 
         Ok(TutorialStepResult::Accepted {
             player_resolution,

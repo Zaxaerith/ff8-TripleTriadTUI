@@ -1023,7 +1023,9 @@ impl App {
                 } else {
                     step_prev(cur, REGION_PRESETS.len())
                 };
-                let preset = REGION_PRESETS[next];
+                let Some(preset) = REGION_PRESETS.get(next) else {
+                    return;
+                };
                 self.quick_cfg.region_preset_idx = Some(next);
                 self.quick_cfg.rules = preset.rules;
                 self.quick_cfg.trade_rule = preset.trade_rule;
@@ -1120,10 +1122,10 @@ impl App {
             .to_string(),
         };
         let preset_val = match self.quick_cfg.region_preset_idx {
-            Some(idx) => self
-                .data
-                .region_name(REGION_PRESETS[idx].id, self.locale)
-                .to_string(),
+            Some(idx) => match REGION_PRESETS.get(idx) {
+                Some(preset) => self.data.region_name(preset.id, self.locale).to_string(),
+                None => tr4(self.locale, "自定义", "自訂", "Custom", "カスタム").to_string(),
+            },
             None => tr4(
                 self.locale,
                 "自定义 Custom",
@@ -1489,19 +1491,22 @@ impl App {
             }
             InputAction::Confirm => {
                 if let Some(&cid) = level_cards.get(self.deck_card_cursor) {
+                    let slot = self.deck_slot_cursor % 5;
                     let deck = match self.deck_target_owner {
                         Owner::Player => &mut self.quick_cfg.player_deck,
                         Owner::Opponent => &mut self.quick_cfg.opponent_deck,
                     };
-                    deck[self.deck_slot_cursor % 5] = cid;
+                    deck[slot] = cid;
                     self.deck_slot_cursor = (self.deck_slot_cursor + 1) % 5;
                     self.push_toast(format!(
-                        "Slot {} ← #{} {}",
-                        if self.deck_slot_cursor == 0 {
-                            5
-                        } else {
-                            self.deck_slot_cursor
-                        },
+                        "{} #{} {}",
+                        tr4(
+                            self.locale,
+                            &format!("槽位 {} ←", slot + 1),
+                            &format!("槽位 {} ←", slot + 1),
+                            &format!("Slot {} ←", slot + 1),
+                            &format!("スロット {} ←", slot + 1),
+                        ),
                         cid,
                         self.data.card_name(cid, self.locale)
                     ));
@@ -1555,8 +1560,15 @@ impl App {
                 "赤 (2P/相手)",
             ),
         };
+        let level_cards = self.cards_in_current_level();
+        let total_cards = self.data.catalog.cards().len();
+        let card_pos = if level_cards.is_empty() {
+            0
+        } else {
+            (self.deck_card_cursor % level_cards.len()) + 1
+        };
         let hdr_title = format!(
-            "{} · {} · Lv {} (11/110)",
+            "{} · {} · Lv {} ({}/{})",
             tr4(
                 self.locale,
                 "110 卡组构筑",
@@ -1565,7 +1577,9 @@ impl App {
                 "110枚デッキ編成"
             ),
             who,
-            self.deck_level_tab
+            self.deck_level_tab,
+            card_pos,
+            total_cards
         );
         let h_inner = render_ff8_panel(frame.buffer_mut(), header, Some(&hdr_title), true, theme);
         {
@@ -1596,7 +1610,6 @@ impl App {
             body.height,
         );
 
-        let level_cards = self.cards_in_current_level();
         let l_inner = render_ff8_panel(
             frame.buffer_mut(),
             left,
@@ -2047,16 +2060,22 @@ impl App {
                 truncate_ellipsis(wt_msg, inner.width.saturating_sub(4) as usize),
                 Style::default().fg(theme.accent_alt).bg(theme.panel_bg_alt),
             );
+            let pad_none = tr4(self.locale, "未连接", "未連接", "None", "未接続");
+            let save_where = if self.storage.root_dir().is_some() || self.data_dir.is_some() {
+                tr4(self.locale, "本地", "本機", "Local", "ローカル")
+            } else {
+                tr4(self.locale, "内存", "記憶體", "Memory", "メモリ")
+            };
             let pad_info = format!(
-                "Gamepad: {}  |  Confirm: {}  Cancel: {}  |  DataDir: {}",
-                self.connected_gamepad_name.as_deref().unwrap_or("None"),
+                "{}: {}  |  {}: {}  {}: {}  |  {}: {}",
+                tr4(self.locale, "手柄", "手把", "Gamepad", "パッド"),
+                self.connected_gamepad_name.as_deref().unwrap_or(pad_none),
+                tr4(self.locale, "确认", "確認", "Confirm", "決定"),
                 glyphs.confirm(),
+                tr4(self.locale, "取消", "取消", "Cancel", "取消"),
                 glyphs.cancel(),
-                self.storage
-                    .root_dir()
-                    .or(self.data_dir.as_deref())
-                    .map(|p| p.display().to_string())
-                    .unwrap_or_else(|| "in-memory".into()),
+                tr4(self.locale, "存档", "存檔", "Saves", "セーブ"),
+                save_where,
             );
             buf.set_string(
                 inner.x + 2,

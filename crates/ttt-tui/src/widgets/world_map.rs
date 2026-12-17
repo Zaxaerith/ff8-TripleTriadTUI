@@ -81,12 +81,18 @@ pub fn render_world_map(
         "FFVIII ワールドマップ · 8地域 (♛ クイーン)",
     );
     let inner = render_ff8_panel(buf, area, Some(title), true, theme);
-    if inner.width < 16 || inner.height < 8 {
+    if inner.width < 16 || inner.height < 6 {
         return pins;
     }
 
-    // Reserve 1 bottom legend row
-    let map_h = inner.height.saturating_sub(1);
+    // Reserve 1 bottom legend row when there is room; on compact viewports (80×24) the
+    // legend yields to the map so the halfblock chart still gets its 10 rows.
+    let show_legend = inner.height >= 12;
+    let map_h = if show_legend {
+        inner.height.saturating_sub(1)
+    } else {
+        inner.height
+    };
     let map_rect = Rect::new(inner.x, inner.y, inner.width, map_h);
     let legend_y = inner.y + map_h;
 
@@ -173,6 +179,9 @@ pub fn render_world_map(
     }
 
     // Bottom legend line
+    if !show_legend {
+        return pins;
+    }
     let legend = tr4(
         locale,
         "★当前选中  ●携带规则来源  ♛卡牌女王  !异地规则将触发混合",

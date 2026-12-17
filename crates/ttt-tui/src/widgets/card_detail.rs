@@ -154,14 +154,14 @@ pub fn render_detail_sidebar(buf: &mut Buffer, area: Rect, params: &DetailPanelP
         cy += 2;
     }
 
-    // 3. Optional fair Multi-PV analysis ([X])
+    // 3. Optional fair Multi-PV analysis
     if params.multipv_enabled && cy + 2 < max_y {
         let hdr = tr4(
             params.locale,
-            "── Multi-PV 公平分析 [X] ──",
-            "── Multi-PV 公平分析 [X] ──",
-            "── Multi-PV Fair Analysis [X] ──",
-            "── Multi-PV 公平解析 [X] ──",
+            "── Multi-PV 公平分析 ──",
+            "── Multi-PV 公平分析 ──",
+            "── Multi-PV Fair Analysis ──",
+            "── Multi-PV 公平解析 ──",
         );
         buf.set_string(
             inner.x,

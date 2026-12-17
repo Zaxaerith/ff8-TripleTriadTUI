@@ -125,6 +125,10 @@ impl App {
             _ => {
                 self.ai_job = None;
                 self.multipv_job = None;
+                self.multipv_result = None;
+                self.trade_state = None;
+                self.hotseat_curtain = None;
+                self.locked_hand_slot = None;
                 if self.match_context != ActiveMatchContext::QuickMatch {
                     self.open_career_world();
                 } else {
@@ -358,10 +362,10 @@ impl App {
                 "[R] / [H] / [C] : {}",
                 tr4(
                     self.locale,
-                    "重置对局或残局 / 教学定位与残局提示 / OSC 52 复制 TTPos",
-                    "重置對局或殘局 / 教學定位與殘局提示 / OSC 52 複製 TTPos",
-                    "Reset match/puzzle / Hint or Focus / Copy TTPos via OSC 52",
-                    "リセット / ヒント・推奨フォーカス / TTPosコピー"
+                    "打开对局菜单 / 教学定位与残局提示 / OSC 52 复制 TTPos",
+                    "開啟對局選單 / 教學定位與殘局提示 / OSC 52 複製 TTPos",
+                    "Open Pause Menu / Hint or Focus / Copy TTPos via OSC 52",
+                    "ポーズメニュー / ヒント・推奨フォーカス / TTPosコピー"
                 )
             ),
             format!(
@@ -374,7 +378,8 @@ impl App {
                     "リプレイ送り / 自動再生停止 / Top-5 Multi-PV 切替"
                 )
             ),
-        ];
+        ]
+        .map(|line| glyphs.format_inline_keys(&line));
 
         let buf = frame.buffer_mut();
         for (i, line) in lines.iter().enumerate() {
@@ -507,10 +512,10 @@ impl App {
                 glyphs.confirm(),
                 tr4(
                     self.locale,
-                    "点击任意位置显示手牌",
-                    "點擊任意位置顯示手牌",
-                    "Click anywhere to reveal hand",
-                    "クリックで手札を表示"
+                    "按确认键或点击任意位置显示手牌",
+                    "按確認鍵或點擊任意位置顯示手牌",
+                    "Press Confirm or click anywhere to reveal hand",
+                    "決定キーまたはクリックで手札を表示"
                 )
             );
             draw_centered_text(

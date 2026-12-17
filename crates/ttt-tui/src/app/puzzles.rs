@@ -151,7 +151,16 @@ impl App {
                 self.puzzles.session = Some(session);
             }
             Err(err) => {
-                self.push_toast(format!("Puzzle error: {err}"));
+                self.push_toast(format!(
+                    "{} {err}",
+                    tr4(
+                        self.locale,
+                        "残局错误：",
+                        "殘局錯誤：",
+                        "Puzzle error:",
+                        "パズルエラー："
+                    )
+                ));
             }
         }
     }
@@ -290,7 +299,16 @@ impl App {
                 self.drain_puzzle_instant_anim();
             }
             Err(err) => {
-                self.push_toast(format!("Move error: {err}"));
+                self.push_toast(format!(
+                    "{} {err}",
+                    tr4(
+                        self.locale,
+                        "落子无效：",
+                        "落子無效：",
+                        "Move error:",
+                        "無効な手："
+                    )
+                ));
             }
         }
     }
@@ -589,8 +607,8 @@ impl App {
             st.profile(),
             Owner::Player,
             entry.initial_owner,
-            self.puzzles.board_cursor,
             entry.card_id,
+            self.puzzles.board_cursor,
             self.data.catalog,
         );
         let emod = element_modifier(
@@ -681,19 +699,19 @@ impl App {
         let clamped = self.puzzles.list_cursor.min(list.len().saturating_sub(1));
         self.puzzles.list_cursor = clamped;
 
-        let l_inner = render_ff8_panel(
-            frame.buffer_mut(),
-            left,
-            Some(tr4(
+        let list_title = format!(
+            "{} ({}/{})",
+            tr4(
                 self.locale,
-                "残局目录 (↑↓ 选择 · Enter 挑战 · [F] 筛选)",
-                "殘局目錄 (↑↓ 選擇 · Enter 挑戰 · [F] 篩選)",
-                "Puzzle List (Up/Dn · Enter Play · [F] Filter)",
-                "問題リスト (↑↓選択 · Enter挑戦 · [F]絞込)",
-            )),
-            true,
-            theme,
+                "残局目录",
+                "殘局目錄",
+                "Puzzle List",
+                "問題リスト",
+            ),
+            if list.is_empty() { 0 } else { clamped + 1 },
+            list.len(),
         );
+        let l_inner = render_ff8_panel(frame.buffer_mut(), left, Some(&list_title), true, theme);
 
         let buf = frame.buffer_mut();
         let max_rows = l_inner.height as usize;

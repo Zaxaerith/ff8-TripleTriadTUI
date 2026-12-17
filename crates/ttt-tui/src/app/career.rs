@@ -10,7 +10,7 @@ use crate::data::{
     rule_flag_label, trade_rule_label, trial_display_name,
 };
 use crate::widgets::{
-    binder::render_binder_screen,
+    binder::{BinderFilter, render_binder_screen},
     button_bar::{ButtonOrientation, ButtonSpec, render_button_bar, step_next, step_prev},
     draw_centered_text, render_ff8_panel, tr4, truncate_ellipsis,
     world_map::render_world_map,
@@ -437,7 +437,16 @@ impl App {
         ) {
             Ok(s) => s,
             Err(err) => {
-                self.push_toast(format!("Career match error: {err}"));
+                self.push_toast(format!(
+                    "{}: {err}",
+                    tr4(
+                        self.locale,
+                        "生涯对局错误",
+                        "生涯對局錯誤",
+                        "Career match error",
+                        "キャリア対戦エラー"
+                    )
+                ));
                 return;
             }
         };
@@ -458,8 +467,22 @@ impl App {
             ..MatchConfig::default()
         };
 
-        let state = MatchState::new(cfg, setup.player_hand, setup.opponent_hand)
-            .expect("valid career match setup must construct MatchState");
+        let state = match MatchState::new(cfg, setup.player_hand, setup.opponent_hand) {
+            Ok(state) => state,
+            Err(err) => {
+                self.push_toast(format!(
+                    "{}: {err}",
+                    tr4(
+                        self.locale,
+                        "对局初始化失败",
+                        "對局初始化失敗",
+                        "Match setup failed",
+                        "対戦初期化失敗"
+                    )
+                ));
+                return;
+            }
+        };
         let npc_label = self.data.npc_name(npc_id, self.locale).to_string();
         let region_label = self
             .data
@@ -549,8 +572,22 @@ impl App {
             ..MatchConfig::default()
         };
 
-        let state = MatchState::new(cfg, player_hand, opponent_hand)
-            .expect("valid trial setup must construct MatchState");
+        let state = match MatchState::new(cfg, player_hand, opponent_hand) {
+            Ok(state) => state,
+            Err(err) => {
+                self.push_toast(format!(
+                    "{}: {err}",
+                    tr4(
+                        self.locale,
+                        "试炼初始化失败",
+                        "試煉初始化失敗",
+                        "Trial setup failed",
+                        "試練初期化失敗"
+                    )
+                ));
+                return;
+            }
+        };
         let label = trial_display_name(trial_id, self.locale).to_string();
         self.launch_match_state(
             state,
@@ -590,7 +627,7 @@ impl App {
                 }
                 let mut rng =
                     Mulberry32::new(self.match_seed_counter.wrapping_mul(31).wrapping_add(7));
-                if let Ok(report) = self.career.apply_match_result(
+                match self.career.apply_match_result(
                     &npc_id,
                     outcome,
                     settlement,
@@ -598,24 +635,40 @@ impl App {
                     self.data.world,
                     &mut rng,
                 ) {
-                    self.save_career_quietly();
-                    let title = format!(
-                        "{} · {}",
-                        tr4(
-                            self.locale,
-                            "职业生涯战报",
-                            "職業生涯戰報",
-                            "Career Match Report",
-                            "キャリア戦績報告"
-                        ),
-                        self.data.npc_name(&npc_id, self.locale),
-                    );
-                    self.modal = ActiveModal::CareerReport(Box::new(CareerReportView {
-                        title,
-                        report: Some(report),
-                        trial_rewards: Vec::new(),
-                        trial_won: outcome == MatchOutcome::Win(Owner::Player),
-                    }));
+                    Ok(report) => {
+                        self.save_career_quietly();
+                        let title = format!(
+                            "{} · {}",
+                            tr4(
+                                self.locale,
+                                "职业生涯战报",
+                                "職業生涯戰報",
+                                "Career Match Report",
+                                "キャリア戦績報告"
+                            ),
+                            self.data.npc_name(&npc_id, self.locale),
+                        );
+                        self.modal = ActiveModal::CareerReport(Box::new(CareerReportView {
+                            title,
+                            report: Some(report),
+                            trial_rewards: Vec::new(),
+                            trial_won: outcome == MatchOutcome::Win(Owner::Player),
+                        }));
+                    }
+                    Err(err) => {
+                        self.save_career_quietly();
+                        self.push_toast(format!(
+                            "{} · {}: {err}",
+                            tr4(
+                                self.locale,
+                                "生涯战报结算失败",
+                                "生涯戰報結算失敗",
+                                "Career report failed",
+                                "戦績報告に失敗"
+                            ),
+                            self.data.npc_name(&npc_id, self.locale),
+                        ));
+                    }
                 }
             }
             ActiveMatchContext::CareerTrial { trial_id, .. } => {
@@ -627,10 +680,26 @@ impl App {
                 }
                 let won = outcome == MatchOutcome::Win(Owner::Player);
                 let mut rewards = Vec::new();
-                if won && let Ok(granted) = self.career.complete_trial(&trial_id, self.data.world) {
-                    rewards = granted;
+                let mut trial_error = None;
+                if won {
+                    match self.career.complete_trial(&trial_id, self.data.world) {
+                        Ok(granted) => rewards = granted,
+                        Err(err) => trial_error = Some(err),
+                    }
                 }
                 self.save_career_quietly();
+                if let Some(err) = trial_error {
+                    self.push_toast(format!(
+                        "{}: {err}",
+                        tr4(
+                            self.locale,
+                            "试炼奖励发放失败",
+                            "試煉獎勵發放失敗",
+                            "Trial reward failed",
+                            "試練報酬の付与に失敗"
+                        )
+                    ));
+                }
                 let title = format!(
                     "{} · {}",
                     tr4(
@@ -750,11 +819,16 @@ impl App {
         let right_col = Rect::new(body.x + left_w, body.y, right_w, body.height);
 
         // Use a crisp 2-column × 4-row region grid (6 rows total) so the HD sea chart gets max height!
-        let use_two_col_regions = left_col.width >= 44 && left_col.height >= 16;
+        // At 80×24 the left column is 40 wide, so the 2-column gate must sit at 36 — otherwise the
+        // 1×8 strip needs 10 rows and Esthar (row 7) silently falls off the panel and its hit rect.
+        let use_two_col_regions = left_col.width >= 36 && left_col.height >= 12;
         let reg_list_h = if use_two_col_regions {
             6u16.min(left_col.height / 3)
         } else {
-            10u16.min(left_col.height / 2)
+            10u16
+                .min(left_col.height.saturating_sub(4))
+                .max(3)
+                .min(left_col.height)
         };
         let map_rect = Rect::new(
             left_col.x,
@@ -932,8 +1006,11 @@ impl App {
             }
 
             // Right Middle: NPC / Trial List
+            let clamped = self
+                .career_entry_cursor
+                .min(entries.len().saturating_sub(1));
             let list_title = format!(
-                "{} ({})",
+                "{} ({}/{})",
                 tr4(
                     self.locale,
                     "可挑战牌手与试炼",
@@ -941,13 +1018,11 @@ impl App {
                     "Challengers & Trials",
                     "対戦相手・試練"
                 ),
+                if entries.is_empty() { 0 } else { clamped + 1 },
                 entries.len()
             );
             let nl_inner = render_ff8_panel(buf, npc_list_rect, Some(&list_title), true, theme);
             let max_rows = nl_inner.height as usize;
-            let clamped = self
-                .career_entry_cursor
-                .min(entries.len().saturating_sub(1));
             let scroll = if clamped >= max_rows {
                 clamped + 1 - max_rows
             } else {
@@ -1040,6 +1115,51 @@ impl App {
 
         // 3. Bottom ButtonBar (zero fake buttons!)
         let reset_enabled = region == RegionId::Balamb;
+        // Device-aware footer labels: the binder shortcut is the rebindable `InspectBoard`
+        // action (Tab / gamepad West), while B/D/F/R are keyboard-only hotkeys — gamepad legends
+        // must not advertise keys the pad cannot press.
+        let kb_only = |key: &str, label: String| -> String {
+            if glyphs.is_gamepad() {
+                label
+            } else {
+                format!("{label} [{key}]")
+            }
+        };
+        let binder_tok = glyphs.inspect().to_string();
+        let binder_label = format!(
+            "{} {}",
+            tr4(
+                self.locale,
+                "110卡收藏册",
+                "110卡收藏冊",
+                "110 Binder",
+                "コレクション"
+            ),
+            if glyphs.is_gamepad() {
+                binder_tok
+            } else {
+                "[Tab]".to_string()
+            }
+        );
+        let dossier_label = kb_only(
+            "D",
+            tr4(self.locale, "生涯情报", "生涯情報", "Dossier", "戦績情報").to_string(),
+        );
+        let filter_label = kb_only(
+            "F",
+            tr4(self.locale, "切换筛选", "切換篩選", "Filter", "絞込").to_string(),
+        );
+        let reset_label = kb_only(
+            "R",
+            tr4(
+                self.locale,
+                "巴拉姆洗牌",
+                "巴拉姆洗牌",
+                "Reset Balamb",
+                "バラム初期化",
+            )
+            .to_string(),
+        );
         let specs = [
             ButtonSpec::new(
                 tr4(
@@ -1051,47 +1171,10 @@ impl App {
                 ),
                 theme.positive,
             ),
-            ButtonSpec::new(
-                tr4(
-                    self.locale,
-                    "[B] 110卡收藏册",
-                    "[B] 110卡收藏冊",
-                    "[B] 110 Binder",
-                    "[B] コレクション",
-                ),
-                theme.accent,
-            ),
-            ButtonSpec::new(
-                tr4(
-                    self.locale,
-                    "[D] 生涯情报",
-                    "[D] 生涯情報",
-                    "[D] Dossier",
-                    "[D] 戦績情報",
-                ),
-                theme.accent_alt,
-            ),
-            ButtonSpec::new(
-                tr4(
-                    self.locale,
-                    "[F] 切换筛选",
-                    "[F] 切換篩選",
-                    "[F] Filter",
-                    "[F] 絞込",
-                ),
-                theme.warning,
-            ),
-            ButtonSpec::new(
-                tr4(
-                    self.locale,
-                    "[R] 巴拉姆洗牌",
-                    "[R] 巴拉姆洗牌",
-                    "[R] Reset Balamb",
-                    "[R] バラム初期化",
-                ),
-                theme.player_blue,
-            )
-            .enabled(reset_enabled),
+            ButtonSpec::new(&binder_label, theme.accent),
+            ButtonSpec::new(&dossier_label, theme.accent_alt),
+            ButtonSpec::new(&filter_label, theme.warning),
+            ButtonSpec::new(&reset_label, theme.player_blue).enabled(reset_enabled),
             ButtonSpec::new(
                 tr4(
                     self.locale,
@@ -1343,6 +1426,11 @@ impl App {
 
         match action {
             InputAction::PrevTab | InputAction::MoveLeft => {
+                // Level tabs are level-scoped: stepping them leaves the level-agnostic
+                // `RareOnly` filter instead of silently doing nothing.
+                if self.binder.filter == BinderFilter::RareOnly {
+                    self.binder.filter = BinderFilter::All;
+                }
                 self.binder.level_tab = if self.binder.level_tab <= 1 {
                     10
                 } else {
@@ -1351,6 +1439,9 @@ impl App {
                 self.binder.card_cursor = 0;
             }
             InputAction::NextTab | InputAction::MoveRight => {
+                if self.binder.filter == BinderFilter::RareOnly {
+                    self.binder.filter = BinderFilter::All;
+                }
                 self.binder.level_tab = if self.binder.level_tab >= 10 {
                     1
                 } else {
@@ -2110,7 +2201,7 @@ impl App {
             }
             if let Some(reg) = rep.trade_economy_event.degenerated_region {
                 lines.push(format!(
-                    "◆ {}: {} → One",
+                    "◆ {}: {} → {}",
                     tr4(
                         self.locale,
                         "交易规则退化",
@@ -2119,6 +2210,7 @@ impl App {
                         "トレード規約退化"
                     ),
                     self.data.region_name(reg, self.locale),
+                    trade_rule_label(TradeRule::One, self.locale),
                 ));
             }
             if let Some(dest) = rep.queen_moved_to {

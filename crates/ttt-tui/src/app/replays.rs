@@ -199,7 +199,16 @@ impl App {
                 }
             }
             Err(err) => {
-                self.push_toast(format!("Replay load error: {err}"));
+                self.push_toast(format!(
+                    "{} {err}",
+                    tr4(
+                        self.locale,
+                        "录像加载失败：",
+                        "錄像載入失敗：",
+                        "Replay load error:",
+                        "リプレイ読込エラー："
+                    )
+                ));
             }
         }
     }
@@ -436,19 +445,24 @@ impl App {
             body.height,
         );
 
-        let l_inner = render_ff8_panel(
-            frame.buffer_mut(),
-            left,
-            Some(tr4(
+        let replay_count = self.replays.entries.len();
+        let list_title = format!(
+            "{} ({}/{})",
+            tr4(
                 self.locale,
-                "最近对局录像 (最新在前 · Enter 播放)",
-                "最近對局錄像 (最新在前 · Enter 播放)",
-                "Saved Replays (Newest First · Enter Watch)",
-                "保存済リプレイ (新着順 · Enter再生)",
-            )),
-            true,
-            theme,
+                "最近对局录像 (最新在前)",
+                "最近對局錄像 (最新在前)",
+                "Saved Replays (Newest First)",
+                "保存済リプレイ (新着順)",
+            ),
+            if replay_count == 0 {
+                0
+            } else {
+                self.replays.list_cursor.min(replay_count - 1) + 1
+            },
+            replay_count,
         );
+        let l_inner = render_ff8_panel(frame.buffer_mut(), left, Some(&list_title), true, theme);
 
         let buf = frame.buffer_mut();
         if self.replays.entries.is_empty() {

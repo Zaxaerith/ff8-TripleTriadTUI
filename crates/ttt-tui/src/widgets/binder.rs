@@ -197,15 +197,17 @@ pub fn render_binder_screen(
             }
         }
         if h_inner.height >= 2 {
-            let sub = toast.unwrap_or_else(|| {
-                tr4(
-                    locale,
-                    "←→/LB RB 切换等级页签 · ↑↓ 选卡 · Enter/Space 编入生涯卡组 · [B] 蓝/红翻面",
-                    "←→/LB RB 切換等級頁籤 · ↑↓ 選卡 · Enter/Space 編入生涯卡組 · [B] 藍/紅翻面",
-                    "Lt/Rt Level Tab · Up/Dn Card · Enter/Space Equip to Career Deck · [B] Flip Blue/Red",
-                    "←→ Lv切替 · ↑↓ 選択 · Enter/Space キャリアデッキ編成 · [B] 青/赤反転",
-                )
-            });
+            // No baked key hints here: the footer ButtonBar below is the single source of
+            // device-aware prompts (keyboard vs Xbox / PS / Switch).
+            let fallback = format!(
+                "{} Lv{} · {}: {} · {}/110",
+                tr4(locale, "等级", "等級", "Level", "レベル"),
+                state.level_tab,
+                tr4(locale, "筛选", "篩選", "Filter", "絞込"),
+                state.filter.label(locale),
+                total_owned,
+            );
+            let sub = toast.unwrap_or(fallback.as_str());
             buf.set_string(
                 h_inner.x,
                 h_inner.y + 1,
@@ -236,9 +238,15 @@ pub fn render_binder_screen(
 
     {
         let buf = frame.buffer_mut();
+        let list_cursor = state.card_cursor.min(visible.len().saturating_sub(1));
+        let counter = if visible.is_empty() {
+            "0/0".to_string()
+        } else {
+            format!("{}/{}", list_cursor + 1, visible.len())
+        };
         let list_title = if state.filter == BinderFilter::RareOnly {
             format!(
-                "{} ({})",
+                "{} ({counter})",
                 tr4(
                     locale,
                     "全部稀有与特殊卡",
@@ -246,20 +254,19 @@ pub fn render_binder_screen(
                     "All Rare & Special Cards",
                     "全レア・特殊カード"
                 ),
-                visible.len()
             )
         } else {
-            format!("Lv {} ({})", state.level_tab, visible.len())
+            format!("Lv {} ({counter})", state.level_tab)
         };
         let l_inner = render_ff8_panel(buf, left_rect, Some(&list_title), true, theme);
 
         if visible.is_empty() {
             let empty = tr4(
                 locale,
-                "(当前筛选条件下无匹配卡牌，按 [F] 切换筛选)",
-                "(目前篩選條件下無符合卡牌，按 [F] 切換篩選)",
-                "(No cards match this filter — press [F] to switch)",
-                "(該当カードなし — [F]でフィルタ切替)",
+                "(当前筛选条件下无匹配卡牌)",
+                "(目前篩選條件下無符合卡牌)",
+                "(No cards match this filter)",
+                "(該当カードなし)",
             );
             buf.set_string(
                 l_inner.x,

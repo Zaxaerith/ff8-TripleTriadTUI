@@ -609,17 +609,17 @@ impl App {
             return;
         }
 
+        if !matches!(self.modal, ActiveModal::None) {
+            self.handle_modal_key(key);
+            return;
+        }
+
         if self.screen == ScreenMode::Tabletop && self.hotseat_curtain.is_some() {
             match key.code {
                 KeyCode::Enter | KeyCode::Char(' ') => self.dismiss_hotseat_curtain(),
                 KeyCode::Esc => self.modal = ActiveModal::PauseMenu { cursor: 0 },
                 _ => {}
             }
-            return;
-        }
-
-        if !matches!(self.modal, ActiveModal::None) {
-            self.handle_modal_key(key);
             return;
         }
 
@@ -760,7 +760,9 @@ impl App {
                 }
                 KeyCode::Char('r') | KeyCode::Char('R') => {
                     if self.match_context == ActiveMatchContext::QuickMatch {
-                        self.start_quick_match();
+                        // Never destroy an in-progress match on a stray keypress: open the
+                        // pause menu with "Restart Match" pre-selected so Confirm is required.
+                        self.modal = ActiveModal::PauseMenu { cursor: 3 };
                     }
                     return;
                 }
@@ -768,14 +770,15 @@ impl App {
             },
             ScreenMode::Trade => match key.code {
                 KeyCode::Char('r') | KeyCode::Char('R') => {
-                    self.rematch_current_context();
-                    return;
-                }
-                KeyCode::Char('s') | KeyCode::Char('S') => {
-                    if self.match_context == ActiveMatchContext::QuickMatch {
-                        self.screen = ScreenMode::QuickSetup;
-                    } else {
-                        self.open_career_world();
+                    // Never abandon a trade/picker on a stray keypress: open the pause menu
+                    // with "Restart Match" pre-selected (Confirm is required), and never while
+                    // the manual trade picker is still open.
+                    if self
+                        .trade_state
+                        .as_ref()
+                        .is_some_and(|t| t.manual_picker.is_none())
+                    {
+                        self.modal = ActiveModal::PauseMenu { cursor: 3 };
                     }
                     return;
                 }
@@ -799,15 +802,16 @@ impl App {
             }
             return;
         }
-        if self.screen == ScreenMode::Tabletop && self.hotseat_curtain.is_some() {
-            if self.controls.resolve_gamepad_button(btn) == Some(InputAction::Confirm) {
-                self.dismiss_hotseat_curtain();
-            }
-            return;
-        }
         if let Some(action) = self.controls.resolve_gamepad_button(btn) {
             if !matches!(self.modal, ActiveModal::None) {
                 self.handle_modal_action(action);
+            } else if self.screen == ScreenMode::Tabletop && self.hotseat_curtain.is_some() {
+                match action {
+                    InputAction::Confirm => self.dismiss_hotseat_curtain(),
+                    InputAction::Cancel => self.modal = ActiveModal::PauseMenu { cursor: 0 },
+                    InputAction::Help => self.dispatch_action(action),
+                    _ => {}
+                }
             } else {
                 self.dispatch_action(action);
             }
@@ -895,8 +899,18 @@ impl App {
         let sum = self.sprites.reload();
         self.gallery_stage.sprites.reload();
         self.push_toast(format!(
-            "Reloaded {} .px3 (disk:{}, ovr:{}, err:{})",
-            sum.total_count, sum.disk_loaded_count, sum.override_loaded_count, sum.disk_errors
+            "{} {} · disk {} / ovr {} / err {}",
+            tr4(
+                self.locale,
+                "已热重载资产",
+                "已熱重載資產",
+                "Hot-reloaded assets",
+                "アセット再読込"
+            ),
+            sum.total_count,
+            sum.disk_loaded_count,
+            sum.override_loaded_count,
+            sum.disk_errors
         ));
     }
 
@@ -914,6 +928,10 @@ impl App {
     }
 
     pub fn render(&mut self, frame: &mut Frame) {
+        // Clear stale hit rects from whatever screen rendered last: the Gallery owns its own
+        // hit registry inside `PreviewStageApp`, so `UiHitMap` must not keep the previous
+        // screen's clickable regions alive while the gallery is on screen.
+        self.hits = UiHitMap::default();
         if self.screen == ScreenMode::Gallery {
             self.gallery_stage.render(frame);
             return;
@@ -922,8 +940,6 @@ impl App {
         let area = frame.area();
         let theme = self.theme_id.palette();
         let bp = LayoutBreakpoint::classify(area.width, area.height);
-
-        self.hits = UiHitMap::default();
 
         {
             let buf = frame.buffer_mut();
@@ -1114,6 +1130,90 @@ mod tests {
     }
 
     #[test]
+    fn trade_hotkeys_never_escape_the_picker_or_bypass_finalize() {
+        let mut app = App::new_in_memory(Some(Locale::En), Some(ThemeId::FF8Classic));
+        app.controls.anim_speed = crate::input::AnimSpeed::Instant;
+        app.quick_cfg.mode = MatchMode::Local2P;
+        app.quick_cfg.rules = RuleFlags(RuleFlags::OPEN);
+        app.quick_cfg.trade_rule = TradeRule::One;
+        app.quick_cfg.player_deck = [109, 108, 107, 106, 105];
+        app.quick_cfg.opponent_deck = [0, 1, 2, 3, 4];
+        app.start_quick_match();
+
+        for cell in 0..9u8 {
+            app.hand_cursor = 0;
+            app.lock_selected_card();
+            app.board_cursor = cell;
+            app.try_place_locked_card_at_cursor();
+        }
+        assert_eq!(app.screen, ScreenMode::Trade);
+        assert!(app.trade_state.as_ref().unwrap().manual_picker.is_some());
+        let _ = Terminal::new(TestBackend::new(120, 40))
+            .unwrap()
+            .draw(|f| app.render(f));
+
+        // `S` (WASD MoveDown) must not quit the trade screen; `R` must not rematch mid-pick.
+        app.on_key(KeyEvent::new(KeyCode::Char('s'), KeyModifiers::NONE));
+        assert_eq!(app.screen, ScreenMode::Trade);
+        app.on_key(KeyEvent::new(KeyCode::Char('r'), KeyModifiers::NONE));
+        assert_eq!(app.screen, ScreenMode::Trade);
+        assert!(matches!(app.modal, ActiveModal::None));
+        assert!(app.trade_state.as_ref().unwrap().manual_picker.is_some());
+
+        // Finish the pick, then `R` opens the Pause Menu instead of instant rematch.
+        app.dispatch_action(InputAction::Confirm);
+        assert!(app.trade_state.as_ref().unwrap().manual_picker.is_none());
+        app.on_key(KeyEvent::new(KeyCode::Char('r'), KeyModifiers::NONE));
+        assert!(matches!(app.modal, ActiveModal::PauseMenu { cursor: 3 }));
+        app.on_key(KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE));
+        assert!(matches!(app.modal, ActiveModal::None));
+        assert_eq!(app.screen, ScreenMode::Trade);
+
+        // `Esc` exits through the canonical path (quick match -> Hub).
+        app.on_key(KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE));
+        assert_eq!(app.screen, ScreenMode::Hub);
+    }
+
+    #[test]
+    fn hotseat_curtain_pause_menu_keeps_working_and_esc_returns_to_curtain() {
+        let mut app = App::new_in_memory(Some(Locale::En), Some(ThemeId::FF8Classic));
+        app.controls.anim_speed = crate::input::AnimSpeed::Instant;
+        app.quick_cfg.mode = MatchMode::Local2P;
+        app.quick_cfg.rules = RuleFlags::empty();
+        app.start_quick_match();
+        assert!(app.hotseat_curtain.is_some());
+
+        // Esc opens the Pause Menu; keys must then reach the modal (not the curtain).
+        app.on_key(KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE));
+        assert!(matches!(app.modal, ActiveModal::PauseMenu { cursor: 0 }));
+        app.on_key(KeyEvent::new(KeyCode::Down, KeyModifiers::NONE));
+        assert!(matches!(app.modal, ActiveModal::PauseMenu { cursor: 1 }));
+        app.on_key(KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE));
+        assert!(matches!(app.modal, ActiveModal::None));
+        assert!(app.hotseat_curtain.is_some());
+
+        // Mouse clicks on the modal must not fall through to the curtain.
+        app.on_key(KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE));
+        let _ = Terminal::new(TestBackend::new(120, 40))
+            .unwrap()
+            .draw(|f| app.render(f));
+        assert!(!app.hits.modal_button_rects.is_empty());
+        let resume = app.hits.modal_button_rects[0];
+        app.on_mouse(crossterm::event::MouseEvent {
+            kind: crossterm::event::MouseEventKind::Down(crossterm::event::MouseButton::Left),
+            column: resume.x,
+            row: resume.y,
+            modifiers: KeyModifiers::NONE,
+        });
+        assert!(matches!(app.modal, ActiveModal::None));
+        assert!(app.hotseat_curtain.is_some());
+
+        // Confirm finally dismisses the curtain.
+        app.on_key(KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE));
+        assert!(app.hotseat_curtain.is_none());
+    }
+
+    #[test]
     fn career_world_navigation_filtering_and_rule_mix_refusal_flow() {
         let mut app = App::new_in_memory(Some(Locale::ZhHans), Some(ThemeId::FF8Classic));
         app.open_career_world();
@@ -1222,6 +1322,51 @@ mod tests {
         assert_eq!(app.career.wins + app.career.losses + app.career.draws, 1);
         assert!(app.storage.has_career_save());
         assert_eq!(app.storage.replay_count(), 1);
+
+        let _ = std::fs::remove_dir_all(&temp_dir);
+    }
+
+    #[test]
+    fn career_trade_cancel_still_settles_pending_picker_and_applies_result() {
+        let nanos = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let temp_dir = std::env::temp_dir().join(format!("ttt_career_trade_cancel_{nanos}"));
+        std::fs::create_dir_all(&temp_dir).unwrap();
+
+        let mut app = App::new(
+            None,
+            Some(temp_dir.clone()),
+            Some(Locale::En),
+            Some(ThemeId::FF8Classic),
+            None,
+        );
+        app.controls.anim_speed = crate::input::AnimSpeed::Instant;
+        app.open_career_world();
+        let entries = app.current_career_entries();
+        let CareerEntry::Npc(npc) = entries[0].clone() else {
+            panic!("expected Balamb NPC");
+        };
+        app.start_career_npc_match(&npc, false);
+        for cell in 0..9u8 {
+            if app.screen != ScreenMode::Tabletop {
+                break;
+            }
+            app.commit_move_and_animate(ttt_core::MoveAction { hand_slot: 0, cell }, Some("Test"));
+        }
+        assert_eq!(app.screen, ScreenMode::Trade);
+        let _ = Terminal::new(TestBackend::new(120, 40))
+            .unwrap()
+            .draw(|f| app.render(f));
+
+        // Leaving the picker with Esc must still settle the hand and record the career result.
+        app.dispatch_action(InputAction::Cancel);
+        assert_eq!(app.career.wins + app.career.losses + app.career.draws, 1);
+        assert!(app.storage.has_career_save());
+        assert_eq!(app.storage.replay_count(), 1);
+        assert!(matches!(app.modal, ActiveModal::CareerReport(_)));
+        assert_eq!(app.screen, ScreenMode::CareerWorld);
 
         let _ = std::fs::remove_dir_all(&temp_dir);
     }
