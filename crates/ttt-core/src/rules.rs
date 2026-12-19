@@ -612,7 +612,7 @@ pub fn resolve_trade(
         }
     };
 
-    if state.no_claim() || state.trade_rule() == TradeRule::None {
+    if state.no_claim() || state.is_agreed_draw() || state.trade_rule() == TradeRule::None {
         return Ok(TradeSettlement {
             rule: state.trade_rule(),
             no_claim: state.no_claim(),

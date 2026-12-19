@@ -328,10 +328,10 @@ static ACHIEVEMENTS: [AchievementDef; ACHIEVEMENT_COUNT] = [
     AchievementDef {
         id: AchievementId::FirstSame,
         tier: AchievementTier::Bronze,
-        name: LocalizedText::new("同数初鸣", "同數初鳴", "Same Unlocked", "セイム初発動"),
+        name: LocalizedText::new("相同初鸣", "相同初鳴", "Same Unlocked", "セイム初発動"),
         condition: LocalizedText::new(
-            "首次触发 Same（同数）规则。",
-            "首次觸發 Same（同數）規則。",
+            "首次通过相同的边点数触发特殊翻牌。",
+            "首次透過相同的邊點數觸發特殊翻牌。",
             "Trigger the Same rule for the first time.",
             "セイムの効果を初めて発動させる。",
         ),
@@ -352,8 +352,8 @@ static ACHIEVEMENTS: [AchievementDef; ACHIEVEMENT_COUNT] = [
         tier: AchievementTier::Silver,
         name: LocalizedText::new("边墙共鸣", "邊牆共鳴", "Wall Resonance", "ウォール共鳴"),
         condition: LocalizedText::new(
-            "首次触发 Same Wall（同数墙）规则。",
-            "首次觸發 Same Wall（同數牆）規則。",
+            "首次借助棋盘边墙的 A 点数触发特殊翻牌。",
+            "首次借助棋盤邊牆的 A 點數觸發特殊翻牌。",
             "Trigger the Same Wall rule for the first time.",
             "セイムウォールの効果を初めて発動させる。",
         ),

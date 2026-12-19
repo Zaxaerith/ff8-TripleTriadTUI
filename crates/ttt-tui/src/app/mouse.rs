@@ -45,7 +45,12 @@ impl App {
                     }
                     ActiveModal::RuleMixPrompt { npc_id, region, .. } => {
                         if let Some(idx) = hover_index(&self.hits.modal_button_rects, pos) {
-                            self.activate_rule_mix_choice(npc_id, region, idx);
+                            self.modal = ActiveModal::RuleMixPrompt {
+                                npc_id,
+                                region,
+                                cursor: idx,
+                            };
+                            self.handle_modal_action(InputAction::Confirm);
                         }
                     }
                     ActiveModal::ConfirmResetCareer { .. } => {
@@ -85,6 +90,10 @@ impl App {
             ScreenMode::CareerWorld => self.mouse_career_world(mouse.kind, pos),
             ScreenMode::CareerBinder => self.mouse_career_binder(mouse.kind, pos),
             ScreenMode::CareerDossier => self.mouse_career_dossier(mouse.kind, pos),
+            ScreenMode::Tournament | ScreenMode::Chronicle => self.mouse_wave10(mouse.kind, pos),
+            ScreenMode::Draft | ScreenMode::Exchange | ScreenMode::Workshop => {
+                self.mouse_wave8(mouse.kind, pos)
+            }
             ScreenMode::Tutorial => self.mouse_tutorial(mouse.kind, pos),
             ScreenMode::Puzzles => self.mouse_puzzles(mouse.kind, pos),
             ScreenMode::Replays => self.mouse_replays(mouse.kind, pos),
@@ -94,6 +103,85 @@ impl App {
             ScreenMode::Trade => self.mouse_trade(mouse.kind, pos),
             ScreenMode::Settings => self.mouse_settings(mouse.kind, pos),
             ScreenMode::Gallery => {}
+        }
+    }
+
+    fn mouse_wave10(&mut self, kind: MouseEventKind, pos: Position) {
+        match kind {
+            MouseEventKind::Moved | MouseEventKind::Down(MouseButton::Left) => {
+                let click = matches!(kind, MouseEventKind::Down(MouseButton::Left));
+                if let Some(index) = hover_index(&self.hits.list_rows, pos) {
+                    if self.screen == ScreenMode::Tournament {
+                        self.tournament.cursor = index;
+                        if click {
+                            self.dispatch_action(InputAction::Confirm);
+                        }
+                    } else {
+                        self.chronicle_ui.cursor = index;
+                    }
+                } else if click {
+                    if self.screen == ScreenMode::Chronicle
+                        && let Some(tab) = hover_index(&self.hits.tab_rects, pos)
+                    {
+                        self.chronicle_tab(tab == 1);
+                        return;
+                    }
+                    if let Some(index) = hover_index(&self.hits.button_rects, pos) {
+                        match (self.screen, index) {
+                            (ScreenMode::Tournament, 0) => {
+                                self.dispatch_action(InputAction::Confirm)
+                            }
+                            (ScreenMode::Tournament, 2) => {
+                                self.dispatch_action(InputAction::PrevTab)
+                            }
+                            (ScreenMode::Tournament, 3) => {
+                                self.dispatch_action(InputAction::NextTab)
+                            }
+                            (ScreenMode::Tournament, 1) | (ScreenMode::Chronicle, 0) => {
+                                self.dispatch_action(InputAction::Cancel)
+                            }
+                            (ScreenMode::Chronicle, 1) if !self.chronicle_ui.timeline => {
+                                self.dispatch_action(InputAction::Confirm)
+                            }
+                            _ => {}
+                        }
+                    }
+                }
+            }
+            MouseEventKind::Down(MouseButton::Right) => self.dispatch_action(InputAction::Cancel),
+            MouseEventKind::ScrollUp => self.dispatch_action(InputAction::MoveUp),
+            MouseEventKind::ScrollDown => self.dispatch_action(InputAction::MoveDown),
+            _ => {}
+        }
+    }
+
+    fn mouse_wave8(&mut self, kind: MouseEventKind, pos: Position) {
+        match kind {
+            MouseEventKind::Down(MouseButton::Left) => {
+                if let Some(idx) = hover_index(&self.hits.list_rows, pos) {
+                    match self.screen {
+                        ScreenMode::Draft => self.draft.cursor = idx,
+                        ScreenMode::Exchange => self.exchange.cursor = idx,
+                        ScreenMode::Workshop => self.workshop.cursor = idx,
+                        _ => unreachable!(),
+                    }
+                    self.dispatch_action(InputAction::Confirm);
+                } else if let Some(idx) = hover_index(&self.hits.button_rects, pos) {
+                    if self.screen == ScreenMode::Workshop {
+                        self.activate_workshop_footer(idx);
+                    } else {
+                        self.dispatch_action(if idx == 0 {
+                            InputAction::Confirm
+                        } else {
+                            InputAction::Cancel
+                        });
+                    }
+                }
+            }
+            MouseEventKind::Down(MouseButton::Right) => self.dispatch_action(InputAction::Cancel),
+            MouseEventKind::ScrollUp => self.dispatch_action(InputAction::MoveUp),
+            MouseEventKind::ScrollDown => self.dispatch_action(InputAction::MoveDown),
+            _ => {}
         }
     }
 
@@ -217,6 +305,27 @@ impl App {
     }
 
     fn mouse_tabletop(&mut self, kind: MouseEventKind, pos: Position) {
+        if matches!(kind, MouseEventKind::Down(MouseButton::Left))
+            && self.can_offer_agreed_draw()
+            && hover_index(&self.hits.button_rects, pos) == Some(5)
+        {
+            self.dispatch_action(InputAction::AgreeDraw);
+            return;
+        }
+        if self.practice_allowed()
+            && matches!(kind, MouseEventKind::Down(MouseButton::Left))
+            && let Some(index) = hover_index(&self.hits.button_rects, pos)
+        {
+            let start = 5 + usize::from(self.can_offer_agreed_draw());
+            if index == start || index == start + 1 {
+                self.dispatch_action(if index == start {
+                    InputAction::TogglePracticePreview
+                } else {
+                    InputAction::TogglePracticeEval
+                });
+                return;
+            }
+        }
         if self.presenter.is_blocking() {
             if matches!(kind, MouseEventKind::Down(MouseButton::Left))
                 && let Some(cmd) = self.presenter.skip_current()
@@ -245,7 +354,8 @@ impl App {
                         1 => self.dispatch_action(InputAction::ToggleRenderMode),
                         2 => self.toggle_multipv(),
                         3 => self.dispatch_action(InputAction::Help),
-                        _ => self.modal = ActiveModal::PauseMenu { cursor: 0 },
+                        4 => self.modal = ActiveModal::PauseMenu { cursor: 0 },
+                        _ => {}
                     }
                     return;
                 }
@@ -342,11 +452,11 @@ impl App {
             MouseEventKind::Down(MouseButton::Left) => {
                 if let Some(idx) = hover_index(&self.hits.list_rows, pos) {
                     self.settings_cursor = idx;
-                    self.adjust_settings_row(idx, true);
+                    self.handle_settings_action(InputAction::Confirm);
                 } else if let Some(bidx) = hover_index(&self.hits.button_rects, pos) {
                     match bidx {
-                        0 => self.adjust_settings_row(self.settings_cursor, true),
-                        1 => self.hot_reload_assets(),
+                        0 => self.handle_settings_action(InputAction::Confirm),
+                        1 => self.dispatch_action(InputAction::HotReloadAssets),
                         _ => self.screen = self.prev_screen_before_settings,
                     }
                 }
@@ -354,7 +464,7 @@ impl App {
             MouseEventKind::Down(MouseButton::Right) => {
                 if let Some(idx) = hover_index(&self.hits.list_rows, pos) {
                     self.settings_cursor = idx;
-                    self.adjust_settings_row(idx, false);
+                    self.handle_settings_action(InputAction::MoveLeft);
                 } else {
                     self.screen = self.prev_screen_before_settings;
                 }
@@ -388,6 +498,7 @@ impl App {
             }
             MouseEventKind::Down(MouseButton::Left) => {
                 if let Some(ridx) = hover_index(&self.hits.world_map_pins, pos)
+                    .or_else(|| hover_index(&self.hits.world_map_labels, pos))
                     .or_else(|| hover_index(&self.hits.region_rows, pos))
                 {
                     self.career_region_idx = ridx % ttt_core::RegionId::ALL.len();
@@ -474,6 +585,7 @@ impl App {
                             self.binder.card_cursor = 0;
                         }
                         2 => self.binder.preview_owner = self.binder.preview_owner.flip(),
+                        4 => self.dispatch_action(InputAction::OpenChronicle),
                         _ => self.screen = self.prev_screen_before_binder,
                     }
                 }
@@ -491,12 +603,12 @@ impl App {
         match kind {
             MouseEventKind::Down(MouseButton::Left) => {
                 if let Some(tidx) = hover_index(&self.hits.tab_rects, pos) {
-                    self.dossier_tab = tidx % 2;
+                    self.dossier_tab = tidx;
                     return;
                 }
                 if let Some(bidx) = hover_index(&self.hits.button_rects, pos) {
                     match bidx {
-                        0 => self.dossier_tab = (self.dossier_tab + 1) % 2,
+                        0 => self.handle_dossier_action(InputAction::NextTab),
                         _ => self.screen = ScreenMode::CareerWorld,
                     }
                 }
@@ -789,6 +901,13 @@ impl App {
             }
             replays::ReplayView::Watch => match kind {
                 MouseEventKind::Down(MouseButton::Left) => {
+                    if self.replays.coach_show
+                        && let Some(ply) = hover_index(&self.hits.list_rows, pos)
+                        && let Some(snap) = self.replays.snapshots.get(self.replays.step_cursor)
+                    {
+                        self.jump_coach_ply(snap.round_index, ply);
+                        return;
+                    }
                     if let Some(bidx) = hover_index(&self.hits.button_rects, pos) {
                         self.activate_replay_watch_footer(bidx);
                     }

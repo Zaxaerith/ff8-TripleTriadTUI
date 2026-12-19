@@ -1034,7 +1034,7 @@
       "ai_tier": "seed",
       "role_tag": "queen",
       "unlock_condition": null,
-      "notes": "Starts at Balamb Station; roams all 8 regions whenever winning/losing a rare card; drives 5-step creation quest & trade rule economy."
+      "notes": "Starts at Balamb Town station; roams 8 regions after rare-card wins or losses; drives 5-step card creation and trade rules."
     },
     {
       "id": "balamb_conductor",

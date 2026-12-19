@@ -23,7 +23,7 @@ use ratatui::{
 use ttt_ai::AiDifficulty;
 
 const SETUP_ROW_COUNT: usize = 12;
-const SETTINGS_ROW_COUNT: usize = 8;
+const SETTINGS_ROW_COUNT: usize = 11;
 
 impl App {
     // -----------------------------------------------------------------------
@@ -436,8 +436,8 @@ impl App {
 
     pub(super) fn hub_items_count(&self) -> usize {
         match self.hub_category {
-            HubCategory::CareerWorld => 5,
-            HubCategory::FreeAndQuick => 5,
+            HubCategory::CareerWorld => 9,
+            HubCategory::FreeAndQuick => 6,
             HubCategory::GalleryAndSettings => 2,
         }
     }
@@ -468,6 +468,10 @@ impl App {
             (HubCategory::CareerWorld, 1) => self.open_tutorial(ScreenMode::Hub),
             (HubCategory::CareerWorld, 2) => self.open_career_binder(ScreenMode::Hub),
             (HubCategory::CareerWorld, 3) => self.open_career_dossier(),
+            (HubCategory::CareerWorld, 5) => self.open_draft(),
+            (HubCategory::CareerWorld, 6) => self.open_exchange(ScreenMode::Hub),
+            (HubCategory::CareerWorld, 7) => self.open_tournament(),
+            (HubCategory::CareerWorld, 8) => self.open_chronicle(ScreenMode::Hub),
             (HubCategory::CareerWorld, _) => {
                 if self.storage.has_career_save()
                     || (self.career.wins + self.career.losses + self.career.draws) > 0
@@ -494,6 +498,7 @@ impl App {
             }
             (HubCategory::FreeAndQuick, 2) => self.open_puzzles(ScreenMode::Hub),
             (HubCategory::FreeAndQuick, 3) => self.open_replays(ScreenMode::Hub),
+            (HubCategory::FreeAndQuick, 5) => self.open_workshop(),
             (HubCategory::FreeAndQuick, _) => {
                 self.deck_target_owner = Owner::Player;
                 self.screen = ScreenMode::DeckBuilder;
@@ -605,10 +610,10 @@ impl App {
                     ),
                     tr4(
                         self.locale,
-                        "手把手交互演练基本翻面、元素、Same/Same Wall、Plus/Combo 连锁与交易规则，毕业后一键直通职业生涯！",
-                        "手把手互動演練基本翻面、元素、Same/Same Wall、Plus/Combo 連鎖與交易規則，畢業後一鍵直通職業生涯！",
-                        "Hands-on guided lessons covering capture, Elemental, Same/Wall, Plus/Combo & Trade with gentle coaching and graduation into Career.",
-                        "基本翻し・エレメンタル・セイム/壁・プラス/コンボ・トレードを実戦演習し、卒業後そのままキャリアへ！",
+                        "手把手交互演练基本翻面、特殊规则、连锁与交易规则，毕业后一键直通职业生涯！",
+                        "手把手互動演練基本翻面、特殊規則、連鎖與交易規則，畢業後一鍵直通職業生涯！",
+                        "Hands-on guided lessons covering capture, special rules, combos & Trade with gentle coaching and graduation into Career.",
+                        "基本翻し・特殊ルール・コンボ・トレードを実戦演習し、卒業後そのままキャリアへ！",
                     ),
                 ),
                 (
@@ -662,6 +667,19 @@ impl App {
                         "初期7枚と原作初期8地域ルールへリセットします（既存データがある場合は確認表示）。",
                     ),
                 ),
+                (self.ui("menu.draft").to_string(), self.ui("draft.subtitle")),
+                (
+                    self.ui("menu.exchange").to_string(),
+                    self.ui("exchange.protection_note"),
+                ),
+                (
+                    self.ui("menu.tournament").to_owned(),
+                    self.ui("tournament.subtitle"),
+                ),
+                (
+                    self.ui("menu.chronicle").to_owned(),
+                    self.ui("chronicle.tab_timeline"),
+                ),
             ],
             HubCategory::FreeAndQuick => vec![
                 (
@@ -712,9 +730,9 @@ impl App {
                     ),
                     tr4(
                         self.locale,
-                        "32 关经确定性验证的 Same/Plus/Wall/Combo/保卡 残局；内置分级提示、[R] 重置与 [C] 复制 TTPos！",
-                        "32 關經確定性驗證的 Same/Plus/Wall/Combo/保卡 殘局；內建分級提示、[R] 重置與 [C] 複製 TTPos！",
-                        "32 verified endgame puzzles covering Same/Plus/Wall/Combo/Preserve with tiered hints, reset & TTPos copy.",
+                        "32 关经确定性验证的 特殊规则、连锁及保卡 残局；内置分级提示、[R] 重置与 [C] 复制 TTPos！",
+                        "32 關經確定性驗證的 特殊規則、連鎖及保卡 殘局；內建分級提示、[R] 重置與 [C] 複製 TTPos！",
+                        "32 verified endgame puzzles covering special rules, combos and card preservation with tiered hints, reset & TTPos copy.",
                         "確定検証済の全32問！段階ヒント・即リセット・TTPosコピー対応。",
                     ),
                 ),
@@ -732,10 +750,10 @@ impl App {
                     ),
                     tr4(
                         self.locale,
-                        "回放本地保存的对局录像（含多轮 Sudden Death 与交易明细），按 [T] 实时开启公平 Top-5 Multi-PV 分析与 WDL 胜率条！",
-                        "回放本地保存的對局錄像（含多輪 Sudden Death 與交易明細），按 [T] 即時開啟公平 Top-5 Multi-PV 分析與 WDL 勝率條！",
-                        "Step through archived replays (with Sudden Death & Trade) and toggle [T] Top-5 fair Multi-PV analysis with WDL bars!",
-                        "保存済リプレイをコマ送り再生（サドンデス・トレード対応）。[T]で公平Top-5 Multi-PV＆WDL解析！",
+                        "回放本地保存的对局录像（含多轮加赛 与交易明细），按 [T] 实时开启公平 Top-5 Multi-PV 分析与 WDL 胜率条！",
+                        "回放本地保存的對局錄像（含多輪加賽 與交易明細），按 [T] 即時開啟公平 Top-5 Multi-PV 分析與 WDL 勝率條！",
+                        "Step through archived replays (with extra rounds & Trade) and toggle [T] Top-5 fair Multi-PV analysis with WDL bars!",
+                        "保存済リプレイをコマ送り再生（延長戦・トレード対応）。[T]で公平Top-5 Multi-PV＆WDL解析！",
                     ),
                 ),
                 (
@@ -754,6 +772,10 @@ impl App {
                         "Browse all 110 canonical PS1 FFVIII cards by Lv1–10 for Quick Match / Local 2P.",
                         "全110枚の原作カードをLv1〜10で自由に編成。",
                     ),
+                ),
+                (
+                    self.ui("menu.workshop").to_string(),
+                    self.ui("workshop.subtitle"),
                 ),
             ],
             HubCategory::GalleryAndSettings => vec![
@@ -1303,12 +1325,13 @@ impl App {
         if self.quick_cfg.rules.has(RuleFlags::RANDOM) {
             let note = tr4(
                 self.locale,
-                "※ Random 规则已开启：开局将自动随机抽牌并跳过手动选卡。",
-                "※ Random 規則已開啟：開局將自動隨機抽牌並跳過手動選卡。",
-                "* Random rule active: hands will be dealt automatically.",
-                "※ ランダムハンド有効：開始時に自動配牌されます。",
+                "※ {rule} 规则已开启：开局将自动随机抽牌并跳过手动选卡。",
+                "※ {rule} 規則已開啟：開局將自動隨機抽牌並跳過手動選卡。",
+                "* {rule} rule active: hands will be dealt automatically.",
+                "※ {rule}有効：開始時に自動配牌されます。",
             );
-            for line in wrap_text(note, r_inner.width as usize) {
+            let note = note.replace("{rule}", rule_flag_label(RuleFlags::RANDOM, self.locale));
+            for line in wrap_text(&note, r_inner.width as usize) {
                 if cy >= r_inner.y + r_inner.height {
                     break;
                 }
@@ -1351,12 +1374,13 @@ impl App {
             cy += 1;
             let p2_note = tr4(
                 self.locale,
-                "热座双人提示：若关闭 Open 明牌，每回合换手自动弹出防窥隐私幕布。",
-                "熱座雙人提示：若關閉 Open 明牌，每回合換手自動彈出防窺隱私幕布。",
-                "Local 2P: When Open is OFF, a privacy curtain hides hands between turns.",
-                "ローカル2P：オープンOFF時、ターン交代で自動目隠し幕を表示。",
+                "热座双人提示：若关闭 {rule}，每回合换手自动弹出防窥隐私幕布。",
+                "熱座雙人提示：若關閉 {rule}，每回合換手自動彈出防窺隱私幕布。",
+                "Local 2P: When {rule} is OFF, a privacy curtain hides hands between turns.",
+                "ローカル2P：{rule}OFF時、ターン交代で自動目隠し幕を表示。",
             );
-            for line in wrap_text(p2_note, r_inner.width as usize) {
+            let p2_note = p2_note.replace("{rule}", rule_flag_label(RuleFlags::OPEN, self.locale));
+            for line in wrap_text(&p2_note, r_inner.width as usize) {
                 if cy >= r_inner.y + r_inner.height {
                     break;
                 }
@@ -1868,6 +1892,15 @@ impl App {
                 self.controls.swap_confirm_cancel = !self.controls.swap_confirm_cancel;
                 self.save_settings_quietly();
             }
+            7 => {
+                self.ai_threads = self.ai_threads.step(forward);
+                self.save_settings_quietly();
+            }
+            8 => self.cycle_equipped_back(forward),
+            9 => {
+                self.set_original_art_only(!self.original_art_only);
+                self.save_settings_quietly();
+            }
             _ => {
                 self.modal = ActiveModal::ConfirmResetCareer { cursor: 0 };
             }
@@ -1975,6 +2008,24 @@ impl App {
                 },
             ),
             (
+                self.ui("settings.ai_threads"),
+                self.ai_threads.label().to_owned(),
+            ),
+            (
+                self.ui("gallery.card_back"),
+                self.card_back_name(&self.career.exchange.equipped_card_back)
+                    .to_string(),
+            ),
+            (
+                self.ui("settings.art_mode"),
+                self.ui(if self.sprites.original_art_active() {
+                    "settings.art_mode_original"
+                } else {
+                    "settings.art_mode_standard"
+                })
+                .to_owned(),
+            ),
+            (
                 tr4(
                     self.locale,
                     "重置职业生涯存档",
@@ -1997,18 +2048,25 @@ impl App {
         ];
 
         let buf = frame.buffer_mut();
-        let row_step: u16 = if inner.height >= 20 { 2 } else { 1 };
-        let start_y = if inner.height >= 20 {
-            inner.y + 1
+        let row_step: u16 = if inner.height >= SETTINGS_ROW_COUNT as u16 * 2 + 2 {
+            2
         } else {
-            inner.y
+            1
         };
+        let start_y = if row_step == 2 { inner.y + 1 } else { inner.y };
         for (idx, (k, v)) in rows.iter().enumerate() {
             let y = start_y + (idx as u16) * row_step;
             if y >= inner.y + inner.height {
                 break;
             }
-            let r = Rect::new(inner.x + 2, y, inner.width.saturating_sub(4), 1);
+            let r = Rect::new(
+                inner.x + 2,
+                y,
+                inner
+                    .width
+                    .saturating_sub(if y < inner.y + 11 { 23 } else { 4 }),
+                1,
+            );
             self.hits.list_rows.push(r);
             let sel = idx == self.settings_cursor;
             let bg = if sel { theme.select_bg } else { theme.panel_bg };
@@ -2033,6 +2091,19 @@ impl App {
             };
             buf.set_string(r.x, y, truncate_ellipsis(&line, r.width as usize), st);
         }
+
+        let preview = Rect::new(
+            inner.right().saturating_sub(19),
+            inner.y,
+            18,
+            inner.height.min(11),
+        );
+        self.render_card_back(
+            buf,
+            preview,
+            &self.career.exchange.equipped_card_back,
+            theme,
+        );
 
         // Focus isolation & WT_SESSION telemetry block
         let info_y = start_y + (rows.len() as u16) * row_step + 1;

@@ -549,6 +549,15 @@ pub fn render_binder_screen(
     }
 
     // 3. Bottom ButtonBar
+    let chronicle_label = data.i18n.ui["menu.chronicle"].get(locale);
+    let chronicle_label = format!(
+        "{} {chronicle_label}",
+        if glyphs.is_gamepad() {
+            glyphs.inspect()
+        } else {
+            "[C]"
+        }
+    );
     let specs = [
         ButtonSpec::new(
             tr4(
@@ -590,6 +599,7 @@ pub fn render_binder_screen(
             ),
             theme.border,
         ),
+        ButtonSpec::new(&chronicle_label, theme.accent_alt),
     ];
     let button_rects = render_button_bar(
         frame,

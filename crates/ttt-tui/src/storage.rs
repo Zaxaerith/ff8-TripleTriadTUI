@@ -27,7 +27,55 @@ pub const SETTINGS_FILE_NAME: &str = "settings.v1.json";
 pub const REPLAYS_DIR_NAME: &str = "replays";
 pub const MAX_SAVED_REPLAYS: usize = 30;
 
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum AiThreads {
+    #[default]
+    One,
+    Two,
+    Four,
+    Auto,
+}
+
+impl AiThreads {
+    pub fn count(self) -> usize {
+        match self {
+            Self::One => 1,
+            Self::Two => 2,
+            Self::Four => 4,
+            Self::Auto => std::thread::available_parallelism().map_or(1, |n| n.get().min(16)),
+        }
+    }
+
+    pub const fn label(self) -> &'static str {
+        match self {
+            Self::One => "1",
+            Self::Two => "2",
+            Self::Four => "4",
+            Self::Auto => "Auto",
+        }
+    }
+
+    pub fn step(self, forward: bool) -> Self {
+        let choices = [Self::One, Self::Two, Self::Four, Self::Auto];
+        choices[(self as usize + if forward { 1 } else { 3 }) % 4]
+    }
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct DraftSave {
+    pub run: Option<ttt_core::DraftRunState>,
+    pub history: ttt_core::DraftHistory,
+}
+
 /// User preferences persisted in `settings.v1.json` (overridden at startup by CLI `--lang`/`--theme`).
+#[derive(Debug, Default, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct TournamentSave {
+    pub run: Option<ttt_core::TournamentRunState>,
+    pub history: ttt_core::TournamentHistory,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PersistedSettings {
     #[serde(default = "default_settings_schema")]
@@ -46,6 +94,16 @@ pub struct PersistedSettings {
     pub tutorial_progress: TutorialProgress,
     #[serde(default)]
     pub puzzle_progress: PuzzleProgress,
+    #[serde(default)]
+    pub ai_threads: AiThreads,
+    #[serde(default)]
+    pub draft: DraftSave,
+    #[serde(default)]
+    pub tournament: TournamentSave,
+    #[serde(default)]
+    pub chronicle: ttt_core::CardChronicle,
+    #[serde(default)]
+    pub original_art_only: bool,
 }
 
 const fn default_settings_schema() -> u32 {
@@ -63,6 +121,11 @@ impl Default for PersistedSettings {
             controls: ControlConfig::default(),
             tutorial_progress: TutorialProgress::default(),
             puzzle_progress: PuzzleProgress::default(),
+            ai_threads: AiThreads::default(),
+            draft: DraftSave::default(),
+            tournament: TournamentSave::default(),
+            chronicle: ttt_core::CardChronicle::default(),
+            original_art_only: false,
         }
     }
 }
@@ -496,6 +559,31 @@ mod tests {
             .unwrap();
         assert_eq!(storage.replay_count(), 1);
 
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn legacy_settings_with_audio_fields_load_cleanly() {
+        let dir = make_temp_dir("legacy_settings_audio");
+        let settings = PersistedSettings {
+            theme: ThemeId::BalambGarden,
+            locale: Locale::Ja,
+            original_art_only: true,
+            ..PersistedSettings::default()
+        };
+        let mut legacy = serde_json::to_value(&settings).unwrap();
+        legacy["audio_enabled"] = serde_json::json!(true);
+        legacy["audio_volume"] = serde_json::json!(80);
+        fs::write(dir.join(SETTINGS_FILE_NAME), legacy.to_string()).unwrap();
+
+        let storage = Storage::open(Some(dir.clone()));
+        let loaded = storage.load_settings();
+        assert!(loaded.existed_on_disk);
+        assert!(loaded.recovered_from_corruption.is_none());
+        assert_eq!(
+            serde_json::to_value(&loaded.value).unwrap(),
+            serde_json::to_value(&settings).unwrap()
+        );
         let _ = fs::remove_dir_all(&dir);
     }
 

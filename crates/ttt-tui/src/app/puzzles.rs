@@ -26,7 +26,7 @@ use ratatui::{
 };
 use ttt_core::{
     CellIdx, MoveAction, MoveResolution, Owner, PuzzleCatalog, PuzzleDef, PuzzleDifficulty,
-    PuzzleGoal, PuzzleSession, PuzzleStatus, TTPos, element_modifier, resolve_placement,
+    PuzzleGoal, PuzzleSession, PuzzleStatus, TTPos,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -537,6 +537,8 @@ impl App {
             1 => self.reset_current_puzzle(),
             2 => self.copy_current_puzzle_ttpos(),
             3 => self.dispatch_action(InputAction::ToggleRenderMode),
+            5 => self.dispatch_action(InputAction::TogglePracticePreview),
+            6 => self.dispatch_action(InputAction::TogglePracticeEval),
             _ => self.puzzles.view = PuzzleView::Select,
         }
     }
@@ -588,50 +590,15 @@ impl App {
     }
 
     fn puzzle_placement_preview(&self) -> Option<PlacementPreview> {
-        let session = self.puzzles.session.as_ref()?;
-        if self.puzzles.play_state != PlayInputState::PlaceCard {
+        if self.puzzles.presenter.is_blocking() {
             return None;
         }
-        let slot = self.puzzles.locked_hand_slot?;
-        let st = session.state();
-        if st.board()[usize::from(self.puzzles.board_cursor)].is_some() {
-            return None;
-        }
-        let entry = st.hand(Owner::Player).get(slot)?;
-        let card = self.data.card(entry.card_id);
-        let mut board_copy = *st.board();
-        let outcome = resolve_placement(
-            &mut board_copy,
-            st.cell_elements(),
-            st.rules(),
-            st.profile(),
-            Owner::Player,
-            entry.initial_owner,
-            entry.card_id,
+        self.practice_preview(
+            self.puzzles.session.as_ref()?.state(),
+            self.puzzles.locked_hand_slot,
             self.puzzles.board_cursor,
-            self.data.catalog,
-        );
-        let emod = element_modifier(
-            st.rules(),
-            card.element,
-            st.cell_elements()[usize::from(self.puzzles.board_cursor)],
-        );
-        let mut captured: Vec<CellIdx> = outcome.initial_flips.iter().map(|f| f.cell).collect();
-        let mut combo_count = 0usize;
-        for w in &outcome.combo_waves {
-            combo_count += w.len();
-            for f in w {
-                captured.push(f.cell);
-            }
-        }
-        Some(PlacementPreview {
-            target_cell: self.puzzles.board_cursor,
-            element_mod: emod,
-            captured_cells: captured,
-            triggers_same: outcome.triggered_same,
-            triggers_plus: outcome.triggered_plus,
-            combo_count,
-        })
+            self.puzzles.play_state == PlayInputState::PlaceCard,
+        )
     }
 
     pub(super) fn render_puzzles(&mut self, frame: &mut Frame, area: Rect, theme: &ThemePalette) {
@@ -667,10 +634,10 @@ impl App {
         if h_inner.height >= 1 {
             let sub = self.status_toast.as_deref().unwrap_or(tr4(
                 self.locale,
-                "全部 32 关均通过确定性求解校验；挑战精准 Same / Plus / Wall / Combo 破局！",
-                "全部 32 關均通過確定性求解校驗；挑戰精準 Same / Plus / Wall / Combo 破局！",
-                "All 32 puzzles are deterministically verified; master Same / Plus / Wall / Combo!",
-                "全32問すべて確定検証済！セイム・プラス・壁・コンボの詰み筋を見抜け！",
+                "全部 32 关均通过确定性求解校验；挑战精准特殊规则与连锁破局！",
+                "全部 32 關均通過確定性求解校驗；挑戰精準特殊規則與連鎖破局！",
+                "All 32 puzzles are deterministically verified; master special rules and combos!",
+                "全32問すべて確定検証済！特殊ルール・コンボの詰み筋を見抜け！",
             ));
             frame.buffer_mut().set_string(
                 h_inner.x + 1,
@@ -996,10 +963,15 @@ impl App {
             3u16
         };
         let footer_h = 3u16;
-        let body_h = area.height.saturating_sub(hud_h + footer_h);
+        let practice_buttons_h = 1u16;
+        let practice_h = self.practice_height();
+        let body_h = area
+            .height
+            .saturating_sub(hud_h + footer_h + practice_h + practice_buttons_h);
         let hud_rect = Rect::new(area.x, area.y, area.width, hud_h);
         let body_rect = Rect::new(area.x, area.y + hud_h, area.width, body_h);
-        let footer_rect = Rect::new(area.x, area.y + hud_h + body_h, area.width, footer_h);
+        let practice_rect = Rect::new(area.x, body_rect.bottom(), area.width, practice_h);
+        let footer_rect = Rect::new(area.x, practice_rect.bottom(), area.width, footer_h);
 
         let sp = st.score(Owner::Player);
         let so = st.score(Owner::Opponent);
@@ -1080,6 +1052,11 @@ impl App {
                 buf,
                 left_rect,
                 &HandRenderParams {
+                    card_back: self
+                        .sprites
+                        .card_back(&self.career.exchange.equipped_card_back)
+                        .and_then(|s| s.board()),
+                    graphics_mode: self.graphics_mode,
                     side: Owner::Opponent,
                     hand: st.hand(Owner::Opponent),
                     data: &self.data,
@@ -1126,6 +1103,11 @@ impl App {
                 buf,
                 right_rect,
                 &HandRenderParams {
+                    card_back: self
+                        .sprites
+                        .card_back(&self.career.exchange.equipped_card_back)
+                        .and_then(|s| s.board()),
+                    graphics_mode: self.graphics_mode,
                     side: Owner::Player,
                     hand: st.hand(Owner::Player),
                     data: &self.data,
@@ -1231,6 +1213,7 @@ impl App {
         }
 
         // Footer ButtonBar
+        self.render_practice(frame.buffer_mut(), practice_rect, preview.as_ref(), theme);
         let specs = [
             ButtonSpec::new(
                 tr4(
@@ -1293,6 +1276,11 @@ impl App {
             1,
             theme,
             &glyphs,
+        );
+        self.render_practice_buttons(
+            frame,
+            Rect::new(area.x, footer_rect.bottom(), area.width, practice_buttons_h),
+            theme,
         );
 
         // Solved / Failed Overlay

@@ -6,13 +6,18 @@ pub mod achievements;
 pub mod bot_view;
 pub mod cards;
 pub mod career;
+pub mod chronicle;
 pub mod daily;
+pub mod draft;
+pub mod exchange;
 pub mod i18n;
+pub mod preview;
 pub mod puzzles;
 pub mod replay;
 pub mod rng;
 pub mod rules;
 pub mod state;
+pub mod tournament;
 pub mod ttpos;
 pub mod tutorial;
 pub mod types;
@@ -38,7 +43,8 @@ pub use rules::{
 };
 pub use state::{
     BoardCell, CaptureCause, FlipEvent, HandEntry, MatchConfig, MatchError, MatchOutcome,
-    MatchPhase, MatchState, MoveAction, MoveResolution, RoundOutcome, SpecialBanner,
+    MatchPhase, MatchState, MoveAction, MoveResolution, RoundOutcome,
+    SUDDEN_DEATH_DRAW_OFFER_THRESHOLD, SpecialBanner,
 };
 pub use ttpos::{TTPos, TTPosError, TTPosHandCard};
 
@@ -84,4 +90,26 @@ pub use workshop::{
     WORKSHOP_HISTORY_LIMIT, WORKSHOP_SCHEMA_VERSION, WORKSHOP_SLOT_COUNT, WorkshopDraft,
     WorkshopDraftSlot, WorkshopEditor, WorkshopError, WorkshopStorage, WorkshopText,
     WorkshopValidationIssue, validate_draft,
+};
+
+pub use draft::{
+    DRAFT_ABOLISH_COST, DRAFT_HONOR_BONUS, DRAFT_OFFER_SIZE, DRAFT_REGIONS, DRAFT_ROUND_COUNT,
+    DRAFT_STAGE_COUNT, DRAFT_WIN_POINTS, DraftError, DraftHistory, DraftMode, DraftPhase,
+    DraftReward, DraftRewardOptions, DraftRunState, DraftStage,
+};
+pub use exchange::{
+    DEFAULT_CARD_BACK_ID, EXCHANGE_CATALOG, ExchangeError, ExchangeItem, ExchangeReceipt,
+    ExchangeState, QueenRadar, RuleSurvey,
+};
+
+pub use chronicle::{
+    CardChronicle, CardStatsRecord, ChronicleError, ChronicleSort, RARE_CARD_TIMELINE_LIMIT,
+    RareCardEventKind, RareCardTimelineEntry,
+};
+pub use preview::{MovePreview, preview_hand_slot_all_cells, simulate_move_preview};
+pub use tournament::{
+    SimulatedBracketMatch, TOURNAMENT_ENTRANT_COUNT, TOURNAMENT_PLAYER_ID, TOURNAMENT_ROUND_COUNT,
+    TournamentBracketMatch, TournamentBracketRound, TournamentEntrant, TournamentError,
+    TournamentHistory, TournamentNpc, TournamentOpponentScout, TournamentRound, TournamentRunState,
+    TournamentStatus,
 };

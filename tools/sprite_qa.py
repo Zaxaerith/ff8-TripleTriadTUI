@@ -11,7 +11,9 @@ Supports:
       * Inline ---palette--- with up to 24 semantic single-ASCII keys ('.' reserved for transparent)
       * Rectangular even-height grid sections ---WxH---:
           - cards/*.px       : requires ---32x40--- and ---16x20---
-          - ui/card_back.px  : requires ---32x40--- and ---16x20---
+          - ui/card_back*.px : requires ---32x40--- and ---16x20---
+          - portraits/*.px  : requires ---24x30---
+          - fallback/*.px   : requires both card grids, or both HD map grids for world_map_original
           - elements/*.px    : requires ---8x8---
           - maps/*.px        : even-height ---WxH--- (e.g. ---64x36---)
   - Top-left rank safe-zone occlusion audit for cards/*.px:
@@ -218,6 +220,10 @@ def classify_sprite_path(path, sprites_dir):
             return "ui"
         if folder == "maps":
             return "map"
+        if folder == "portraits":
+            return "portrait"
+        if folder == "fallback":
+            return "fallback"
     if CARD_FILENAME_RE.match(path.name):
         return "card"
     return "other"
@@ -239,6 +245,7 @@ def parse_px3_file(path, sprites_dir=None):
     """Parse and validate a single .px v3 file."""
     base_dir = sprites_dir if sprites_dir is not None else default_sprites_dir()
     category = classify_sprite_path(path, base_dir)
+    fallback_badge = category == "fallback" and path.stem != "world_map_original"
     sprite = SpriteAsset(path=path, category=category)
 
     try:
@@ -383,6 +390,8 @@ def parse_px3_file(path, sprites_dir=None):
                         sprite.source
                     )
                 )
+    if category in ("portrait", "fallback") and sprite.source != "original-ttt":
+        sprite.errors.append("Portrait and fallback assets must use source: original-ttt")
 
     # Validate slug & style
     sprite.slug = meta.get("slug", "")
@@ -441,6 +450,8 @@ def parse_px3_file(path, sprites_dir=None):
                 len(sprite.palette), MAX_COLORS_PX3
             )
         )
+    if category == "fallback" and len(sprite.palette) > 20:
+        sprite.errors.append("Fallback palette must define at most 20 colors")
 
     # Validate required grid sections per category
     if not sprite.grids:
@@ -454,11 +465,17 @@ def parse_px3_file(path, sprites_dir=None):
     elif category == "element":
         if (8, 8) not in sprite.grids:
             sprite.errors.append("Element icon sprite missing required '---8x8---' section")
-    elif category == "ui" and path.stem == "card_back":
+    elif category == "ui" and (path.stem == "card_back" or path.stem.startswith("card_back_")):
         if (32, 40) not in sprite.grids:
-            sprite.errors.append("card_back.px missing required '---32x40---' section")
+            sprite.errors.append("{0} missing required '---32x40---' section".format(path.name))
         if (16, 20) not in sprite.grids:
-            sprite.errors.append("card_back.px missing required '---16x20---' section")
+            sprite.errors.append("{0} missing required '---16x20---' section".format(path.name))
+    elif category == "portrait" and set(sprite.grids) != {(24, 30)}:
+        sprite.errors.append("Portrait must contain exactly one ---24x30--- section")
+    elif category == "fallback":
+        expected = {(32, 40), (16, 20)} if fallback_badge else {(160, 90), (96, 54)}
+        if set(sprite.grids) != expected:
+            sprite.errors.append("Fallback must contain exactly these grid sizes: {0}".format(sorted(expected)))
 
     # Validate exact dimensions & defined palette characters for every grid
     active_colors = sprite.effective_colors()
@@ -486,7 +503,7 @@ def parse_px3_file(path, sprites_dir=None):
         cov = sprite.grid_coverage(dims)
         if cov == 0.0:
             sprite.errors.append("Section ---{0}--- is completely transparent (0% opaque)".format(label))
-        elif category in ("card", "element") and cov == 1.0:
+        elif (category in ("card", "element", "portrait") or fallback_badge) and cov == 1.0:
             sprite.errors.append(
                 "Section ---{0}--- is 100% opaque (must preserve '.' transparent background for PS1 gradient)".format(
                     label
@@ -511,27 +528,25 @@ def parse_px3_file(path, sprites_dir=None):
         sprite.errors.append(
             "Uses {0} colors (max {1} for .px v3): {2}".format(len(used), MAX_COLORS_PX3, sorted(used))
         )
+    if category == "fallback" and len(used) > 20:
+        sprite.errors.append("Fallback grids must use at most 20 colors")
 
-    # Check top-left rank safe zone for card sprites
-    if category == "card":
-        if (32, 40) in sprite.grids and len(sprite.grids[(32, 40)]) == 40:
-            sz_w, sz_h, thresh = SAFE_ZONE_32X40
-            op, tot, ratio = _compute_safe_zone(sprite.grids[(32, 40)], sz_w, sz_h)
-            sprite.safe_zone_stats["32x40"] = (op, tot, ratio)
-            if ratio > thresh:
+    # Fallback category emblems leave the rank area completely transparent.
+    if category == "card" or fallback_badge:
+        for dims, safe_zone in (((32, 40), SAFE_ZONE_32X40), ((16, 20), SAFE_ZONE_16X20)):
+            rows = sprite.grids.get(dims, [])
+            if len(rows) != dims[1]:
+                continue
+            label = "{0}x{1}".format(*dims)
+            sz_w, sz_h, thresh = safe_zone
+            op, tot, ratio = _compute_safe_zone(rows, sz_w, sz_h)
+            sprite.safe_zone_stats[label] = (op, tot, ratio)
+            if fallback_badge and op:
+                sprite.errors.append("{0} fallback rank safe zone contains {1} opaque pixels".format(label, op))
+            elif ratio > thresh:
                 sprite.warnings.append(
-                    "32x40 top-left {0}x{1} rank safe-zone occlusion is {2:.1f}% ({3}/{4}px > {5:.0f}%)".format(
-                        sz_w, sz_h, ratio * 100.0, op, tot, thresh * 100.0
-                    )
-                )
-        if (16, 20) in sprite.grids and len(sprite.grids[(16, 20)]) == 20:
-            sz_w, sz_h, thresh = SAFE_ZONE_16X20
-            op, tot, ratio = _compute_safe_zone(sprite.grids[(16, 20)], sz_w, sz_h)
-            sprite.safe_zone_stats["16x20"] = (op, tot, ratio)
-            if ratio > thresh:
-                sprite.warnings.append(
-                    "16x20 top-left {0}x{1} rank safe-zone occlusion is {2:.1f}% ({3}/{4}px > {5:.0f}%)".format(
-                        sz_w, sz_h, ratio * 100.0, op, tot, thresh * 100.0
+                    "{0} top-left {1}x{2} rank safe-zone occlusion is {3:.1f}% ({4}/{5}px > {6:.0f}%)".format(
+                        label, sz_w, sz_h, ratio * 100.0, op, tot, thresh * 100.0
                     )
                 )
 
@@ -573,7 +588,7 @@ def load_all_sprites(sprites_dir):
             else:
                 seen_slugs[key] = sp.path
 
-    cat_order = {"card": 0, "ui": 1, "element": 2, "map": 3, "other": 4}
+    cat_order = {"card": 0, "ui": 1, "element": 2, "map": 3, "portrait": 4, "fallback": 5, "other": 6}
     sprites.sort(
         key=lambda s: (
             cat_order.get(s.category, 9),

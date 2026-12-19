@@ -9,10 +9,11 @@ use crate::data::{
     ai_tier_to_difficulty, difficulty_label, format_rules_summary, format_seed_rank,
     rule_flag_label, trade_rule_label, trial_display_name,
 };
+use crate::renderer::halfblock::{CardBackdrop, GraphicsMode, render_grid_with_backdrop};
 use crate::widgets::{
     binder::{BinderFilter, render_binder_screen},
     button_bar::{ButtonOrientation, ButtonSpec, render_button_bar, step_next, step_prev},
-    draw_centered_text, render_ff8_panel, tr4, truncate_ellipsis,
+    draw_centered_text, render_ff8_panel, tr4, truncate_ellipsis, truncate_width,
     world_map::render_world_map,
 };
 use ratatui::{
@@ -26,6 +27,58 @@ use ttt_core::{
     NPC_QUEEN_OF_CARDS, NpcRoleTag, Owner, RareHolder, RegionId, RuleFlags, RuleMixOutcome,
     TradeRule, TradeSettlement,
 };
+use unicode_width::UnicodeWidthStr;
+
+fn cc_rank_label(rank: &str, locale: Locale) -> &'static str {
+    match rank {
+        "jack" => tr4(locale, "杰克", "傑克", "Jack", "ジャック"),
+        "joker" => tr4(locale, "小丑", "小丑", "Joker", "ジョーカー"),
+        "club" => tr4(locale, "梅花", "梅花", "Club", "クラブ"),
+        "diamond" => tr4(locale, "方块", "方塊", "Diamond", "ダイヤ"),
+        "spade" => tr4(locale, "黑桃", "黑桃", "Spade", "スペード"),
+        "heart" => tr4(locale, "红心", "紅心", "Heart", "ハート"),
+        "former_king_clue" => tr4(
+            locale,
+            "前任国王线索",
+            "前任國王線索",
+            "Former King Clue",
+            "先代キングの手がかり",
+        ),
+        "king" => tr4(locale, "国王", "國王", "King", "キング"),
+        _ => unreachable!("unknown CC Group rank: {rank}"),
+    }
+}
+
+/// Wrap at spaces when possible and split long CJK runs by terminal display width.
+fn wrap_briefing(text: &str, width: usize) -> Vec<String> {
+    let mut rows = Vec::new();
+    let mut line = String::new();
+    if width < 2 {
+        return rows;
+    }
+    for word in text.split_whitespace() {
+        if !line.is_empty() && line.width() + 1 + word.width() > width {
+            if word.width() <= width {
+                rows.push(std::mem::take(&mut line));
+            } else {
+                line.push(' ');
+            }
+        } else if !line.is_empty() {
+            line.push(' ');
+        }
+        line.push_str(word);
+        while line.width() > width {
+            let chunk = truncate_width(&line, width);
+            let rest = line[chunk.len()..].trim_start().to_owned();
+            rows.push(chunk.trim_end().to_owned());
+            line = rest;
+        }
+    }
+    if !line.is_empty() {
+        rows.push(line);
+    }
+    rows
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum CareerFilter {
@@ -75,6 +128,13 @@ pub enum CareerEntry {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ActiveMatchContext {
     QuickMatch,
+    WorkshopPlaytest,
+    Tournament {
+        region_id: RegionId,
+    },
+    Draft {
+        region_id: RegionId,
+    },
     CareerNpc {
         npc_id: String,
         region_id: RegionId,
@@ -93,6 +153,21 @@ pub struct CareerReportView {
     pub report: Option<CareerMatchReport>,
     pub trial_rewards: Vec<CardId>,
     pub trial_won: bool,
+}
+
+// The world state stores a region, so map the Queen's canonical residence to its
+// corresponding sublocation in WorldCatalog. The locked crash-site NPC is separate.
+fn queen_sublocation(region: RegionId) -> &'static str {
+    match region {
+        RegionId::Balamb => "balamb_town",
+        RegionId::Galbadia => "deling_city",
+        RegionId::Dollet => "dollet_pub",
+        RegionId::Fh => "fh_town",
+        RegionId::Trabia => "shumi_village",
+        RegionId::Centra => "winhill",
+        RegionId::Esthar => "esthar_city",
+        RegionId::Lunar => "lunar_gate",
+    }
 }
 
 impl App {
@@ -164,7 +239,10 @@ impl App {
                     entries.push(CareerEntry::Npc(NPC_QUEEN_OF_CARDS.to_string()));
                 }
                 for npc in self.data.world.npcs_in_region(region) {
-                    if npc.id == NPC_QUEEN_OF_CARDS {
+                    if npc.id == NPC_QUEEN_OF_CARDS
+                        || (npc.id == NPC_QUEEN_CRASH_SITE
+                            && !self.career.world_rules.queen_locked_at_crash_site)
+                    {
                         continue;
                     }
                     let holds_live_rare = self.npc_holds_any_live_rare(&npc.id);
@@ -188,12 +266,15 @@ impl App {
                 let sublocs = self.sublocations_for_selected_region();
                 let sub_idx = self.career_subloc_idx.min(sublocs.len().saturating_sub(1));
                 let mut entries: Vec<CareerEntry> = Vec::new();
-                if sub_idx == 0 && queen_here {
-                    entries.push(CareerEntry::Npc(NPC_QUEEN_OF_CARDS.to_string()));
-                }
                 if let Some((sub_id, _)) = sublocs.get(sub_idx) {
+                    if queen_here && sub_id == queen_sublocation(region) {
+                        entries.push(CareerEntry::Npc(NPC_QUEEN_OF_CARDS.to_string()));
+                    }
                     for npc in self.data.world.npcs_in_sublocation(region, sub_id) {
-                        if npc.id == NPC_QUEEN_OF_CARDS {
+                        if npc.id == NPC_QUEEN_OF_CARDS
+                            || (npc.id == NPC_QUEEN_CRASH_SITE
+                                && !self.career.world_rules.queen_locked_at_crash_site)
+                        {
                             continue;
                         }
                         entries.push(CareerEntry::Npc(npc.id.clone()));
@@ -399,6 +480,7 @@ impl App {
 
         let bypass_mix = npc_id == NPC_BALAMB_RULE_RESETTER || npc_id == NPC_QUEEN_CRASH_SITE;
         if !bypass_mix && self.career.world_rules.would_offer_rule_mix(target_region) {
+            self.rule_survey = None;
             self.modal = ActiveModal::RuleMixPrompt {
                 npc_id,
                 region: target_region,
@@ -607,7 +689,10 @@ impl App {
     ) {
         let ctx = self.match_context.clone();
         match ctx {
-            ActiveMatchContext::QuickMatch => {
+            ActiveMatchContext::Draft { .. }
+            | ActiveMatchContext::Tournament { .. }
+            | ActiveMatchContext::WorkshopPlaytest
+            | ActiveMatchContext::QuickMatch => {
                 if let Some(ref st) = self.match_state {
                     let _ = self
                         .storage
@@ -818,18 +903,56 @@ impl App {
         let left_col = Rect::new(body.x, body.y, left_w, body.height);
         let right_col = Rect::new(body.x + left_w, body.y, right_w, body.height);
 
-        // Use a crisp 2-column × 4-row region grid (6 rows total) so the HD sea chart gets max height!
-        // At 80×24 the left column is 40 wide, so the 2-column gate must sit at 36 — otherwise the
-        // 1×8 strip needs 10 rows and Esthar (row 7) silently falls off the panel and its hit rect.
         let use_two_col_regions = left_col.width >= 36 && left_col.height >= 12;
-        let reg_list_h = if use_two_col_regions {
-            6u16.min(left_col.height / 3)
+        let rows_per_col = if use_two_col_regions { 4 } else { 8 };
+        let col_width = if use_two_col_regions {
+            (left_col.width.saturating_sub(2) / 2).saturating_sub(1)
         } else {
-            10u16
-                .min(left_col.height.saturating_sub(4))
-                .max(3)
-                .min(left_col.height)
+            left_col.width.saturating_sub(2)
         };
+        let full_rules = left_col.height >= 27;
+        let region_lines: Vec<Vec<String>> = RegionId::ALL
+            .into_iter()
+            .map(|r_id| {
+                let ptr = if r_id == region { "☞" } else { " " };
+                let queen = if self.career.world_rules.queen_location == r_id {
+                    "♛"
+                } else {
+                    " "
+                };
+                let mix = if self.career.world_rules.would_offer_rule_mix(r_id) {
+                    "⚠"
+                } else {
+                    " "
+                };
+                let name = format!(
+                    "{ptr}{queen}{mix}{}",
+                    self.data.region_name(r_id, self.locale)
+                );
+                let mut lines = vec![name];
+                if full_rules {
+                    let rules =
+                        format_rules_summary(self.career.world_rules.rules_for(r_id), self.locale);
+                    for rule in rules.split('·') {
+                        let last = lines.last_mut().unwrap();
+                        if last.width() + 3 + rule.width() <= usize::from(col_width) {
+                            last.push_str(" · ");
+                            last.push_str(rule);
+                        } else {
+                            lines.push(format!("  {rule}"));
+                        }
+                    }
+                }
+                lines
+            })
+            .collect();
+        let reg_list_h = region_lines
+            .chunks(rows_per_col)
+            .map(|col| col.iter().map(|lines| lines.len() as u16).sum::<u16>())
+            .max()
+            .unwrap_or(0)
+            .saturating_add(2)
+            .min(left_col.height.saturating_sub(4));
         let map_rect = Rect::new(
             left_col.x,
             left_col.y,
@@ -845,7 +968,52 @@ impl App {
 
         let sublocs = self.sublocations_for_selected_region();
         let entries = self.current_career_entries();
-        let briefing_h = 9u16.min(right_col.height / 2);
+        let selected_entry = entries.get(
+            self.career_entry_cursor
+                .min(entries.len().saturating_sub(1)),
+        );
+        let portrait = match selected_entry {
+            Some(CareerEntry::Npc(id))
+                if area.width >= 116
+                    && area.height >= 38
+                    && right_col.width >= 46
+                    && self.graphics_mode == GraphicsMode::Halfblock =>
+            {
+                self.sprites
+                    .portrait(id)
+                    .and_then(|s| s.sprite.get_section(24, 30))
+            }
+            _ => None,
+        };
+        let portrait_w = if portrait.is_some() { 25 } else { 0 };
+        let briefing_w = usize::from(right_col.width.saturating_sub(2 + portrait_w));
+        let briefing_lines: Vec<String> = selected_entry
+            .map(|entry| self.format_career_entry_briefing(entry))
+            .unwrap_or_default()
+            .iter()
+            .flat_map(|line| wrap_briefing(line, briefing_w))
+            .collect();
+        let warning = tr4(
+            self.locale,
+            "⚠ 携带异地规则：挑战将触发规则混合！(可在弹窗拒绝以尝试洗掉)",
+            "⚠ 攜帶異地規則：挑戰將觸發規則混合！(可在視窗拒絕以嘗試洗掉)",
+            "⚠ Foreign carried rules: Challenging will offer Rule Mixing!",
+            "⚠ 他地域ルール持込中：対戦時にルール混合が発生します！",
+        );
+        let warning_lines = if will_mix {
+            if portrait.is_some() {
+                wrap_briefing(warning, briefing_w)
+            } else {
+                vec![truncate_ellipsis(warning, briefing_w)]
+            }
+        } else {
+            Vec::new()
+        };
+        let portrait_height = if portrait.is_some() { 18 } else { 0 };
+        let briefing_h = (briefing_lines.len() as u16 + warning_lines.len() as u16 + 2)
+            .max(6)
+            .max(portrait_height)
+            .min(right_col.height.saturating_sub(6));
         let sub_tab_h = 3u16;
         let npc_list_h = right_col.height.saturating_sub(sub_tab_h + briefing_h);
         let sub_tab_rect = Rect::new(right_col.x, right_col.y, right_col.width, sub_tab_h);
@@ -866,7 +1034,7 @@ impl App {
             let buf = frame.buffer_mut();
 
             // Left Top: HD Halfblock World Map (`160×90` / `96×54` dynamic)
-            self.hits.world_map_pins = render_world_map(
+            (self.hits.world_map_pins, self.hits.world_map_labels) = render_world_map(
                 buf,
                 map_rect,
                 region,
@@ -897,66 +1065,37 @@ impl App {
             } else {
                 rl_inner.width
             };
-            for (idx, r_id) in RegionId::ALL.into_iter().enumerate() {
-                let (rx, ry, rw) = if use_two_col_regions {
-                    let col = (idx / 4) as u16;
-                    let row = (idx % 4) as u16;
-                    let x = rl_inner.x + col * col_w;
-                    let w = if col == 0 {
-                        col_w.saturating_sub(1)
-                    } else {
-                        rl_inner.width.saturating_sub(col_w)
-                    };
-                    (x, rl_inner.y + row, w)
-                } else {
-                    (rl_inner.x, rl_inner.y + idx as u16, rl_inner.width)
-                };
-                if ry >= rl_inner.y + rl_inner.height || rw == 0 {
-                    self.hits.region_rows.push(Rect::default());
-                    continue;
+            let mut ry = rl_inner.y;
+            for (idx, (r_id, lines)) in RegionId::ALL.into_iter().zip(&region_lines).enumerate() {
+                let col = idx / rows_per_col;
+                if idx % rows_per_col == 0 {
+                    ry = rl_inner.y;
                 }
-                let row_r = Rect::new(rx, ry, rw, 1);
-                self.hits.region_rows.push(row_r);
-                let sel = r_id == region;
-                let bg = if sel {
-                    theme.select_bg
+                let rx = rl_inner.x + col as u16 * col_w;
+                let rw = if use_two_col_regions && col == 0 {
+                    col_w.saturating_sub(1)
                 } else {
-                    theme.panel_bg_alt
+                    rl_inner.right().saturating_sub(rx)
                 };
-                let st = if sel {
+                let height = (lines.len() as u16).min(rl_inner.bottom().saturating_sub(ry));
+                let row_r = Rect::new(rx, ry, rw, height);
+                self.hits.region_rows.push(row_r);
+                let st = if r_id == region {
                     Style::default()
                         .fg(theme.select_fg)
-                        .bg(bg)
+                        .bg(theme.select_bg)
                         .add_modifier(Modifier::BOLD)
                 } else {
-                    Style::default().fg(theme.text).bg(bg)
+                    Style::default().fg(theme.text).bg(theme.panel_bg_alt)
                 };
-                for x in row_r.x..(row_r.x + row_r.width) {
-                    buf[(x, ry)].set_symbol(" ").set_style(st);
+                for (offset, line) in lines.iter().take(height as usize).enumerate() {
+                    let y = ry + offset as u16;
+                    for x in rx..row_r.right() {
+                        buf[(x, y)].set_symbol(" ").set_style(st);
+                    }
+                    buf.set_string(rx, y, truncate_width(line, rw as usize), st);
                 }
-                let ptr = if sel { "☞" } else { " " };
-                let q = if self.career.world_rules.queen_location == r_id {
-                    "♛"
-                } else {
-                    " "
-                };
-                let mix = if self.career.world_rules.would_offer_rule_mix(r_id) {
-                    "⚠"
-                } else {
-                    " "
-                };
-                let rules_s =
-                    format_rules_summary(self.career.world_rules.rules_for(r_id), self.locale);
-                let line = format!(
-                    "{ptr}{q}{mix}{} · {rules_s}",
-                    self.data.region_name(r_id, self.locale)
-                );
-                buf.set_string(
-                    row_r.x,
-                    ry,
-                    truncate_ellipsis(&line, row_r.width as usize),
-                    st,
-                );
+                ry += height;
             }
 
             // Right Top: Sublocation Tabs + Filter Badge
@@ -1077,19 +1216,39 @@ impl App {
                 theme,
             );
             let mut cy = br_inner.y;
-            let max_y = br_inner.y + br_inner.height;
-            if will_mix && cy < max_y {
-                let warn = tr4(
-                    self.locale,
-                    "⚠ 携带异地规则：挑战将触发规则混合！(可在弹窗拒绝以尝试洗掉)",
-                    "⚠ 攜帶異地規則：挑戰將觸發規則混合！(可在視窗拒絕以嘗試洗掉)",
-                    "⚠ Foreign carried rules: Challenging will offer Rule Mixing!",
-                    "⚠ 他地域ルール持込中：対戦時にルール混合が発生します！",
+            let max_y = br_inner.bottom();
+            if let Some(grid) = portrait {
+                let badge = Rect::new(br_inner.right() - 24, br_inner.y, 24, 1);
+                let label = self.ui("portrait.badge_core_npc");
+                draw_centered_text(
+                    buf,
+                    badge,
+                    badge.y,
+                    label,
+                    Style::default().fg(theme.accent).bg(theme.panel_bg_alt),
                 );
+                let art = Rect::new(
+                    badge.x,
+                    badge.bottom(),
+                    badge.width,
+                    br_inner.height.saturating_sub(1).min(15),
+                );
+                render_grid_with_backdrop(
+                    buf,
+                    art,
+                    Some(grid),
+                    CardBackdrop::Solid(theme.panel_bg_alt),
+                    theme,
+                    self.graphics_mode,
+                    true,
+                    label,
+                );
+            }
+            for line in warning_lines.iter().take(max_y.saturating_sub(cy) as usize) {
                 buf.set_string(
                     br_inner.x,
                     cy,
-                    truncate_ellipsis(warn, br_inner.width as usize),
+                    line,
                     Style::default()
                         .fg(theme.warning)
                         .bg(theme.panel_bg)
@@ -1097,19 +1256,17 @@ impl App {
                 );
                 cy += 1;
             }
-            if let Some(entry) = entries.get(clamped) {
-                for line in self.format_career_entry_briefing(entry) {
-                    if cy >= max_y {
-                        break;
-                    }
-                    buf.set_string(
-                        br_inner.x,
-                        cy,
-                        truncate_ellipsis(&line, br_inner.width as usize),
-                        Style::default().fg(theme.text).bg(theme.panel_bg_alt),
-                    );
-                    cy += 1;
-                }
+            for line in briefing_lines
+                .iter()
+                .take(max_y.saturating_sub(cy) as usize)
+            {
+                buf.set_string(
+                    br_inner.x,
+                    cy,
+                    line,
+                    Style::default().fg(theme.text).bg(theme.panel_bg_alt),
+                );
+                cy += 1;
             }
         }
 
@@ -1297,6 +1454,14 @@ impl App {
                     difficulty_label(ai_tier_to_difficulty(def.ai_tier), self.locale),
                     lvls.join("/"),
                 )];
+                let note = self
+                    .data
+                    .i18n
+                    .npc_note(npc_id, self.locale)
+                    .unwrap_or(&def.notes);
+                if !note.is_empty() {
+                    lines.push(format!("· {note}"));
+                }
                 let live_rares = self.npc_live_rares(npc_id);
                 if !live_rares.is_empty() {
                     let names: Vec<&str> = live_rares
@@ -1352,7 +1517,7 @@ impl App {
                     lines.push(format!(
                         "CC Group #{} ({}) · {status}  ({}: {}/{})",
                         cc.order,
-                        cc.rank,
+                        cc_rank_label(&cc.rank, self.locale),
                         tr4(
                             self.locale,
                             "学园胜场",
@@ -1364,9 +1529,7 @@ impl App {
                         CC_UNLOCK_BALAMB_GARDEN_WINS
                     ));
                 }
-                if !def.notes.is_empty() {
-                    lines.push(format!("· {}", def.notes));
-                }
+
                 lines
             }
             CareerEntry::Trial(trial_id) => {
@@ -1421,6 +1584,13 @@ impl App {
     // -----------------------------------------------------------------------
 
     pub(super) fn handle_binder_action(&mut self, action: InputAction) {
+        if matches!(
+            action,
+            InputAction::OpenChronicle | InputAction::InspectBoard
+        ) {
+            self.open_chronicle(ScreenMode::CareerBinder);
+            return;
+        }
         let visible = self.binder.visible_cards(&self.career, &self.data);
         let count = visible.len();
 
@@ -1574,7 +1744,12 @@ impl App {
             | InputAction::NextTab
             | InputAction::MoveLeft
             | InputAction::MoveRight => {
-                self.dossier_tab = (self.dossier_tab + 1) % 2;
+                self.dossier_tab = (self.dossier_tab + 1)
+                    % if self.career.exchange.queen_radar_unlocked {
+                        3
+                    } else {
+                        2
+                    };
             }
             InputAction::Cancel => self.screen = ScreenMode::CareerWorld,
             InputAction::Quit => self.should_quit = true,
@@ -1596,7 +1771,7 @@ impl App {
         let body = Rect::new(area.x, area.y + tab_h, area.width, body_h);
         let footer = Rect::new(area.x, area.y + tab_h + body_h, area.width, footer_h);
 
-        let tab_specs = [
+        let mut tab_specs = vec![
             ButtonSpec::new(
                 tr4(
                     self.locale,
@@ -1618,6 +1793,13 @@ impl App {
                 theme.warning,
             ),
         ];
+        if self.career.exchange.queen_radar_unlocked {
+            tab_specs.push(ButtonSpec::new(
+                self.ui("exchange.queen_radar"),
+                theme.positive,
+            ));
+        }
+        self.dossier_tab = self.dossier_tab.min(tab_specs.len() - 1);
         self.hits.tab_rects = render_button_bar(
             frame,
             tab_rect,
@@ -1635,7 +1817,9 @@ impl App {
         let mut cy = inner.y;
         let max_y = inner.y + inner.height;
 
-        if self.dossier_tab == 0 {
+        if self.dossier_tab == 2 {
+            self.render_queen_radar(buf, inner, theme);
+        } else if self.dossier_tab == 0 {
             let total_games = self.career.wins + self.career.losses + self.career.draws;
             let win_pct = (self.career.wins * 100)
                 .checked_div(total_games)
@@ -1823,7 +2007,7 @@ impl App {
                     } else {
                         "🔒"
                     };
-                    format!("{mark}{}", m.rank)
+                    format!("{mark}{}", cc_rank_label(&m.rank, self.locale))
                 })
                 .collect();
             if cy < max_y {
@@ -1940,8 +2124,34 @@ impl App {
         theme: &ThemePalette,
     ) {
         let glyphs = self.glyphs();
-        let w = 60u16.min(area.width.saturating_sub(4));
-        let h = 13u16.min(area.height.saturating_sub(2));
+        let portrait = if area.width >= 96
+            && area.height >= 28
+            && self.graphics_mode == GraphicsMode::Halfblock
+        {
+            self.sprites
+                .portrait(npc_id)
+                .and_then(|s| s.sprite.get_section(24, 30))
+        } else {
+            None
+        };
+        let portrait_w = if portrait.is_some() { 25 } else { 0 };
+        let w = (if portrait.is_some() { 96u16 } else { 76u16 }).min(area.width.saturating_sub(4));
+        let show_survey =
+            self.career.exchange.rule_survey_tickets > 0 && self.rule_survey.is_none();
+        let base_h = if self.rule_survey.is_some() {
+            20u16
+        } else if show_survey {
+            16
+        } else {
+            13
+        };
+        let h = base_h
+            .max(if portrait.is_some() {
+                if show_survey { 24 } else { 21 }
+            } else {
+                0
+            })
+            .min(area.height.saturating_sub(2));
         let rect = Rect::new(
             area.x + area.width.saturating_sub(w) / 2,
             area.y + area.height.saturating_sub(h) / 2,
@@ -1958,7 +2168,7 @@ impl App {
         let inner = render_ff8_panel(frame.buffer_mut(), rect, Some(title), true, theme);
         {
             let buf = frame.buffer_mut();
-            let lines = [
+            let mut lines = vec![
                 format!(
                     "{}: {}",
                     self.data.npc_name(npc_id, self.locale),
@@ -2005,19 +2215,75 @@ impl App {
                     self.career.world_rules.config.max_mix_refusals.max(1),
                 ),
             ];
-            for (i, line) in lines.iter().enumerate() {
-                let y = inner.y + i as u16;
-                if y + 3 >= inner.y + inner.height {
-                    break;
-                }
-                buf.set_string(
-                    inner.x + 1,
-                    y,
-                    truncate_ellipsis(line, inner.width.saturating_sub(2) as usize),
-                    Style::default()
-                        .fg(if i == 0 { theme.warning } else { theme.text })
-                        .bg(theme.panel_bg),
+            if let Some(survey) = &self.rule_survey {
+                let candidates = |rules: RuleFlags| {
+                    if rules.0 == 0 {
+                        "—".into()
+                    } else {
+                        format_rules_summary(rules, self.locale)
+                    }
+                };
+                lines.extend([
+                    format!(
+                        "{}: {}",
+                        self.ui("daily.rules"),
+                        format_rules_summary(survey.mixed_rules, self.locale)
+                    ),
+                    format!(
+                        "+ {:.2}% · {}",
+                        f32::from(survey.spread_chance_bps) / 100.0,
+                        self.ui("world.rule_spread")
+                    ),
+                    format!("  {}", candidates(survey.spreadable_rules)),
+                    format!(
+                        "− {:.2}% · {}",
+                        f32::from(survey.abolish_chance_bps) / 100.0,
+                        self.ui("world.rule_abolished")
+                    ),
+                    format!("  {}", candidates(survey.abolishable_rules)),
+                    format!("= {:.2}%", f32::from(survey.no_change_chance_bps) / 100.0),
+                ]);
+            }
+            if let Some(grid) = portrait {
+                let badge = Rect::new(inner.right() - 24, inner.y, 24, 1);
+                let label = self.ui("portrait.badge_core_npc");
+                draw_centered_text(
+                    buf,
+                    badge,
+                    badge.y,
+                    label,
+                    Style::default().fg(theme.accent).bg(theme.panel_bg_alt),
                 );
+                let art = Rect::new(badge.x, badge.bottom(), badge.width, 15);
+                render_grid_with_backdrop(
+                    buf,
+                    art,
+                    Some(grid),
+                    CardBackdrop::Solid(theme.panel_bg_alt),
+                    theme,
+                    self.graphics_mode,
+                    true,
+                    label,
+                );
+            }
+            let available = inner.height.saturating_sub(if show_survey { 6 } else { 3 });
+            let mut y = inner.y;
+            for (i, line) in lines.iter().enumerate() {
+                for row in wrap_briefing(line, inner.width.saturating_sub(2 + portrait_w) as usize)
+                {
+                    if y >= inner.y + available {
+                        break;
+                    }
+                    buf.set_string(
+                        inner.x + 1,
+                        y,
+                        row,
+                        Style::default()
+                            .fg(if i == 0 { theme.warning } else { theme.text })
+                            .bg(theme.panel_bg),
+                    );
+                    y += 1;
+                }
             }
         }
 
@@ -2052,12 +2318,32 @@ impl App {
             btn_area,
             &specs,
             cursor,
-            true,
+            cursor < 3,
             ButtonOrientation::Horizontal,
             1,
             theme,
             &glyphs,
         );
+        if show_survey {
+            let label = format!(
+                "{} ({}: 1)",
+                self.ui("exchange.rule_survey_ticket"),
+                self.ui("exchange.cost")
+            );
+            let ticket = [ButtonSpec::new(&label, theme.positive)];
+            let rect = Rect::new(btn_area.x, btn_area.y.saturating_sub(3), btn_area.width, 3);
+            self.hits.modal_button_rects.extend(render_button_bar(
+                frame,
+                rect,
+                &ticket,
+                0,
+                cursor == 3,
+                ButtonOrientation::Horizontal,
+                1,
+                theme,
+                &glyphs,
+            ));
+        }
     }
 
     pub(super) fn activate_rule_mix_choice(
@@ -2066,6 +2352,26 @@ impl App {
         region: RegionId,
         choice: usize,
     ) {
+        if choice == 3 && self.rule_survey.is_none() && self.career.exchange.rule_survey_tickets > 0
+        {
+            match self.career.use_rule_survey_ticket(region) {
+                Ok(survey) => {
+                    self.rule_survey = Some(survey);
+                    self.save_career_quietly();
+                    self.modal = ActiveModal::RuleMixPrompt {
+                        npc_id,
+                        region,
+                        cursor: 0,
+                    };
+                }
+                Err(ttt_core::ExchangeError::NoSurveyTicket) => {
+                    self.push_toast(self.ui("exchange.insufficient"))
+                }
+                Err(_) => self.push_toast(format!("⚠ {}", self.ui("exchange.rule_survey_ticket"))),
+            }
+            return;
+        }
+        self.rule_survey = None;
         match choice {
             0 => {
                 self.modal = ActiveModal::None;

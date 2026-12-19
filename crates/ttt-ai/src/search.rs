@@ -643,7 +643,15 @@ pub fn search_complete_info(
             );
 
             let (score_diff, wdl_permille) = if is_exact {
-                if let Some(td) = exact_term_diff {
+                if params.goal == GoalMode::MaxDiff {
+                    let wdl = score_to_wdl_permille(best_score, params.goal, true);
+                    let diff = if wdl[1] == 1000 {
+                        0.0
+                    } else {
+                        score_to_card_diff(best_score, params.goal, true)
+                    };
+                    (diff, wdl)
+                } else if let Some(td) = exact_term_diff {
                     let wdl = if td > 0 {
                         [1000, 0, 0]
                     } else if td < 0 {
@@ -755,6 +763,7 @@ pub fn evaluate_world_all_moves(
         worker.pv_len[1] = 0;
 
         let score = if eff_depth <= 1 {
+            worker.nodes += 1;
             if next.ply >= 9 {
                 -eval_terminal(&next, cat, goal)
             } else {
@@ -770,9 +779,15 @@ pub fn evaluate_world_all_moves(
 
         worker.update_pv(0, mv);
         let (pv, exact_diff) =
-            worker.reconstruct_pv_and_terminal_diff(root_state, mv, usize::from(remaining));
+            worker.reconstruct_pv_and_terminal_diff(root_state, mv, usize::from(eff_depth));
 
-        let card_diff = if is_exact {
+        let card_diff = if is_exact && goal == GoalMode::MaxDiff {
+            if score_to_wdl_permille(score, goal, true)[1] == 1000 {
+                0.0
+            } else {
+                score_to_card_diff(score, goal, true)
+            }
+        } else if is_exact {
             exact_diff
                 .map(f32::from)
                 .unwrap_or_else(|| score_to_card_diff(score, goal, true))

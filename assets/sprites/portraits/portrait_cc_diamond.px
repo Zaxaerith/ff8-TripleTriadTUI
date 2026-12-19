@@ -1,0 +1,54 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# CC Diamond - twin cadets with turquoise hair ties
+format: px3
+slug: portrait_cc_diamond
+source: original-ttt
+style: 16-bit Pixel
+---palette---
+K=#282532
+q=#46313A
+s=#BE8872
+F=#F6D0AF
+r=#BF7775
+e=#302E3B
+i=#52778A
+h=#6A432E
+m=#A57143
+l=#D9A36D
+j=#1D3042
+c=#344E68
+C=#69859C
+a=#478B91
+A=#9FE4D8
+B=#C5CCD0
+---24x30---
+........................
+........................
+........................
+........................
+................KKK.....
+..............KKKhhK....
+....KK.......KKhhhhhK...
+...Kmhhm.....Khhlhhhh...
+..Khhlhhm...KhhlhhmhAK..
+.Khhlhhhhm..KhhhFFshha..
+.KhhhhFhhh..KhhFFFFFhK..
+.KhhhFFFhh..KhAFFFFFhK..
+.KhAFFFFFhK.KhaFeFFesA..
+.KhaFeFFesK.KhsFiFFishK.
+.KhsFiFFisK.KmsFFFFFshK.
+.KhsFFFFFsK.KmssFrqsshK.
+.KmssFrqssK.KmmssFsshhK.
+.KmmssFssK...KmmssshhhK.
+.KKmmsssmK.....KKKKhhhK.
+..KKKKKKKK....KKBBKKhh..
+...KKBBKK.....KBBBBKKK..
+...KBBBBKK...KCBaaccKK..
+..KCBaaccKK.KCCCaBcccKK.
+.KCCCaBcccKKKCCcBBcccKK.
+.KCCcBBcccKKKccAcccccKK.
+.KccAcccccKKKccccccjccK.
+.KccccccjccKKcccccccccK.
+.KcccccccccKKKKKKKKKKKK.
+.KKKKKKKKKKKK...........
+........................

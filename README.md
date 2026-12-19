@@ -38,6 +38,22 @@ It ships as standalone single-file portable binaries (**`ttt`** and zero-TUI-dep
   - Keyboard, mouse, Xbox/PlayStation/Switch/HID gamepads (`gilrs` + zero-dependency Windows `winmm.dll`), live dynamic device prompts, DECSET 1004 terminal focus isolation, and 4 languages (`zh-CN` / `zh-TW` / `en` / `ja`).
 - **Independent `ttt-engine` & TTI v1 Protocol**:
   - Zero-TUI-dependency solver (`FastState` + Negamax/PVS + Alpha-Beta + Zobrist TT + exact endgame solving + Multi-PV; strict `&BotView` non-cheat belief-sampled PIMC / IS-MCTS with CVaR risk awareness for closed hands) with a UCI-style `TTI v1` stdio interface and `--engine-p2` external engine hosting.
+- **Wave 8 — SeeD Expeditions & Card Room**:
+  - Draft a five-card deck from three-card offers and compete across an eight-region expedition; exchange surplus cards for rewards and equip five card backs, including four new original designs.
+- **Replay Coach & Workshop Verification**:
+  - Review move grades, accuracy, score trends and turning points; run workshop puzzles through one-click AI verification. `ttt-engine coach <replay.json>` provides replay analysis from the CLI.
+- **Parallel Bayesian PIMC**:
+  - Analyze closed-hand games with belief-sampled determinizations across multiple threads, preserving strict `BotView` information isolation.
+- **Tactical Move Preview & Live Evaluation**:
+  - Preview rule triggers and card flips before committing a move, with live position evaluation that preserves hidden-hand information boundaries.
+- **SeeD 16-Player Knockout Cup**:
+  - Enter a local single-player tournament with a progression bracket and simulated NPC match results.
+- **Card Chronicle Hall**:
+  - Sort card ownership and transfer histories, and follow rare cards through a dedicated timeline.
+- **Original-Art Fallback**:
+  - `--original-art-only` selects the five-asset original fallback set, including the original world map and four badge-card designs.
+- **Core NPC Portraits & Asset Gallery Tabs**:
+  - Original `24×30` portraits for key characters and card players appear in career dossiers and the Pixel Gallery, alongside a dedicated fallback-art tab.
 
 ## Build & Run
 
@@ -52,6 +68,7 @@ Useful `ttt` flags:
 - `ttt --engine-p2 "<command>"` — host an external TTI v1 engine (e.g., `ttt --engine-p2 "target/release/ttt-engine"`)
 - `ttt --assets-dir <dir>` — override `.px v3` sprites at runtime (`Ctrl+R` hot-reloads)
 - `ttt --data-dir <dir>` — override local save/settings/replays directory
+- `ttt --original-art-only` — use the original-art fallback set without adapted sprites
 
 ## Verification Gates
 

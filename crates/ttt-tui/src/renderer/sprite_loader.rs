@@ -14,7 +14,7 @@ use std::collections::BTreeMap;
 use std::env;
 use std::fs;
 use std::path::{Path, PathBuf};
-use ttt_core::{CardId, Element};
+use ttt_core::{CardCatalog, CardCategory, CardId, Element};
 
 mod embedded_px3 {
     include!(concat!(env!("OUT_DIR"), "/embedded_px3.rs"));
@@ -80,9 +80,12 @@ pub struct ReloadSummary {
 #[derive(Debug, Clone)]
 pub struct SpriteRegistry {
     by_slug: BTreeMap<String, LoadedSprite>,
+    original_by_slug: BTreeMap<String, LoadedSprite>,
     by_id: BTreeMap<CardId, String>,
     cli_assets_dir: Option<PathBuf>,
     allow_disk_scan: bool,
+    original_art_only: bool,
+    full_art_available: bool,
     last_summary: ReloadSummary,
 }
 
@@ -91,9 +94,12 @@ impl SpriteRegistry {
     pub fn load(cli_assets_dir: Option<PathBuf>) -> Self {
         let mut reg = Self {
             by_slug: BTreeMap::new(),
+            original_by_slug: BTreeMap::new(),
             by_id: BTreeMap::new(),
             cli_assets_dir,
             allow_disk_scan: true,
+            original_art_only: false,
+            full_art_available: false,
             last_summary: ReloadSummary::default(),
         };
         reg.reload();
@@ -104,9 +110,12 @@ impl SpriteRegistry {
     pub fn load_builtin_only() -> Self {
         let mut reg = Self {
             by_slug: BTreeMap::new(),
+            original_by_slug: BTreeMap::new(),
             by_id: BTreeMap::new(),
             cli_assets_dir: None,
             allow_disk_scan: false,
+            original_art_only: false,
+            full_art_available: false,
             last_summary: ReloadSummary::default(),
         };
         reg.reload();
@@ -116,18 +125,17 @@ impl SpriteRegistry {
     /// Reload all layers in priority order (called at startup and on `Ctrl+R`).
     pub fn reload(&mut self) -> ReloadSummary {
         let mut by_slug: BTreeMap<String, LoadedSprite> = BTreeMap::new();
+        let mut original_by_slug = BTreeMap::new();
         let mut by_id: BTreeMap<CardId, String> = BTreeMap::new();
         let mut summary = ReloadSummary::default();
 
         // Layer 1 (lowest): built-in Wave 1 original pilot `.px v3` sprites
         for raw in build_builtin_pilot_px3_docs() {
             let parsed = parse_px3(&raw).expect("built-in pilot .px v3 sprite must be valid");
-            let slug = parsed.slug.clone();
-            if let Some(cid) = parsed.id {
-                by_id.insert(cid, slug.clone());
-            }
-            by_slug.insert(
-                slug,
+            insert_loaded(
+                &mut by_slug,
+                &mut by_id,
+                &mut original_by_slug,
                 LoadedSprite {
                     sprite: parsed,
                     origin: SpriteOrigin::BuiltInPilot,
@@ -143,12 +151,10 @@ impl SpriteRegistry {
                 if parsed.slug == "unnamed_sprite" {
                     parsed.slug = stem.to_string();
                 }
-                let slug = parsed.slug.clone();
-                if let Some(cid) = parsed.id {
-                    by_id.insert(cid, slug.clone());
-                }
-                by_slug.insert(
-                    slug,
+                insert_loaded(
+                    &mut by_slug,
+                    &mut by_id,
+                    &mut original_by_slug,
                     LoadedSprite {
                         sprite: parsed,
                         origin: SpriteOrigin::EmbeddedAsset,
@@ -201,12 +207,10 @@ impl SpriteRegistry {
                                 {
                                     parsed.slug = stem.to_string();
                                 }
-                                let slug = parsed.slug.clone();
-                                if let Some(cid) = parsed.id {
-                                    by_id.insert(cid, slug.clone());
-                                }
-                                by_slug.insert(
-                                    slug,
+                                insert_loaded(
+                                    &mut by_slug,
+                                    &mut by_id,
+                                    &mut original_by_slug,
                                     LoadedSprite {
                                         sprite: parsed,
                                         origin,
@@ -241,8 +245,12 @@ impl SpriteRegistry {
             }
         }
 
+        self.full_art_available = by_slug
+            .values()
+            .any(|entry| entry.sprite.id.is_some() && entry.sprite.source != PxSource::OriginalTtt);
         summary.total_count = by_slug.len();
         self.by_slug = by_slug;
+        self.original_by_slug = original_by_slug;
         self.by_id = by_id;
         self.last_summary = summary.clone();
         summary
@@ -252,13 +260,49 @@ impl SpriteRegistry {
         &self.last_summary
     }
 
+    pub fn set_original_art_only(&mut self, original: bool) {
+        self.original_art_only = original;
+    }
+
+    pub fn original_art_active(&self) -> bool {
+        self.original_art_only || !self.full_art_available
+    }
+
     pub fn get_by_slug(&self, slug: &str) -> Option<&LoadedSprite> {
-        self.by_slug.get(slug)
+        if self.original_art_active() {
+            self.original_sprite(slug)
+        } else {
+            self.by_slug.get(slug)
+        }
+    }
+
+    pub fn original_sprite(&self, slug: &str) -> Option<&LoadedSprite> {
+        self.original_by_slug.get(slug)
     }
 
     pub fn get_by_id(&self, id: CardId) -> Option<&LoadedSprite> {
-        let slug = self.by_id.get(&id)?;
-        self.by_slug.get(slug)
+        if !self.original_art_active()
+            && let Some(slug) = self.by_id.get(&id)
+            && let Some(entry) = self.get_by_slug(slug)
+        {
+            return Some(entry);
+        }
+        self.original_sprite(fallback_slug(CardCatalog::canonical().card(id).category))
+    }
+
+    pub fn world_map(&self) -> Option<&LoadedSprite> {
+        if !self.original_art_active()
+            && let Some(map) = self.get_by_slug("ff8_world")
+        {
+            return Some(map);
+        }
+        self.original_sprite("world_map_original")
+    }
+
+    pub fn portrait(&self, npc_id: &str) -> Option<&LoadedSprite> {
+        let slug = crate::data::portrait_slug(npc_id)?;
+        self.get_by_slug(slug)
+            .filter(|sprite| sprite.sprite.get_section(24, 30).is_some())
     }
 
     pub fn get_element_badge(&self, el: Element) -> Option<&LoadedSprite> {
@@ -277,18 +321,69 @@ impl SpriteRegistry {
     }
 
     pub fn loaded_sprites(&self) -> Vec<&LoadedSprite> {
-        self.by_slug.values().collect()
+        let by_slug = if self.original_art_active() {
+            &self.original_by_slug
+        } else {
+            &self.by_slug
+        };
+        by_slug.values().collect()
+    }
+
+    pub fn card_back(&self, id: &str) -> Option<&LoadedSprite> {
+        self.get_by_slug(card_back_slug(id)).filter(|loaded| {
+            loaded
+                .sprite
+                .get_section(32, 40)
+                .is_some_and(|g| !g.is_empty())
+                && loaded
+                    .sprite
+                    .get_section(16, 20)
+                    .is_some_and(|g| !g.is_empty())
+        })
     }
 
     pub fn card_sprites(&self) -> Vec<&LoadedSprite> {
-        self.by_slug
-            .values()
-            .filter(|s| s.sprite.id.is_some() || s.sprite.slug == "card_back")
+        self.loaded_sprites()
+            .into_iter()
+            .filter(|s| s.sprite.id.is_some() || s.sprite.slug.starts_with("card_back"))
             .collect()
     }
 
     pub fn set_cli_assets_dir(&mut self, dir: Option<PathBuf>) {
         self.cli_assets_dir = dir;
+    }
+}
+
+fn insert_loaded(
+    by_slug: &mut BTreeMap<String, LoadedSprite>,
+    by_id: &mut BTreeMap<CardId, String>,
+    originals: &mut BTreeMap<String, LoadedSprite>,
+    loaded: LoadedSprite,
+) {
+    let slug = loaded.sprite.slug.clone();
+    if let Some(id) = loaded.sprite.id {
+        by_id.insert(id, slug.clone());
+    }
+    if loaded.sprite.source == PxSource::OriginalTtt {
+        originals.insert(slug.clone(), loaded.clone());
+    }
+    by_slug.insert(slug, loaded);
+}
+
+pub const fn fallback_slug(category: CardCategory) -> &'static str {
+    match category {
+        CardCategory::Monster => "fallback_monster",
+        CardCategory::Boss => "fallback_boss",
+        CardCategory::Gf => "fallback_gf",
+        CardCategory::Character => "fallback_character",
+    }
+}
+
+pub fn card_back_slug(id: &str) -> &str {
+    if id == ttt_core::DEFAULT_CARD_BACK_ID {
+        "card_back"
+    } else {
+        id
     }
 }
 
@@ -797,6 +892,24 @@ mod tests {
         }
         assert!(reg.get_by_id(109).is_some());
         assert!(reg.get_element_badge(Element::Fire).is_some());
+    }
+
+    #[test]
+    fn stripped_registry_automatically_uses_original_fallbacks() {
+        let mut registry = SpriteRegistry::load_builtin_only();
+        registry
+            .by_slug
+            .retain(|_, s| s.sprite.source == PxSource::OriginalTtt);
+        registry
+            .by_id
+            .retain(|_, slug| registry.by_slug.contains_key(slug));
+        registry.full_art_available = false;
+        assert!(registry.original_art_active());
+        for card in CardCatalog::canonical().cards() {
+            let sprite = registry.get_by_id(card.id).unwrap();
+            assert_eq!(sprite.slug(), fallback_slug(card.category));
+        }
+        assert_eq!(registry.world_map().unwrap().slug(), "world_map_original");
     }
 
     #[test]

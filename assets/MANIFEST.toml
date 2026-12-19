@@ -8,9 +8,9 @@ format = "px3"
 baseline = "PS1_SLUS_00892"
 ffrk_source_base = "https://www.spriters-resource.com/mobile/finalfantasyrecordkeeper/"
 total_cards = 110
-total_auxiliary = 10
+total_auxiliary = 37
 ready_cards = 110
-ready_auxiliary = 10
+ready_auxiliary = 37
 ffrk_coverage_cards = 87
 ps1_adapted_cards = 23
 original_gap_cards = 0
@@ -24,6 +24,42 @@ status = "ready"
 source = "original-ttt"
 dimensions = ["32x40", "16x20"]
 notes = "Classic FFVIII Triple Triad symmetrical filigree & emblem card back"
+
+[[auxiliary]]
+slug = "card_back_seed"
+category = "ui"
+path = "assets/sprites/ui/card_back_seed.px"
+status = "ready"
+source = "original-ttt"
+dimensions = ["32x40", "16x20"]
+notes = "Original commemorative academy card back with a silver winged sapphire crest on navy"
+
+[[auxiliary]]
+slug = "card_back_griever"
+category = "ui"
+path = "assets/sprites/ui/card_back_griever.px"
+status = "ready"
+source = "original-ttt"
+dimensions = ["32x40", "16x20"]
+notes = "Original commemorative lionheart card back with a silver lion, blade and shield on charcoal"
+
+[[auxiliary]]
+slug = "card_back_ragnarok"
+category = "ui"
+path = "assets/sprites/ui/card_back_ragnarok.px"
+status = "ready"
+source = "original-ttt"
+dimensions = ["32x40", "16x20"]
+notes = "Original commemorative crimson dragon airship card back with an alloy rivet frame on indigo"
+
+[[auxiliary]]
+slug = "card_back_chocobo"
+category = "ui"
+path = "assets/sprites/ui/card_back_chocobo.px"
+status = "ready"
+source = "original-ttt"
+dimensions = ["32x40", "16x20"]
+notes = "Original commemorative golden feather card back with amber pinions and stars on walnut"
 
 [[auxiliary]]
 slug = "fire"
@@ -102,9 +138,218 @@ slug = "world_map"
 category = "map"
 path = "assets/sprites/maps/ff8_world.px"
 status = "ready"
+source = "adapted-ff8-ps1"
+dimensions = ["160x90", "96x54"]
+source_reference = "Final Fantasy VIII (1999 PS1), local unlabeled 900x650 world map: target/tmp/ff8_world_map_clean.png"
+conversion = "tools/convert_world_map.py; centered aspect-preserving fit, 5x5 land/shore-aware area sampling, fixed 22-color palette without dithering; source-aligned FH railway and Lunar Base inset"
+notes = "Unofficial non-commercial FFVIII map adaptation; original IP belongs to Square Enix. Eligible for ADR-014 DMCA stripping."
+
+[[auxiliary]]
+slug = "fallback_boss"
+category = "fallback"
+path = "assets/sprites/fallback/fallback_boss.px"
+status = "ready"
+source = "original-ttt"
+dimensions = ["32x40", "16x20"]
+notes = "Antique gold crown and crossed sword heraldry"
+
+[[auxiliary]]
+slug = "fallback_character"
+category = "fallback"
+path = "assets/sprites/fallback/fallback_character.px"
+status = "ready"
+source = "original-ttt"
+dimensions = ["32x40", "16x20"]
+notes = "Bright silver pinions and heart-clasp blade"
+
+[[auxiliary]]
+slug = "fallback_gf"
+category = "fallback"
+path = "assets/sprites/fallback/fallback_gf.px"
+status = "ready"
+source = "original-ttt"
+dimensions = ["32x40", "16x20"]
+notes = "Ice-cyan astral invocation circle and star"
+
+[[auxiliary]]
+slug = "fallback_monster"
+category = "fallback"
+path = "assets/sprites/fallback/fallback_monster.px"
+status = "ready"
+source = "original-ttt"
+dimensions = ["32x40", "16x20"]
+notes = "Bronze drake silhouette and claw heraldry"
+
+[[auxiliary]]
+slug = "world_map_original"
+category = "fallback"
+path = "assets/sprites/fallback/world_map_original.px"
+status = "ready"
 source = "original-ttt"
 dimensions = ["160x90", "96x54"]
-notes = "Original HD 8-region FFVIII world map canvas"
+notes = "Original geometric sea chart; W7-D1 region anchors and lunar inset"
+
+[[auxiliary]]
+slug = "portrait_caraway"
+category = "portrait"
+path = "assets/sprites/portraits/portrait_caraway.px"
+status = "ready"
+source = "original-ttt"
+dimensions = ["24x30"]
+notes = "General Caraway - swept silver hair and ceremonial officer uniform"
+
+[[auxiliary]]
+slug = "portrait_cc_club"
+category = "portrait"
+path = "assets/sprites/portraits/portrait_cc_club.px"
+status = "ready"
+source = "original-ttt"
+dimensions = ["24x30"]
+notes = "CC Club - composed dark-haired cadet"
+
+[[auxiliary]]
+slug = "portrait_cc_diamond"
+category = "portrait"
+path = "assets/sprites/portraits/portrait_cc_diamond.px"
+status = "ready"
+source = "original-ttt"
+dimensions = ["24x30"]
+notes = "CC Diamond - twin cadets with turquoise hair ties"
+
+[[auxiliary]]
+slug = "portrait_cc_heart"
+category = "portrait"
+path = "assets/sprites/portraits/portrait_cc_heart.px"
+status = "ready"
+source = "original-ttt"
+dimensions = ["24x30"]
+notes = "CC Heart / Xu - long black hair and commander epaulettes"
+
+[[auxiliary]]
+slug = "portrait_cc_jack"
+category = "portrait"
+path = "assets/sprites/portraits/portrait_cc_jack.px"
+status = "ready"
+source = "original-ttt"
+dimensions = ["24x30"]
+notes = "CC Jack - cadet with lively swept hair"
+
+[[auxiliary]]
+slug = "portrait_cc_joker"
+category = "portrait"
+path = "assets/sprites/portraits/portrait_cc_joker.px"
+status = "ready"
+source = "original-ttt"
+dimensions = ["24x30"]
+notes = "CC Joker - motley cap and theatrical half-mask"
+
+[[auxiliary]]
+slug = "portrait_cc_king"
+category = "portrait"
+path = "assets/sprites/portraits/portrait_cc_king.px"
+status = "ready"
+source = "original-ttt"
+dimensions = ["24x30"]
+notes = "CC King / Quistis - golden ponytail, glasses and instructor collar"
+
+[[auxiliary]]
+slug = "portrait_cc_spade"
+category = "portrait"
+path = "assets/sprites/portraits/portrait_cc_spade.px"
+status = "ready"
+source = "original-ttt"
+dimensions = ["24x30"]
+notes = "CC Spade - senior cadet with cropped hair and insignia"
+
+[[auxiliary]]
+slug = "portrait_cid"
+category = "portrait"
+path = "assets/sprites/portraits/portrait_cid.px"
+status = "ready"
+source = "original-ttt"
+dimensions = ["24x30"]
+notes = "Headmaster Cid - silver beard, round spectacles and headmaster suit"
+
+[[auxiliary]]
+slug = "portrait_dobe"
+category = "portrait"
+path = "assets/sprites/portraits/portrait_dobe.px"
+status = "ready"
+source = "original-ttt"
+dimensions = ["24x30"]
+notes = "Mayor Dobe - white hair, knitted scarf and wool sweater"
+
+[[auxiliary]]
+slug = "portrait_edea"
+category = "portrait"
+path = "assets/sprites/portraits/portrait_edea.px"
+status = "ready"
+source = "original-ttt"
+dimensions = ["24x30"]
+notes = "Edea Kramer - original spired witch headdress and silver mantle"
+
+[[auxiliary]]
+slug = "portrait_ellone"
+category = "portrait"
+path = "assets/sprites/portraits/portrait_ellone.px"
+status = "ready"
+source = "original-ttt"
+dimensions = ["24x30"]
+notes = "Ellone - soft chestnut hair and light green coat"
+
+[[auxiliary]]
+slug = "portrait_kadowaki"
+category = "portrait"
+path = "assets/sprites/portraits/portrait_kadowaki.px"
+status = "ready"
+source = "original-ttt"
+dimensions = ["24x30"]
+notes = "Dr. Kadowaki - pinned hair, spectacles and white coat"
+
+[[auxiliary]]
+slug = "portrait_laguna"
+category = "portrait"
+path = "assets/sprites/portraits/portrait_laguna.px"
+status = "ready"
+source = "original-ttt"
+dimensions = ["24x30"]
+notes = "President Laguna - shoulder-length hair, field jacket and smile"
+
+[[auxiliary]]
+slug = "portrait_ma_dincht"
+category = "portrait"
+path = "assets/sprites/portraits/portrait_ma_dincht.px"
+status = "ready"
+source = "original-ttt"
+dimensions = ["24x30"]
+notes = "Ma Dincht - warm curls and domestic apron"
+
+[[auxiliary]]
+slug = "portrait_odine"
+category = "portrait"
+path = "assets/sprites/portraits/portrait_odine.px"
+status = "ready"
+source = "original-ttt"
+dimensions = ["24x30"]
+notes = "Dr. Odine - unruly silver hair, Esthar goggles and lab coat"
+
+[[auxiliary]]
+slug = "portrait_queen"
+category = "portrait"
+path = "assets/sprites/portraits/portrait_queen.px"
+status = "ready"
+source = "original-ttt"
+dimensions = ["24x30"]
+notes = "Card Queen - crimson court dress, gilt diadem and card brooch"
+
+[[auxiliary]]
+slug = "portrait_squall"
+category = "portrait"
+path = "assets/sprites/portraits/portrait_squall.px"
+status = "ready"
+source = "original-ttt"
+dimensions = ["24x30"]
+notes = "Squall - dark swept spikes, brow scar and shearling jacket"
 
 [[cards]]
 id = 0

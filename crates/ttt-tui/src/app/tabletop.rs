@@ -4,7 +4,7 @@
 //! background AI / external TTI worker polling, fair Multi-PV analysis, and post-match Trade flow.
 
 use super::*;
-use crate::data::{REGION_PRESETS, format_rules_summary, trade_rule_label};
+use crate::data::{REGION_PRESETS, format_rules_summary, rule_flag_label, trade_rule_label};
 use crate::presenter::PresenterCommand;
 use crate::tti_client::{AiMoveJob, MultiPvJob};
 use crate::widgets::{
@@ -24,7 +24,7 @@ use ratatui::{
 use ttt_ai::{GoalMode, SearchConfig};
 use ttt_core::{
     MatchConfig, MatchOutcome, MatchPhase, MoveAction, Owner, RuleFlags, TradeRule,
-    diff_claim_count, element_modifier, resolve_placement, resolve_trade,
+    diff_claim_count, element_modifier, resolve_trade,
 };
 
 impl App {
@@ -90,7 +90,18 @@ impl App {
         start_log_label: String,
     ) {
         let first_turn = state.first_turn();
+        self.clear_chronicle_pending();
         self.match_context = context;
+        self.practice.result = None;
+        if !matches!(
+            self.match_context,
+            ActiveMatchContext::QuickMatch | ActiveMatchContext::WorkshopPlaytest
+        ) || self.quick_cfg.mode == MatchMode::Local2P
+        {
+            self.practice.preview_enabled = false;
+            self.practice.eval_enabled = false;
+            self.multipv_enabled = false;
+        }
         self.match_state = Some(state);
         self.presenter.reset();
         self.play_state = PlayInputState::SelectCard;
@@ -116,6 +127,9 @@ impl App {
     pub(super) fn rematch_current_context(&mut self) {
         match self.match_context.clone() {
             ActiveMatchContext::QuickMatch => self.start_quick_match(),
+            ActiveMatchContext::Tournament { .. } => self.launch_tournament_match(),
+            ActiveMatchContext::WorkshopPlaytest => self.launch_workshop_playtest(),
+            ActiveMatchContext::Draft { .. } => self.launch_draft_match(),
             ActiveMatchContext::CareerNpc { npc_id, .. } => {
                 self.initiate_career_npc_challenge(npc_id);
             }
@@ -167,14 +181,8 @@ impl App {
     }
 
     pub(super) fn toggle_multipv(&mut self) {
-        if self.quick_cfg.mode == MatchMode::Local2P {
-            self.push_toast(tr4(
-                self.locale,
-                "本地双人模式禁用 Multi-PV 分析以防剧透",
-                "本地雙人模式停用 Multi-PV 分析以防劇透",
-                "Multi-PV disabled in Local 2P mode",
-                "ローカル2Pでは Multi-PV 解析を無効化しています",
-            ));
+        if !self.practice_allowed() {
+            self.push_toast(self.ui("practice.disabled_in_ranked"));
             return;
         }
         self.multipv_enabled = !self.multipv_enabled;
@@ -279,8 +287,9 @@ impl App {
                     MatchPhase::SuddenDeathPending { next_round } => {
                         let next_first = st.first_turn().flip();
                         self.match_log.push(format!(
-                            "5-5 {} → Sudden Death R{next_round}!",
-                            tr4(self.locale, "平局", "平局", "Draw", "引き分け")
+                            "5-5 {} → {} R{next_round}!",
+                            tr4(self.locale, "平局", "平局", "Draw", "引き分け"),
+                            rule_flag_label(RuleFlags::SUDDEN_DEATH, self.locale)
                         ));
                         self.presenter
                             .start_sudden_death_swap(next_round, next_first, speed);
@@ -364,6 +373,7 @@ impl App {
                         self.match_seed_counter
                             .wrapping_add(u32::from(st.ply()) * 13),
                     );
+                    cfg.threads = self.ai_threads.count();
                     cfg.goal = goal_for_trade(st.trade_rule());
                     self.ai_job = Some(AiMoveJob::spawn(
                         view,
@@ -383,6 +393,7 @@ impl App {
                         self.match_seed_counter
                             .wrapping_add(u32::from(st.ply()) * 13),
                     );
+                    cfg.threads = self.ai_threads.count();
                     cfg.goal = goal_for_trade(st.trade_rule());
                     self.ai_job = Some(AiMoveJob::spawn(
                         view,
@@ -398,7 +409,7 @@ impl App {
     }
 
     fn maybe_spawn_multipv(&mut self) {
-        if !self.multipv_enabled || self.quick_cfg.mode == MatchMode::Local2P {
+        if !self.multipv_enabled || !self.practice_allowed() {
             return;
         }
         let Some(ref st) = self.match_state else {
@@ -411,6 +422,7 @@ impl App {
         let view = st.to_bot_view(Owner::Player);
         let mut cfg =
             SearchConfig::for_difficulty(AiDifficulty::CcMaster, st.seed().wrapping_add(9));
+        cfg.threads = self.ai_threads.count();
         cfg.multipv = 4;
         cfg.goal = goal_for_trade(st.trade_rule());
         self.multipv_result = None;
@@ -421,6 +433,7 @@ impl App {
         let Some(ref mut st) = self.match_state else {
             return;
         };
+        let board_before = *st.board();
         let res = match st.apply_move(action, self.data.catalog) {
             Ok(r) => r,
             Err(err) => {
@@ -436,6 +449,7 @@ impl App {
             }
         };
 
+        self.record_chronicle_ply(&res, &board_before);
         self.multipv_job = None;
         self.multipv_result = None;
         self.locked_hand_slot = None;
@@ -450,9 +464,15 @@ impl App {
         let c = res.cell % 3 + 1;
         let mut entry = format!("{side_s}: {card_name}→({r},{c})");
         if res.triggered_same {
-            entry.push_str(tr4(self.locale, " 同数!", " 同數!", " SAME!", " セイム!"));
+            entry.push_str(&format!(
+                " {}!",
+                rule_flag_label(RuleFlags::SAME, self.locale)
+            ));
         } else if res.triggered_plus {
-            entry.push_str(tr4(self.locale, " 加算!", " 加算!", " PLUS!", " プラス!"));
+            entry.push_str(&format!(
+                " {}!",
+                rule_flag_label(RuleFlags::PLUS, self.locale)
+            ));
         }
         let flips = res.total_flips();
         if flips > 0 {
@@ -465,7 +485,62 @@ impl App {
         self.drain_instant_presentation();
     }
 
+    pub(super) fn can_offer_agreed_draw(&self) -> bool {
+        self.screen == ScreenMode::Tabletop
+            && matches!(self.modal, ActiveModal::None)
+            && self.hotseat_curtain.is_none()
+            && self
+                .match_state
+                .as_ref()
+                .is_some_and(MatchState::can_agree_draw)
+    }
+
+    fn agreed_draw_label(&self) -> String {
+        let glyphs = self.glyphs();
+        let key = if glyphs.is_gamepad() {
+            GamepadButtonToken::RightBumper.label(glyphs.style())
+        } else {
+            "D"
+        };
+        format!(
+            "{} [{key}]",
+            tr4(
+                self.locale,
+                "协商和局",
+                "協商和局",
+                "Agree Draw",
+                "合意引き分け"
+            )
+        )
+    }
+
     pub(super) fn handle_tabletop_action(&mut self, action: InputAction) {
+        if action == InputAction::AgreeDraw && self.can_offer_agreed_draw() {
+            let state = self.match_state.as_mut().unwrap();
+            let outcome = state.agree_draw().expect("eligible Sudden Death draw");
+            self.ai_job = None;
+            self.multipv_job = None;
+            self.multipv_result = None;
+            self.locked_hand_slot = None;
+            self.match_log.push(
+                tr4(
+                    self.locale,
+                    "协商和局",
+                    "協商和局",
+                    "Agreed draw",
+                    "合意引き分け",
+                )
+                .to_owned(),
+            );
+            self.presenter.start_match_finish(
+                outcome,
+                state.score(Owner::Player),
+                state.score(Owner::Opponent),
+                self.controls.anim_speed,
+            );
+            self.drain_instant_presentation();
+            return;
+        }
         if self.presenter.is_blocking() {
             match action {
                 InputAction::Confirm => {
@@ -617,44 +692,15 @@ impl App {
     }
 
     fn compute_placement_preview(&self) -> Option<PlacementPreview> {
-        if self.play_state != PlayInputState::PlaceCard || !self.is_human_turn() {
+        if self.presenter.is_blocking() {
             return None;
         }
-        let slot = self.locked_hand_slot?;
-        let st = self.match_state.as_ref()?;
-        let cell = self.board_cursor;
-        if st.board()[usize::from(cell)].is_some() {
-            return None;
-        }
-        let side = st.turn();
-        let entry = st.hand(side).get(slot)?;
-        let mut scratch = *st.board();
-        let outcome = resolve_placement(
-            &mut scratch,
-            st.cell_elements(),
-            st.rules(),
-            st.profile(),
-            side,
-            entry.initial_owner,
-            entry.card_id,
-            cell,
-            self.data.catalog,
-        );
-        let mut captured_cells: Vec<CellIdx> =
-            outcome.initial_flips.iter().map(|e| e.cell).collect();
-        let mut combo_count = 0usize;
-        for w in &outcome.combo_waves {
-            combo_count += w.len();
-            captured_cells.extend(w.iter().map(|e| e.cell));
-        }
-        Some(PlacementPreview {
-            target_cell: cell,
-            element_mod: outcome.element_mod,
-            captured_cells,
-            triggers_same: outcome.triggered_same,
-            triggers_plus: outcome.triggered_plus,
-            combo_count,
-        })
+        self.practice_preview(
+            self.match_state.as_ref()?,
+            self.locked_hand_slot,
+            self.board_cursor,
+            self.play_state == PlayInputState::PlaceCard,
+        )
     }
 
     pub(super) fn render_tabletop(
@@ -679,11 +725,16 @@ impl App {
         } else {
             3u16
         };
-        let body_h = area.height.saturating_sub(hud_h + footer_h);
+        let practice_h = self.practice_height();
+        let practice_buttons_h = u16::from(self.practice_allowed());
+        let body_h = area
+            .height
+            .saturating_sub(hud_h + footer_h + practice_h + practice_buttons_h);
 
         let hud_rect = Rect::new(area.x, area.y, area.width, hud_h);
         let body_rect = Rect::new(area.x, area.y + hud_h, area.width, body_h);
-        let footer_rect = Rect::new(area.x, area.y + hud_h + body_h, area.width, footer_h);
+        let practice_rect = Rect::new(area.x, area.y + hud_h + body_h, area.width, practice_h);
+        let footer_rect = Rect::new(area.x, practice_rect.bottom(), area.width, footer_h);
 
         // 1. Top HUD Bar (Region/Rules/Trade, Score Red:Blue, Turn/Ply)
         self.render_tabletop_hud(frame.buffer_mut(), hud_rect, &st, bp, theme);
@@ -809,6 +860,11 @@ impl App {
                 buf,
                 opp_hand_rect,
                 &HandRenderParams {
+                    card_back: self
+                        .sprites
+                        .card_back(&self.career.exchange.equipped_card_back)
+                        .and_then(|s| s.board()),
+                    graphics_mode: self.graphics_mode,
                     side: Owner::Opponent,
                     hand: st.hand(Owner::Opponent),
                     data: &self.data,
@@ -874,6 +930,11 @@ impl App {
                 buf,
                 right_rect,
                 &HandRenderParams {
+                    card_back: self
+                        .sprites
+                        .card_back(&self.career.exchange.equipped_card_back)
+                        .and_then(|s| s.board()),
+                    graphics_mode: self.graphics_mode,
                     side: Owner::Player,
                     hand: st.hand(Owner::Player),
                     data: &self.data,
@@ -918,6 +979,7 @@ impl App {
             }
         }
 
+        self.render_practice(frame.buffer_mut(), practice_rect, preview.as_ref(), theme);
         // 3. Bottom Interactive ButtonBar (zero fake buttons!)
         let lbl_inspect = tr4(
             self.locale,
@@ -953,14 +1015,17 @@ impl App {
             "[Esc] メニュー",
         );
 
-        let specs = [
+        let mut specs = vec![
             ButtonSpec::new(lbl_inspect, theme.accent),
             ButtonSpec::new(lbl_mode, theme.accent_alt),
-            ButtonSpec::new(lbl_pv, theme.positive)
-                .enabled(self.quick_cfg.mode != MatchMode::Local2P),
+            ButtonSpec::new(lbl_pv, theme.positive).enabled(self.practice_allowed()),
             ButtonSpec::new(lbl_help, theme.border_focus),
             ButtonSpec::new(lbl_pause, theme.border),
         ];
+        let agreed_draw_label = self.agreed_draw_label();
+        if self.can_offer_agreed_draw() {
+            specs.push(ButtonSpec::new(&agreed_draw_label, theme.warning));
+        }
         self.hits.button_rects = render_button_bar(
             frame,
             footer_rect,
@@ -971,6 +1036,11 @@ impl App {
             1,
             theme,
             &glyphs,
+        );
+        self.render_practice_buttons(
+            frame,
+            Rect::new(area.x, footer_rect.bottom(), area.width, practice_buttons_h),
+            theme,
         );
     }
 
@@ -983,10 +1053,13 @@ impl App {
         theme: &ThemePalette,
     ) {
         let region_tag = match &self.match_context {
-            ActiveMatchContext::CareerNpc { region_id, .. }
+            ActiveMatchContext::Draft { region_id }
+            | ActiveMatchContext::Tournament { region_id }
+            | ActiveMatchContext::CareerNpc { region_id, .. }
             | ActiveMatchContext::CareerTrial { region_id, .. } => {
                 self.data.region_name(*region_id, self.locale)
             }
+            ActiveMatchContext::WorkshopPlaytest => self.ui("workshop.playtest"),
             ActiveMatchContext::QuickMatch => match self.quick_cfg.region_preset_idx {
                 Some(idx) => match REGION_PRESETS.get(idx) {
                     Some(preset) => self.data.region_name(preset.id, self.locale),
@@ -1028,6 +1101,12 @@ impl App {
             }
         };
 
+        let status = if self.can_offer_agreed_draw() {
+            format!("{} · {turn_tag}", self.agreed_draw_label())
+        } else {
+            self.status_toast.clone().unwrap_or(turn_tag)
+        };
+
         if matches!(bp, LayoutBreakpoint::L0Compact) {
             for y in area.y..(area.y + area.height) {
                 for x in area.x..(area.x + area.width) {
@@ -1050,10 +1129,7 @@ impl App {
                     .add_modifier(Modifier::BOLD),
             );
             if area.height >= 2 {
-                let row1 = self
-                    .status_toast
-                    .clone()
-                    .unwrap_or_else(|| format!(" {turn_tag}"));
+                let row1 = format!(" {status}");
                 buf.set_string(
                     area.x,
                     area.y + 1,
@@ -1074,11 +1150,7 @@ impl App {
         }
         let red_lbl = tr4(self.locale, "红", "紅", "RED", "赤");
         let blue_lbl = tr4(self.locale, "蓝", "藍", "BLUE", "青");
-        let line = if let Some(ref toast) = self.status_toast {
-            format!(" ◆ {red_lbl} {so}  :  {sp} {blue_lbl} ■   │   {toast}")
-        } else {
-            format!(" ◆ {red_lbl} {so}  :  {sp} {blue_lbl} ■   │   {turn_tag}")
-        };
+        let line = format!(" ◆ {red_lbl} {so}  :  {sp} {blue_lbl} ■   │   {status}");
         buf.set_string(
             inner.x,
             inner.y,
@@ -1154,6 +1226,20 @@ impl App {
             return;
         };
         let outcome = st.match_outcome().unwrap_or(MatchOutcome::Draw);
+        self.record_chronicle_finish(outcome);
+        if matches!(self.match_context, ActiveMatchContext::Tournament { .. }) {
+            self.finish_tournament_match(outcome);
+            return;
+        }
+        if self.match_context == ActiveMatchContext::WorkshopPlaytest {
+            self.finish_workshop_playtest(outcome);
+            return;
+        }
+        if matches!(self.match_context, ActiveMatchContext::Draft { .. }) {
+            self.finish_draft_match(outcome);
+            return;
+        }
+        let st = self.match_state.as_ref().unwrap();
         let rule = st.trade_rule();
         let sp = st.score(Owner::Player);
         let so = st.score(Owner::Opponent);

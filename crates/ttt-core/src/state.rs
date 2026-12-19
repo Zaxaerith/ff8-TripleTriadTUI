@@ -11,6 +11,9 @@ use crate::rng::Mulberry32;
 use crate::rules::{TradeSettlement, generate_elements, resolve_placement};
 use crate::types::{CardId, CellIdx, Dir, Element, Owner, RuleFlags, RuleProfile, TradeRule};
 
+/// OQ-06: completed tied rounds required before a mutual draw is available.
+pub const SUDDEN_DEATH_DRAW_OFFER_THRESHOLD: u8 = 5;
+
 /// A card currently placed on the `3×3` board.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct BoardCell {
@@ -175,6 +178,8 @@ pub enum MatchError {
     CellOccupied(CellIdx),
     #[error("cannot advance sudden death when phase is {0:?}")]
     SuddenDeathNotPending(MatchPhase),
+    #[error("draw agreement requires an unfinished Sudden Death match at round 5 or later")]
+    DrawAgreementUnavailable,
 }
 
 /// Configuration for starting a new `MatchState`.
@@ -239,6 +244,8 @@ pub struct MatchState {
     ply: u8,
     sudden_death_round: u8,
     phase: MatchPhase,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    agreed_draw: bool,
 
     board: [Option<BoardCell>; 9],
     cell_elements: [Element; 9],
@@ -324,6 +331,7 @@ impl MatchState {
             ply: 0,
             sudden_death_round: 0,
             phase: MatchPhase::InProgress,
+            agreed_draw: false,
             board: [None; 9],
             cell_elements,
             player_hand: p_entries,
@@ -406,6 +414,7 @@ impl MatchState {
             ply,
             sudden_death_round,
             phase,
+            agreed_draw: false,
             board,
             cell_elements,
             player_hand,
@@ -488,6 +497,50 @@ impl MatchState {
         }
     }
 
+    /// Whether both sides may agree to end an unfinished Sudden Death match in a draw.
+    pub const fn can_agree_draw(&self) -> bool {
+        self.rules.has(RuleFlags::SUDDEN_DEATH)
+            && self.sudden_death_round >= SUDDEN_DEATH_DRAW_OFFER_THRESHOLD
+            && !matches!(self.phase, MatchPhase::Finished(_))
+    }
+
+    /// Whether the match ended by mutual agreement.
+    pub const fn is_agreed_draw(&self) -> bool {
+        self.agreed_draw
+    }
+
+    /// End the match by mutual agreement, with a 5-5 settlement and no card transfers.
+    /// The actual board, remaining hands and played moves are retained for review.
+    pub fn agree_draw(&mut self) -> Result<MatchOutcome, MatchError> {
+        if !self.can_agree_draw() {
+            return Err(MatchError::DrawAgreementUnavailable);
+        }
+
+        if matches!(self.phase, MatchPhase::SuddenDeathPending { .. }) {
+            // The final full round has already been recorded by apply_move.
+            // A standalone TTPos may have no preceding move history.
+            if let Some(round) = self.completed_rounds.last_mut() {
+                round.outcome = RoundOutcome::Draw;
+            }
+        } else {
+            self.completed_rounds.push(ReplayRound {
+                sudden_death_round: self.sudden_death_round,
+                first_turn: self.first_turn,
+                cell_elements: self.cell_elements,
+                player_hand: self.current_round_start_player_hand.clone(),
+                opponent_hand: self.current_round_start_opponent_hand.clone(),
+                moves: self.current_round_moves.clone(),
+                score_player: 5,
+                score_opponent: 5,
+                outcome: RoundOutcome::Draw,
+            });
+        }
+
+        self.agreed_draw = true;
+        self.phase = MatchPhase::Finished(MatchOutcome::Draw);
+        Ok(MatchOutcome::Draw)
+    }
+
     #[inline]
     pub const fn board(&self) -> &[Option<BoardCell>; 9] {
         &self.board
@@ -515,10 +568,15 @@ impl MatchState {
         }
     }
 
-    /// Current score of `side` (`board cards owned + unplayed cards in hand`).
+    /// Current score of `side` (`board cards owned + unplayed cards in hand`),
+    /// or the agreed 5-5 settlement score after a mutual draw.
     #[inline]
     pub fn score(&self, side: Owner) -> u8 {
-        Self::count_score(&self.board, self.hand(side), side)
+        if self.agreed_draw {
+            5
+        } else {
+            Self::count_score(&self.board, self.hand(side), side)
+        }
     }
 
     /// Return all legal `(hand_slot, cell)` moves for the side to move.
@@ -707,6 +765,8 @@ impl MatchState {
     ///
     /// - When `!rules.has(OPEN)` and `sudden_death_round == 0`, `opp_known_cards` is ALL `None`.
     /// - Never leaks hidden opponent card IDs, hidden `initial_owner`, or internal RNG state.
+    /// - After a mutual draw, the view retains the actual last position. Match lifecycle and
+    ///   the agreed settlement score are available through `phase()` and `score()` on `MatchState`.
     pub fn to_bot_view(&self, side: Owner) -> BotView {
         let my_hand = self.hand(side).iter().map(|e| e.card_id).collect();
         let opp_hand = self.hand(side.flip());

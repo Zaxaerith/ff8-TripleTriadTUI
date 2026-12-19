@@ -6,10 +6,13 @@ use thiserror::Error;
 
 use crate::cards::CardCatalog;
 use crate::rules::{TradeSettlement, diff_claim_count, resolve_trade};
-use crate::state::{MatchConfig, MatchError, MatchOutcome, MatchState, MoveAction, RoundOutcome};
+use crate::state::{
+    BoardCell, MatchConfig, MatchError, MatchOutcome, MatchState, MoveAction, MoveResolution,
+    RoundOutcome,
+};
 use crate::types::{CardId, Element, Owner, RuleFlags, RuleProfile, TradeRule};
 
-/// Recorded data for a single 9-ply round (including Sudden Death rounds).
+/// Recorded data for a round, including an optionally shorter final agreed draw.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ReplayRound {
     pub sudden_death_round: u8,
@@ -87,6 +90,16 @@ impl ReplayRecord {
     /// Deterministically replay every recorded round and verify scores, elements,
     /// Sudden Death carry-over, first-turn inversion, final outcome, and trade settlement.
     pub fn verify(&self, catalog: &CardCatalog) -> Result<MatchState, ReplayError> {
+        self.verify_with_resolutions(catalog, |_, _| {})
+    }
+
+    /// Visit the exact resolutions produced by replay validation. Callers must
+    /// commit any derived statistics only after the entire record verifies.
+    pub(crate) fn verify_with_resolutions(
+        &self,
+        catalog: &CardCatalog,
+        mut visit: impl FnMut(&MoveResolution, &[Option<BoardCell>; 9]),
+    ) -> Result<MatchState, ReplayError> {
         if self.schema_version != 1 {
             return Err(ReplayError::UnsupportedSchemaVersion(self.schema_version));
         }
@@ -148,7 +161,11 @@ impl ReplayRecord {
                     field: "opponent_hand",
                 });
             }
-            if round.moves.len() != 9 {
+            let final_draw = idx + 1 == self.rounds.len()
+                && round.outcome == RoundOutcome::Draw
+                && self.final_outcome == Some(MatchOutcome::Draw);
+            let partial_agreement = final_draw && state.can_agree_draw() && round.moves.len() < 9;
+            if round.moves.len() != 9 && !partial_agreement {
                 return Err(ReplayError::IncompleteRoundMoves {
                     round_index: idx,
                     expected: 9,
@@ -156,19 +173,28 @@ impl ReplayRecord {
                 });
             }
 
-            let mut last_resolution = None;
+            let mut round_outcome = None;
             for &mv in &round.moves {
-                last_resolution = Some(state.apply_move(mv, catalog)?);
+                let board_before = *state.board();
+                let resolution = state.apply_move(mv, catalog)?;
+                visit(&resolution, &board_before);
+                round_outcome = resolution.round_outcome;
             }
-            let res = last_resolution.expect("round has 9 moves");
-            if res.score_player != round.score_player || res.score_opponent != round.score_opponent
+            // A final Draw replacing a pending Sudden Death transition, or ending a
+            // partial round, records mutual agreement using the existing v1 fields.
+            if final_draw && state.can_agree_draw() {
+                state.agree_draw()?;
+                round_outcome = Some(RoundOutcome::Draw);
+            }
+            if state.score(Owner::Player) != round.score_player
+                || state.score(Owner::Opponent) != round.score_opponent
             {
                 return Err(ReplayError::RoundMismatch {
                     round_index: idx,
                     field: "scores",
                 });
             }
-            if res.round_outcome != Some(round.outcome) {
+            if round_outcome != Some(round.outcome) {
                 return Err(ReplayError::RoundMismatch {
                     round_index: idx,
                     field: "outcome",

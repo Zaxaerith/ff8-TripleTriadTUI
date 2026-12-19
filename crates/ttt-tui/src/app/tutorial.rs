@@ -26,8 +26,7 @@ use ratatui::{
 };
 use ttt_core::{
     CellIdx, CoachingFeedback, LocalizedText, MoveAction, MoveResolution, Owner, TTPos,
-    TUTORIAL_LESSON_COUNT, TutorialCatalog, TutorialSession, TutorialStepResult, element_modifier,
-    resolve_placement,
+    TUTORIAL_LESSON_COUNT, TutorialCatalog, TutorialSession, TutorialStepResult,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -452,55 +451,22 @@ impl App {
                 self.start_tutorial_lesson(idx);
             }
             2 => self.dispatch_action(InputAction::ToggleRenderMode),
+            4 => self.dispatch_action(InputAction::TogglePracticePreview),
+            5 => self.dispatch_action(InputAction::TogglePracticeEval),
             _ => self.tutorial.view = TutorialView::Select,
         }
     }
 
     fn tutorial_placement_preview(&self) -> Option<PlacementPreview> {
-        let session = self.tutorial.session.as_ref()?;
-        if self.tutorial.play_state != PlayInputState::PlaceCard {
+        if self.tutorial.presenter.is_blocking() {
             return None;
         }
-        let slot = self.tutorial.locked_hand_slot?;
-        let st = session.state();
-        if st.board()[usize::from(self.tutorial.board_cursor)].is_some() {
-            return None;
-        }
-        let entry = st.hand(Owner::Player).get(slot)?;
-        let card = self.data.card(entry.card_id);
-        let mut board_copy = *st.board();
-        let outcome = resolve_placement(
-            &mut board_copy,
-            st.cell_elements(),
-            st.rules(),
-            st.profile(),
-            Owner::Player,
-            entry.initial_owner,
-            entry.card_id,
+        self.practice_preview(
+            self.tutorial.session.as_ref()?.state(),
+            self.tutorial.locked_hand_slot,
             self.tutorial.board_cursor,
-            self.data.catalog,
-        );
-        let emod = element_modifier(
-            st.rules(),
-            card.element,
-            st.cell_elements()[usize::from(self.tutorial.board_cursor)],
-        );
-        let mut captured: Vec<CellIdx> = outcome.initial_flips.iter().map(|f| f.cell).collect();
-        let mut combo_count = 0usize;
-        for w in &outcome.combo_waves {
-            combo_count += w.len();
-            for f in w {
-                captured.push(f.cell);
-            }
-        }
-        Some(PlacementPreview {
-            target_cell: self.tutorial.board_cursor,
-            element_mod: emod,
-            captured_cells: captured,
-            triggers_same: outcome.triggered_same,
-            triggers_plus: outcome.triggered_plus,
-            combo_count,
-        })
+            self.tutorial.play_state == PlayInputState::PlaceCard,
+        )
     }
 
     pub(super) fn render_tutorial(&mut self, frame: &mut Frame, area: Rect, theme: &ThemePalette) {
@@ -819,17 +785,17 @@ impl App {
             4u16
         };
         let footer_h = 3u16;
-        let body_h = area.height.saturating_sub(hud_h + coach_h + footer_h);
+        let practice_buttons_h = 1u16;
+        let practice_h = self.practice_height();
+        let body_h = area
+            .height
+            .saturating_sub(hud_h + coach_h + footer_h + practice_h + practice_buttons_h);
 
         let hud_rect = Rect::new(area.x, area.y, area.width, hud_h);
         let coach_rect = Rect::new(area.x, area.y + hud_h, area.width, coach_h);
         let body_rect = Rect::new(area.x, area.y + hud_h + coach_h, area.width, body_h);
-        let footer_rect = Rect::new(
-            area.x,
-            area.y + hud_h + coach_h + body_h,
-            area.width,
-            footer_h,
-        );
+        let practice_rect = Rect::new(area.x, body_rect.bottom(), area.width, practice_h);
+        let footer_rect = Rect::new(area.x, practice_rect.bottom(), area.width, footer_h);
 
         // 1. Top Lesson HUD
         let sp = st.score(Owner::Player);
@@ -974,6 +940,11 @@ impl App {
                 buf,
                 left_rect,
                 &HandRenderParams {
+                    card_back: self
+                        .sprites
+                        .card_back(&self.career.exchange.equipped_card_back)
+                        .and_then(|s| s.board()),
+                    graphics_mode: self.graphics_mode,
                     side: Owner::Opponent,
                     hand: st.hand(Owner::Opponent),
                     data: &self.data,
@@ -1022,6 +993,11 @@ impl App {
                 buf,
                 right_rect,
                 &HandRenderParams {
+                    card_back: self
+                        .sprites
+                        .card_back(&self.career.exchange.equipped_card_back)
+                        .and_then(|s| s.board()),
+                    graphics_mode: self.graphics_mode,
                     side: Owner::Player,
                     hand: st.hand(Owner::Player),
                     data: &self.data,
@@ -1045,6 +1021,7 @@ impl App {
         }
 
         // 4. Footer ButtonBar
+        self.render_practice(frame.buffer_mut(), practice_rect, preview.as_ref(), theme);
         let specs = [
             ButtonSpec::new(
                 tr4(
@@ -1097,6 +1074,11 @@ impl App {
             1,
             theme,
             &glyphs,
+        );
+        self.render_practice_buttons(
+            frame,
+            Rect::new(area.x, footer_rect.bottom(), area.width, practice_buttons_h),
+            theme,
         );
 
         // 5. Lesson Completed / All-5 Graduation Overlay

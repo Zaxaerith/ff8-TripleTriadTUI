@@ -3334,6 +3334,1946 @@
       "zh-Hant": "中心勝率",
       "en": "Center Win Rate",
       "ja": "中央配置勝率"
+    },
+    "menu.draft": {
+      "zh-Hans": "SeeD 轮抽远征",
+      "zh-Hant": "SeeD 輪抽遠征",
+      "en": "SeeD Draft Expedition",
+      "ja": "SeeDドラフト遠征"
+    },
+    "menu.exchange": {
+      "zh-Hans": "学园牌室兑换处",
+      "zh-Hant": "學園牌室兌換處",
+      "en": "Garden Card Exchange",
+      "ja": "ガーデンカード交換所"
+    },
+    "draft.title": {
+      "zh-Hans": "SeeD 轮抽远征",
+      "zh-Hant": "SeeD 輪抽遠征",
+      "en": "SeeD Draft Expedition",
+      "ja": "SeeDドラフト遠征"
+    },
+    "draft.subtitle": {
+      "zh-Hans": "五轮选牌组成卡组，挑战八大地区。",
+      "zh-Hant": "五輪選牌組成卡組，挑戰八大地區。",
+      "en": "Draft a deck in five rounds and challenge all eight regions.",
+      "ja": "5ラウンドのドラフトでデッキを組み、全8地域に挑戦。"
+    },
+    "draft.round": {
+      "zh-Hans": "第 {round}/5 轮 · 三选一",
+      "zh-Hant": "第 {round}/5 輪 · 三選一",
+      "en": "Round {round}/5 - Choose 1 of 3",
+      "ja": "第{round}/5ラウンド・3枚から1枚選択"
+    },
+    "draft.pick_prompt": {
+      "zh-Hans": "请从三张候选卡中选择一张。",
+      "zh-Hant": "請從三張候選卡中選擇一張。",
+      "en": "Choose one of the three offered cards.",
+      "ja": "候補の3枚から1枚選んでください。"
+    },
+    "draft.region_progress": {
+      "zh-Hans": "地区进度 {cleared}/8",
+      "zh-Hant": "地區進度 {cleared}/8",
+      "en": "Regions Cleared {cleared}/8",
+      "ja": "地域クリア数 {cleared}/8"
+    },
+    "draft.current_deck": {
+      "zh-Hans": "当前卡组",
+      "zh-Hant": "當前卡組",
+      "en": "Current Deck",
+      "ja": "現在のデッキ"
+    },
+    "draft.points": {
+      "zh-Hans": "远征积分",
+      "zh-Hant": "遠征積分",
+      "en": "Expedition Points",
+      "ja": "遠征ポイント"
+    },
+    "draft.reward_title": {
+      "zh-Hans": "战后奖励选择",
+      "zh-Hant": "戰後獎勵選擇",
+      "en": "Choose Your Reward",
+      "ja": "対戦後の報酬選択"
+    },
+    "draft.reward_capture": {
+      "zh-Hans": "夺取敌卡替换手牌",
+      "zh-Hant": "奪取敵卡替換手牌",
+      "en": "Replace a Card with an Opponent's Card",
+      "ja": "相手のカードを獲得して手札と交換"
+    },
+    "draft.reward_abolish": {
+      "zh-Hans": "废除下关一项规则",
+      "zh-Hant": "廢除下關一項規則",
+      "en": "Abolish a Rule for the Next Stage",
+      "ja": "次のステージのルールを1つ廃止"
+    },
+    "draft.replace_prompt": {
+      "zh-Hans": "请选择要替换的手牌。",
+      "zh-Hant": "請選擇要替換的手牌。",
+      "en": "Choose which card in your hand to replace.",
+      "ja": "交換する手札を選んでください。"
+    },
+    "draft.abolish_prompt": {
+      "zh-Hans": "请选择下关要废除的规则。",
+      "zh-Hant": "請選擇下關要廢除的規則。",
+      "en": "Choose a rule to abolish for the next stage.",
+      "ja": "次のステージで廃止するルールを選んでください。"
+    },
+    "draft.victory": {
+      "zh-Hans": "恭喜！远征八大地区全通！",
+      "zh-Hant": "恭喜！遠征八大地區全通！",
+      "en": "Congratulations! All Eight Regions Cleared!",
+      "ja": "おめでとう！全8地域の遠征をクリア！"
+    },
+    "draft.defeated": {
+      "zh-Hans": "远征失败结算",
+      "zh-Hant": "遠征失敗結算",
+      "en": "Failed Expedition Summary",
+      "ja": "遠征失敗のリザルト"
+    },
+    "draft.best_streak": {
+      "zh-Hans": "历史最高连胜",
+      "zh-Hant": "歷史最高連勝",
+      "en": "Best Win Streak",
+      "ja": "最多連勝記録"
+    },
+    "draft.completions": {
+      "zh-Hans": "远征全通次数",
+      "zh-Hant": "遠征全通次數",
+      "en": "Expeditions Cleared",
+      "ja": "遠征完全クリア回数"
+    },
+    "draft.start": {
+      "zh-Hans": "开始新远征",
+      "zh-Hant": "開始新遠征",
+      "en": "Start New Expedition",
+      "ja": "新しい遠征を開始"
+    },
+    "draft.resume": {
+      "zh-Hans": "继续远征",
+      "zh-Hant": "繼續遠征",
+      "en": "Resume Expedition",
+      "ja": "遠征を再開"
+    },
+    "draft.abandon": {
+      "zh-Hans": "放弃远征",
+      "zh-Hant": "放棄遠征",
+      "en": "Abandon Expedition",
+      "ja": "遠征を放棄"
+    },
+    "draft.abandon_prompt": {
+      "zh-Hans": "确定要放弃当前远征吗？",
+      "zh-Hant": "確定要放棄當前遠征嗎？",
+      "en": "Abandon the current expedition?",
+      "ja": "現在の遠征を放棄しますか？"
+    },
+    "exchange.title": {
+      "zh-Hans": "学园牌室兑换处",
+      "zh-Hant": "學園牌室兌換處",
+      "en": "Garden Card Exchange",
+      "ja": "ガーデンカード交換所"
+    },
+    "exchange.surplus_total": {
+      "zh-Hans": "可用溢出重复卡总数",
+      "zh-Hant": "可用溢出重複卡總數",
+      "en": "Available Surplus Cards",
+      "ja": "交換可能な余剰カード総数"
+    },
+    "exchange.protection_note": {
+      "zh-Hans": "每种卡至少保留 1 张底牌，不消耗稀有卡。",
+      "zh-Hant": "每種卡至少保留 1 張底牌，不消耗稀有卡。",
+      "en": "Keep at least 1 copy of each card. Rare cards are never spent.",
+      "ja": "各カードを最低1枚残し、レアカードは消費しません。"
+    },
+    "exchange.default": {
+      "zh-Hans": "经典卡背",
+      "zh-Hant": "經典卡背",
+      "en": "Classic Card Back",
+      "ja": "クラシックカード裏面"
+    },
+    "exchange.default_description": {
+      "zh-Hans": "九宫幻卡的经典卡背。",
+      "zh-Hant": "九宮幻卡的經典卡背。",
+      "en": "The classic Triple Triad card back.",
+      "ja": "トリプルトライアドの定番デザイン。"
+    },
+    "exchange.card_back_seed": {
+      "zh-Hans": "SeeD 纹章卡背",
+      "zh-Hant": "SeeD 紋章卡背",
+      "en": "SeeD Emblem Card Back",
+      "ja": "SeeD紋章カード裏面"
+    },
+    "exchange.card_back_seed_description": {
+      "zh-Hans": "以 SeeD 纹章为主题的卡背。",
+      "zh-Hant": "以 SeeD 紋章為主題的卡背。",
+      "en": "A card back themed around the SeeD emblem.",
+      "ja": "SeeDの紋章をモチーフにしたカード裏面。"
+    },
+    "exchange.card_back_griever": {
+      "zh-Hans": "格里弗卡背",
+      "zh-Hant": "格里弗卡背",
+      "en": "Griever Card Back",
+      "ja": "グリーヴァカード裏面"
+    },
+    "exchange.card_back_griever_description": {
+      "zh-Hans": "以格里弗的狮子纹章为主题的卡背。",
+      "zh-Hant": "以格里弗的獅子紋章為主題的卡背。",
+      "en": "A card back inspired by Griever's lion emblem.",
+      "ja": "グリーヴァの獅子の紋章をモチーフにしたカード裏面。"
+    },
+    "exchange.card_back_ragnarok": {
+      "zh-Hans": "拉格纳洛克号卡背",
+      "zh-Hant": "拉格納洛克號卡背",
+      "en": "Ragnarok Card Back",
+      "ja": "ラグナロクカード裏面"
+    },
+    "exchange.card_back_ragnarok_description": {
+      "zh-Hans": "以拉格纳洛克号飞空艇为主题的卡背。",
+      "zh-Hant": "以拉格納洛克號飛空艇為主題的卡背。",
+      "en": "A card back inspired by the Ragnarok airship.",
+      "ja": "飛空艇ラグナロクをモチーフにしたカード裏面。"
+    },
+    "exchange.card_back_chocobo": {
+      "zh-Hans": "陆行鸟卡背",
+      "zh-Hant": "陸行鳥卡背",
+      "en": "Chocobo Card Back",
+      "ja": "チョコボカード裏面"
+    },
+    "exchange.card_back_chocobo_description": {
+      "zh-Hans": "以陆行鸟为主题的卡背。",
+      "zh-Hant": "以陸行鳥為主題的卡背。",
+      "en": "A card back with a Chocobo theme.",
+      "ja": "チョコボをモチーフにしたカード裏面。"
+    },
+    "exchange.queen_radar": {
+      "zh-Hans": "女王行踪雷达",
+      "zh-Hant": "女王行蹤雷達",
+      "en": "Queen Radar",
+      "ja": "カードクイーンレーダー"
+    },
+    "exchange.queen_radar_description": {
+      "zh-Hans": "查看女王下一步可能前往的地区及其移动概率。",
+      "zh-Hant": "查看女王下一步可能前往的地區及其移動機率。",
+      "en": "View the Queen's possible next destinations and their probabilities.",
+      "ja": "クイーンの次の移動先候補とその確率を確認できます。"
+    },
+    "exchange.rule_survey_ticket": {
+      "zh-Hans": "地区规则调研券",
+      "zh-Hant": "地區規則調研券",
+      "en": "Regional Rule Survey Ticket",
+      "ja": "地域ルール調査券"
+    },
+    "exchange.rule_survey_ticket_description": {
+      "zh-Hans": "调研地区规则，并查看交易规则的退化热度。",
+      "zh-Hant": "調查地區規則，並查看交易規則的退化熱度。",
+      "en": "Survey regional rules and check trade-rule decay heat.",
+      "ja": "地域のルールとトレードルールの退化度を調査できます。"
+    },
+    "exchange.unlocked": {
+      "zh-Hans": "已解锁",
+      "zh-Hant": "已解鎖",
+      "en": "Unlocked",
+      "ja": "解除済み"
+    },
+    "exchange.equipped": {
+      "zh-Hans": "已装备",
+      "zh-Hant": "已裝備",
+      "en": "Equipped",
+      "ja": "装備中"
+    },
+    "exchange.redeemable": {
+      "zh-Hans": "可兑换",
+      "zh-Hant": "可兌換",
+      "en": "Available to Redeem",
+      "ja": "交換可能"
+    },
+    "exchange.insufficient": {
+      "zh-Hans": "余量不足",
+      "zh-Hant": "餘量不足",
+      "en": "Insufficient Surplus",
+      "ja": "余剰カード不足"
+    },
+    "exchange.next_move_probability": {
+      "zh-Hans": "女王下步移动概率",
+      "zh-Hant": "女王下步移動機率",
+      "en": "Queen's Next Destination Odds",
+      "ja": "クイーンの次の行き先と確率"
+    },
+    "exchange.trade_decay_heat": {
+      "zh-Hans": "交易退化热度",
+      "zh-Hant": "交易退化熱度",
+      "en": "Trade Rule Decay Heat",
+      "ja": "トレードルール退化度"
+    },
+    "exchange.trade_decay_tip": {
+      "zh-Hans": "退化热度越高，交易规则越可能重置为单张。",
+      "zh-Hant": "退化熱度越高，交易規則越可能重設為單張。",
+      "en": "Higher decay heat raises the chance of a reset to One.",
+      "ja": "退化度が高いほどトレードルールがワンに戻りやすくなります。"
+    },
+    "exchange.cost": {
+      "zh-Hans": "兑换所需重复卡",
+      "zh-Hant": "兌換所需重複卡",
+      "en": "Surplus Card Cost",
+      "ja": "必要な余剰カード枚数"
+    },
+    "exchange.redeem": {
+      "zh-Hans": "兑换",
+      "zh-Hant": "兌換",
+      "en": "Redeem",
+      "ja": "交換する"
+    },
+    "exchange.equip": {
+      "zh-Hans": "装备卡背",
+      "zh-Hant": "裝備卡背",
+      "en": "Equip Card Back",
+      "ja": "カード裏面を設定"
+    },
+    "coach.title": {
+      "zh-Hans": "复盘教练",
+      "zh-Hant": "覆盤教練",
+      "en": "Replay Coach",
+      "ja": "リプレイコーチ"
+    },
+    "coach.start": {
+      "zh-Hans": "开始全盘分析",
+      "zh-Hant": "開始全盤分析",
+      "en": "Analyze Full Replay",
+      "ja": "全局面の分析を開始"
+    },
+    "coach.analyzing": {
+      "zh-Hans": "全盘分析中…",
+      "zh-Hant": "全盤分析中…",
+      "en": "Analyzing Replay...",
+      "ja": "全局面を分析中…"
+    },
+    "coach.accuracy": {
+      "zh-Hans": "精准度",
+      "zh-Hant": "精準度",
+      "en": "Accuracy",
+      "ja": "正確度"
+    },
+    "coach.score_chart": {
+      "zh-Hans": "净胜分走势图",
+      "zh-Hant": "淨勝分走勢圖",
+      "en": "Net Score Chart",
+      "ja": "得失点差グラフ"
+    },
+    "coach.turning_point_tip": {
+      "zh-Hans": "跳转至关键拐点，查看分差变化。",
+      "zh-Hant": "跳轉至關鍵轉折點，查看分差變化。",
+      "en": "Jump to key turning points to inspect changes in score.",
+      "ja": "重要な転機に移動して得失点差の変化を確認できます。"
+    },
+    "coach.played_move": {
+      "zh-Hans": "实际着法",
+      "zh-Hant": "實際著法",
+      "en": "Played Move",
+      "ja": "実際の着手"
+    },
+    "coach.best_move": {
+      "zh-Hans": "引擎最佳着法",
+      "zh-Hant": "引擎最佳著法",
+      "en": "Engine's Best Move",
+      "ja": "エンジンの最善手"
+    },
+    "coach.score_loss": {
+      "zh-Hans": "分差损失",
+      "zh-Hant": "分差損失",
+      "en": "Score Loss",
+      "ja": "得失点差の損失"
+    },
+    "coach.previous_turning_point": {
+      "zh-Hans": "上一个关键拐点",
+      "zh-Hant": "上一個關鍵轉折點",
+      "en": "Previous Key Turning Point",
+      "ja": "前の重要な転機"
+    },
+    "coach.next_turning_point": {
+      "zh-Hans": "下一个关键拐点",
+      "zh-Hant": "下一個關鍵轉折點",
+      "en": "Next Key Turning Point",
+      "ja": "次の重要な転機"
+    },
+    "coach.grade_brilliant": {
+      "zh-Hans": "妙手",
+      "zh-Hant": "妙手",
+      "en": "Brilliant",
+      "ja": "妙手"
+    },
+    "coach.grade_best": {
+      "zh-Hans": "最佳",
+      "zh-Hant": "最佳",
+      "en": "Best",
+      "ja": "最善手"
+    },
+    "coach.grade_good": {
+      "zh-Hans": "好手",
+      "zh-Hant": "好手",
+      "en": "Good",
+      "ja": "好手"
+    },
+    "coach.grade_inaccuracy": {
+      "zh-Hans": "不准确",
+      "zh-Hant": "不準確",
+      "en": "Inaccuracy",
+      "ja": "不正確な手"
+    },
+    "coach.grade_mistake": {
+      "zh-Hans": "失误",
+      "zh-Hant": "失誤",
+      "en": "Mistake",
+      "ja": "悪手"
+    },
+    "coach.grade_blunder": {
+      "zh-Hans": "严重失误",
+      "zh-Hant": "嚴重失誤",
+      "en": "Blunder",
+      "ja": "大悪手"
+    },
+    "coach.analysis_complete": {
+      "zh-Hans": "全盘分析完成",
+      "zh-Hant": "全盤分析完成",
+      "en": "Replay Analysis Complete",
+      "ja": "全局面の分析完了"
+    },
+    "workshop.verify_button": {
+      "zh-Hans": "一键验题",
+      "zh-Hant": "一鍵驗題",
+      "en": "Auto-Verify Puzzle",
+      "ja": "パズル自動検証"
+    },
+    "workshop.verify_running": {
+      "zh-Hans": "验题中…",
+      "zh-Hant": "驗題中…",
+      "en": "Verifying Puzzle...",
+      "ja": "パズルを検証中…"
+    },
+    "workshop.verify_win": {
+      "zh-Hans": "先手必胜",
+      "zh-Hant": "先手必勝",
+      "en": "First Player: Forced Win",
+      "ja": "先手必勝"
+    },
+    "workshop.verify_draw": {
+      "zh-Hans": "先手必平",
+      "zh-Hant": "先手必平",
+      "en": "First Player: Forced Draw",
+      "ja": "先手は引き分け"
+    },
+    "workshop.verify_loss": {
+      "zh-Hans": "先手必败",
+      "zh-Hant": "先手必敗",
+      "en": "First Player: Forced Loss",
+      "ja": "先手必敗"
+    },
+    "workshop.verify_unknown": {
+      "zh-Hans": "未定／超时",
+      "zh-Hant": "未定／逾時",
+      "en": "Undetermined / Timed Out",
+      "ja": "未確定・タイムアウト"
+    },
+    "workshop.verify_unique": {
+      "zh-Hans": "唯一制胜解",
+      "zh-Hant": "唯一制勝解",
+      "en": "Unique Winning Move",
+      "ja": "唯一の勝ち手"
+    },
+    "workshop.verify_multiple": {
+      "zh-Hans": "存在多个制胜解",
+      "zh-Hant": "存在多個制勝解",
+      "en": "Multiple Winning Moves",
+      "ja": "複数の勝ち手あり"
+    },
+    "workshop.verify_stars": {
+      "zh-Hans": "建议星级",
+      "zh-Hant": "建議星級",
+      "en": "Suggested Star Rating",
+      "ja": "推奨の星評価"
+    },
+    "workshop.verify_best_move": {
+      "zh-Hans": "最优首步预览",
+      "zh-Hant": "最優首步預覽",
+      "en": "Best First Move Preview",
+      "ja": "最善の初手プレビュー"
+    },
+    "draft.mode_standard": {
+      "zh-Hans": "标准模式（失败后可重整1次）",
+      "zh-Hant": "標準模式（失敗後可重整1次）",
+      "en": "Standard (1 Regroup after a Loss)",
+      "ja": "スタンダード（敗北後に1回立て直し）"
+    },
+    "draft.mode_hardcore": {
+      "zh-Hans": "硬核模式（一败即结束）",
+      "zh-Hant": "硬核模式（一敗即結束）",
+      "en": "Hardcore (One Loss Ends the Run)",
+      "ja": "ハードコア（1敗で遠征終了）"
+    },
+    "draft.reward_honor": {
+      "zh-Hans": "荣誉积分奖励",
+      "zh-Hant": "榮譽積分獎勵",
+      "en": "Honor Points Reward",
+      "ja": "名誉ポイント報酬"
+    },
+    "settings.ai_threads": {
+      "zh-Hans": "AI 搜索线程数",
+      "zh-Hant": "AI 搜尋執行緒數",
+      "en": "AI Search Threads",
+      "ja": "AI探索スレッド数"
+    },
+    "settings.audio_enabled": {
+      "zh-Hans": "芯片音效开关",
+      "zh-Hant": "晶片音效開關",
+      "en": "Chip Sound Effects",
+      "ja": "チップ音源の効果音"
+    },
+    "settings.audio_volume": {
+      "zh-Hans": "音效音量",
+      "zh-Hant": "音效音量",
+      "en": "Sound Effects Volume",
+      "ja": "効果音の音量"
+    },
+    "settings.audio_off": {
+      "zh-Hans": "关闭",
+      "zh-Hant": "關閉",
+      "en": "Off",
+      "ja": "オフ"
+    },
+    "settings.audio_on": {
+      "zh-Hans": "开启",
+      "zh-Hant": "開啟",
+      "en": "On",
+      "ja": "オン"
+    },
+    "settings.audio_test": {
+      "zh-Hans": "试听音效",
+      "zh-Hant": "試聽音效",
+      "en": "Test Sound Effects",
+      "ja": "効果音を試聴"
+    },
+    "settings.art_mode": {
+      "zh-Hans": "像素视觉轨",
+      "zh-Hant": "像素視覺軌",
+      "en": "Pixel Art Mode",
+      "ja": "ドット絵表示モード"
+    },
+    "settings.art_mode_standard": {
+      "zh-Hans": "标准全量轨",
+      "zh-Hant": "標準完整軌",
+      "en": "Standard (Full Asset Pack)",
+      "ja": "標準（全アセット）"
+    },
+    "settings.art_mode_original": {
+      "zh-Hans": "纯原创回退轨",
+      "zh-Hant": "純原創備援軌",
+      "en": "Original-Only Fallback",
+      "ja": "オリジナル素材のみ（代替パック）"
+    },
+    "portrait.badge_core_npc": {
+      "zh-Hans": "核心牌手肖像",
+      "zh-Hant": "核心牌手肖像",
+      "en": "Core Player Portrait",
+      "ja": "主要カードプレイヤーの肖像"
+    },
+    "gallery.portraits_tab": {
+      "zh-Hans": "核心头像",
+      "zh-Hant": "核心頭像",
+      "en": "Core NPC Portraits",
+      "ja": "主要NPCの肖像"
+    },
+    "gallery.fallback_tab": {
+      "zh-Hans": "原创回退包",
+      "zh-Hant": "原創備援包",
+      "en": "Original Fallback Pack",
+      "ja": "オリジナル代替パック"
+    },
+    "menu.tournament": {
+      "zh-Hans": "SeeD 淘汰杯赛",
+      "zh-Hant": "SeeD 淘汰盃賽",
+      "en": "SeeD Knockout Cup",
+      "ja": "SeeDトーナメント"
+    },
+    "menu.chronicle": {
+      "zh-Hans": "卡牌履历馆",
+      "zh-Hant": "卡牌履歷館",
+      "en": "Card Chronicle",
+      "ja": "カード戦績・来歴"
+    },
+    "practice.overlay_toggle": {
+      "zh-Hans": "落子预演",
+      "zh-Hant": "落子預演",
+      "en": "Move Preview",
+      "ja": "着手プレビュー"
+    },
+    "practice.overlay_on": {
+      "zh-Hans": "预演开启",
+      "zh-Hant": "預演開啟",
+      "en": "Preview On",
+      "ja": "プレビュー：オン"
+    },
+    "practice.overlay_off": {
+      "zh-Hans": "预演关闭",
+      "zh-Hant": "預演關閉",
+      "en": "Preview Off",
+      "ja": "プレビュー：オフ"
+    },
+    "practice.eval_toggle": {
+      "zh-Hans": "实时评估",
+      "zh-Hant": "即時評估",
+      "en": "Live Evaluation",
+      "ja": "リアルタイム評価"
+    },
+    "practice.preview_basic": {
+      "zh-Hans": "普通翻牌",
+      "zh-Hant": "普通翻牌",
+      "en": "Basic Capture",
+      "ja": "通常反転"
+    },
+    "practice.preview_same": {
+      "zh-Hans": "相同",
+      "zh-Hant": "相同",
+      "en": "Same",
+      "ja": "セイム"
+    },
+    "practice.preview_plus": {
+      "zh-Hans": "加算",
+      "zh-Hant": "加算",
+      "en": "Plus",
+      "ja": "プラス"
+    },
+    "practice.preview_combo": {
+      "zh-Hans": "连锁 {waves} 波",
+      "zh-Hant": "連鎖 {waves} 波",
+      "en": "Combo Waves: {waves}",
+      "ja": "コンボ{waves}段"
+    },
+    "practice.preview_flips": {
+      "zh-Hans": "翻牌 {count} 张",
+      "zh-Hant": "翻牌 {count} 張",
+      "en": "Flips: {count}",
+      "ja": "反転{count}枚"
+    },
+    "practice.preview_score": {
+      "zh-Hans": "预演比分",
+      "zh-Hant": "預演比分",
+      "en": "Projected Score",
+      "ja": "予測スコア"
+    },
+    "practice.eval_bar": {
+      "zh-Hans": "评估条",
+      "zh-Hant": "評估條",
+      "en": "Evaluation Bar",
+      "ja": "評価バー"
+    },
+    "practice.eval_thinking": {
+      "zh-Hans": "评估中…",
+      "zh-Hant": "評估中…",
+      "en": "Evaluating...",
+      "ja": "評価中…"
+    },
+    "practice.disabled_in_ranked": {
+      "zh-Hans": "正式对局禁用战术辅助",
+      "zh-Hant": "正式對局禁用戰術輔助",
+      "en": "Tactical Aids Disabled in Ranked Play",
+      "ja": "公式戦では戦術支援を使用できません"
+    },
+    "tournament.title": {
+      "zh-Hans": "SeeD 16 人淘汰杯赛",
+      "zh-Hant": "SeeD 16 人淘汰盃賽",
+      "en": "SeeD 16-Player Knockout Cup",
+      "ja": "SeeD 16人制トーナメント"
+    },
+    "tournament.subtitle": {
+      "zh-Hans": "16 名牌手单败淘汰，四轮决出冠军。",
+      "zh-Hant": "16 名牌手單敗淘汰，四輪決出冠軍。",
+      "en": "A 16-player knockout cup. Win four rounds to take the title.",
+      "ja": "16人の勝ち抜き戦。4ラウンドを制して優勝を目指す。"
+    },
+    "tournament.start": {
+      "zh-Hans": "开始新杯赛",
+      "zh-Hant": "開始新盃賽",
+      "en": "Start New Cup",
+      "ja": "新しい大会を開始"
+    },
+    "tournament.resume": {
+      "zh-Hans": "继续杯赛",
+      "zh-Hant": "繼續盃賽",
+      "en": "Resume Cup",
+      "ja": "大会を再開"
+    },
+    "tournament.abandon": {
+      "zh-Hans": "放弃杯赛",
+      "zh-Hant": "放棄盃賽",
+      "en": "Abandon Cup",
+      "ja": "大会を放棄"
+    },
+    "tournament.round_16": {
+      "zh-Hans": "十六强赛",
+      "zh-Hant": "十六強賽",
+      "en": "Round of 16",
+      "ja": "1回戦（16人）"
+    },
+    "tournament.quarterfinal": {
+      "zh-Hans": "八强赛",
+      "zh-Hant": "八強賽",
+      "en": "Quarterfinal",
+      "ja": "準々決勝"
+    },
+    "tournament.semifinal": {
+      "zh-Hans": "半决赛",
+      "zh-Hant": "準決賽",
+      "en": "Semifinal",
+      "ja": "準決勝"
+    },
+    "tournament.final": {
+      "zh-Hans": "决赛",
+      "zh-Hant": "決賽",
+      "en": "Final",
+      "ja": "決勝"
+    },
+    "tournament.champion": {
+      "zh-Hans": "冠军",
+      "zh-Hant": "冠軍",
+      "en": "Champion",
+      "ja": "優勝"
+    },
+    "tournament.eliminated": {
+      "zh-Hans": "淘汰出局",
+      "zh-Hant": "淘汰出局",
+      "en": "Eliminated",
+      "ja": "敗退"
+    },
+    "tournament.next_match": {
+      "zh-Hans": "下一场对局",
+      "zh-Hant": "下一場對局",
+      "en": "Next Match",
+      "ja": "次の対戦"
+    },
+    "tournament.scout_title": {
+      "zh-Hans": "对手情报",
+      "zh-Hant": "對手情報",
+      "en": "Opponent Scouting",
+      "ja": "対戦相手の情報"
+    },
+    "tournament.bracket_title": {
+      "zh-Hans": "晋级树",
+      "zh-Hant": "晉級樹",
+      "en": "Tournament Bracket",
+      "ja": "トーナメント表"
+    },
+    "tournament.history_titles": {
+      "zh-Hans": "历史夺冠次数",
+      "zh-Hant": "歷史奪冠次數",
+      "en": "Titles Won",
+      "ja": "優勝回数"
+    },
+    "tournament.history_runs": {
+      "zh-Hans": "累计参赛次数",
+      "zh-Hant": "累計參賽次數",
+      "en": "Tournament Runs",
+      "ja": "大会参加回数"
+    },
+    "tournament.history_best": {
+      "zh-Hans": "历史最佳轮次",
+      "zh-Hant": "歷史最佳輪次",
+      "en": "Best Round Reached",
+      "ja": "最高到達ラウンド"
+    },
+    "tournament.seed_label": {
+      "zh-Hans": "杯赛种子",
+      "zh-Hant": "盃賽種子",
+      "en": "Tournament Seed",
+      "ja": "大会シード値"
+    },
+    "tournament.sim_result": {
+      "zh-Hans": "{winner} 击败 {loser}",
+      "zh-Hant": "{winner} 擊敗 {loser}",
+      "en": "{winner} defeated {loser}",
+      "ja": "{winner}が{loser}に勝利"
+    },
+    "tournament.player_label": {
+      "zh-Hans": "玩家",
+      "zh-Hant": "玩家",
+      "en": "Player",
+      "ja": "プレイヤー"
+    },
+    "chronicle.title": {
+      "zh-Hans": "卡牌履历馆",
+      "zh-Hant": "卡牌履歷館",
+      "en": "Card Chronicle",
+      "ja": "カード戦績・来歴"
+    },
+    "chronicle.tab_cards": {
+      "zh-Hans": "卡牌战绩",
+      "zh-Hant": "卡牌戰績",
+      "en": "Card Records",
+      "ja": "カード戦績"
+    },
+    "chronicle.tab_timeline": {
+      "zh-Hans": "稀有卡时间轴",
+      "zh-Hant": "稀有卡時間軸",
+      "en": "Rare Card Timeline",
+      "ja": "レアカード履歴"
+    },
+    "chronicle.sort_played": {
+      "zh-Hans": "按出牌次数",
+      "zh-Hant": "按出牌次數",
+      "en": "Sort by Times Played",
+      "ja": "使用回数順"
+    },
+    "chronicle.sort_winrate": {
+      "zh-Hans": "按胜率",
+      "zh-Hant": "按勝率",
+      "en": "Sort by Win Rate",
+      "ja": "勝率順"
+    },
+    "chronicle.sort_captures": {
+      "zh-Hans": "按夺牌数",
+      "zh-Hant": "按奪牌數",
+      "en": "Sort by Captures",
+      "ja": "反転させた枚数順"
+    },
+    "chronicle.sort_id": {
+      "zh-Hans": "按卡牌编号",
+      "zh-Hant": "按卡牌編號",
+      "en": "Sort by Card ID",
+      "ja": "カード番号順"
+    },
+    "chronicle.col_card": {
+      "zh-Hans": "卡牌",
+      "zh-Hant": "卡牌",
+      "en": "Card",
+      "ja": "カード"
+    },
+    "chronicle.col_played": {
+      "zh-Hans": "出牌",
+      "zh-Hant": "出牌",
+      "en": "Played",
+      "ja": "使用"
+    },
+    "chronicle.col_winrate": {
+      "zh-Hans": "胜率",
+      "zh-Hant": "勝率",
+      "en": "Win Rate",
+      "ja": "勝率"
+    },
+    "chronicle.col_captured": {
+      "zh-Hans": "夺牌",
+      "zh-Hant": "奪牌",
+      "en": "Captures",
+      "ja": "反転"
+    },
+    "chronicle.col_flipped": {
+      "zh-Hans": "被翻",
+      "zh-Hant": "被翻",
+      "en": "Flipped",
+      "ja": "被反転"
+    },
+    "chronicle.col_specials": {
+      "zh-Hans": "规则触发",
+      "zh-Hant": "規則觸發",
+      "en": "Rule Triggers",
+      "ja": "ルール発動"
+    },
+    "chronicle.empty_cards": {
+      "zh-Hans": "暂无卡牌履历",
+      "zh-Hant": "暫無卡牌履歷",
+      "en": "No card records yet",
+      "ja": "カードの戦績記録がありません"
+    },
+    "chronicle.empty_timeline": {
+      "zh-Hans": "暂无稀有卡流转记录",
+      "zh-Hant": "暫無稀有卡流轉記錄",
+      "en": "No rare card events yet",
+      "ja": "レアカードの移動記録がありません"
+    },
+    "chronicle.event_acquired": {
+      "zh-Hans": "获得",
+      "zh-Hant": "獲得",
+      "en": "Acquired",
+      "ja": "獲得"
+    },
+    "chronicle.event_lost": {
+      "zh-Hans": "输给 NPC",
+      "zh-Hant": "輸給 NPC",
+      "en": "Lost to NPC",
+      "ja": "NPCに敗れて喪失"
+    },
+    "chronicle.event_queen": {
+      "zh-Hans": "交给卡牌女王",
+      "zh-Hant": "交給卡牌女王",
+      "en": "Given to the Queen",
+      "ja": "カードクイーンに譲渡"
+    },
+    "chronicle.event_recovered": {
+      "zh-Hans": "已追回",
+      "zh-Hant": "已追回",
+      "en": "Recovered",
+      "ja": "取り戻した"
+    },
+    "chronicle.total_matches": {
+      "zh-Hans": "累计对局数",
+      "zh-Hant": "累計對局數",
+      "en": "Total Matches",
+      "ja": "累計対局数"
+    }
+  },
+  "npc_notes": {
+    "bg_yellow_jacket_student": {
+      "zh-Hans": "奔跑男孩的哥哥；第1碟1～4级牌，第2碟起1～3、6级牌；8～10级卡50%。",
+      "zh-Hant": "奔跑男孩的哥哥；第1碟1～4級牌，第2碟起1～3、6級牌；8～10級卡50%。",
+      "en": "Running Boy's brother; Disc 1 Lv1-4, Disc 2+ Lv1-3,6; LV8-10 50%.",
+      "ja": "走る少年の兄。ディスク1はLv1～4、2以降はLv1～3・6。Lv8～10の出現率50％。"
+    },
+    "bg_gatekeeper": {
+      "zh-Hans": "正门警卫室；第1碟1～3、5级牌，第2碟起1、2、4、5级牌；8～10级卡50%。",
+      "zh-Hant": "正門警衛室；第1碟1～3、5級牌，第2碟起1、2、4、5級牌；8～10級卡50%。",
+      "en": "Front Gate security station; Disc 1 Lv1-3,5, Disc 2+ Lv1,2,4,5; LV8-10 50%.",
+      "ja": "正門の警備室。ディスク1はLv1～3・5、2以降はLv1・2・4・5。Lv8～10の出現率50％。"
+    },
+    "bg_running_boy": {
+      "zh-Hans": "主大厅环道；持有小莫古利（#80），第1碟20%，第2碟起10%。",
+      "zh-Hant": "主大廳環道；持有小莫古利（#80），第1碟20%，第2碟起10%。",
+      "en": "Main Hall ring; holds MiniMog (#80); Disc 1 20% / Disc 2+ 10%.",
+      "ja": "ホールの周回通路。コモーグリ（#80）を所持。ディスク1は20％、2以降は10％。"
+    },
+    "bg_woman_in_brown": {
+      "zh-Hans": "大厅或医务室走廊；第1碟1～2级牌，第2碟起1～4级牌；8～10级卡80%。",
+      "zh-Hant": "大廳或醫務室走廊；第1碟1～2級牌，第2碟起1～4級牌；8～10級卡80%。",
+      "en": "Main lobby / infirmary hall; Disc 1 Lv1-2, Disc 2+ Lv1-4; LV8-10 80%.",
+      "ja": "ホールまたは保健室前。ディスク1はLv1～2、2以降はLv1～4。Lv8～10の出現率80％。"
+    },
+    "bg_lobby_seed": {
+      "zh-Hans": "大厅导览板；三名SeeD共用牌组，第1碟1～3级牌，第2碟起1～3、5级牌；8～10级卡50%。",
+      "zh-Hant": "大廳導覽板；三名SeeD共用牌組，第1碟1～3級牌，第2碟起1～3、5級牌；8～10級卡50%。",
+      "en": "Main directory lobby; 3 SeeD models share 1 deck; Disc 1 Lv1-3, Disc 2+ Lv1-3,5; LV8-10 50%.",
+      "ja": "ホール案内板前。SeeD3人でデッキを共有。ディスク1はLv1～3、2以降はLv1～3・5。Lv8～10の出現率50％。"
+    },
+    "bg_sitting_cadet": {
+      "zh-Hans": "图书馆外长椅；女王任务第3步后持有胖陆行鸟（#77，30%）。",
+      "zh-Hant": "圖書館外長椅；女王任務第3步后持有胖陸行鳥（#77，30%）。",
+      "en": "Bench outside Library; receives Chubby Chocobo (#77) in Queen Quest Step 3 (30%).",
+      "ja": "図書室前のベンチ。クイーンの依頼第3段階でデブチョコボ（#77、30％）を入手。"
+    },
+    "bg_zell_dincht": {
+      "zh-Hans": "渔夫地平线事件后未入队时在图书馆外；继承D区监狱11层牌组；8～10级卡70%。",
+      "zh-Hant": "漁夫地平線事件后未入隊時在圖書館外；繼承D區監獄11層牌組；8～10級卡70%。",
+      "en": "Outside Library after FH when not in party; inherits D-District Prison Floor 11 deck; LV8-10 70%.",
+      "ja": "F.H.のイベント後、パーティ外なら図書室前にいる。D地区収容所11階のデッキを引き継ぐ。Lv8～10の出現率70％。"
+    },
+    "bg_girl_in_pink": {
+      "zh-Hans": "图书馆走廊；学园内乱时若错过奔跑男孩，由她接替持卡；8～10级卡10%。",
+      "zh-Hant": "圖書館走廊；學園內亂時若錯過奔跑男孩，由她接替持卡；8～10級卡10%。",
+      "en": "Library hall backup holder if Running Boy was skipped during Garden Revolt; LV8-10 10%.",
+      "ja": "図書室前。ガーデン内乱で走る少年と対戦し損ねた場合、カードを引き継ぐ。Lv8～10の出現率10％。"
+    },
+    "bg_male_cadet": {
+      "zh-Hans": "第1碟在图书馆走廊，第2碟起在2层教室走廊；8～10级卡40%～50%。",
+      "zh-Hant": "第1碟在圖書館走廊，第2碟起在2層教室走廊；8～10級卡40%～50%。",
+      "en": "Library hall (Disc 1) / 2F classroom hall (Disc 2+); LV8-10 40%-50%.",
+      "ja": "ディスク1は図書室前、2以降は2階教室前の廊下。Lv8～10の出現率40～50％。"
+    },
+    "bg_walking_cadet": {
+      "zh-Hans": "第1碟在图书馆走廊，第2碟起在大厅；8～10级卡80%。",
+      "zh-Hant": "第1碟在圖書館走廊，第2碟起在大廳；8～10級卡80%。",
+      "en": "Library hall (Disc 1) / main hall (Disc 2+); LV8-10 80%.",
+      "ja": "ディスク1は図書室前、2以降はホール。Lv8～10の出現率80％。"
+    },
+    "bg_library_pigtail_girl": {
+      "zh-Hans": "巴拉姆学园图书馆；8～10级卡50%。",
+      "zh-Hant": "巴蘭姆學園圖書館；8～10級卡50%。",
+      "en": "Balamb Garden Library; LV8-10 50%.",
+      "ja": "バラムガーデンの図書室。Lv8～10の出現率50％。"
+    },
+    "bg_library_sorceress_cadet": {
+      "zh-Hans": "图书馆入口区域；8～10级卡20%。",
+      "zh-Hant": "圖書館入口區域；8～10級卡20%。",
+      "en": "First library screen; LV8-10 20%.",
+      "ja": "図書室に入って最初の画面にいる。Lv8～10の出現率20％。"
+    },
+    "bg_library_crouching_student": {
+      "zh-Hans": "图书馆书架旁的解除魔法抽取点区域；8～10级卡90%。",
+      "zh-Hant": "圖書館書架旁的解除魔法抽取點區域；8～10級卡90%。",
+      "en": "Library bookshelf Esuna draw point screen; LV8-10 90%.",
+      "ja": "図書室の本棚横、エスナのドローポイント付近。Lv8～10の出現率90％。"
+    },
+    "bg_reading_room_cadet": {
+      "zh-Hans": "图书馆阅览室；8～10级卡30%。",
+      "zh-Hant": "圖書館閱覽室；8～10級卡30%。",
+      "en": "Library reading room; LV8-10 30%.",
+      "ja": "図書室の閲覧室。Lv8～10の出現率30％。"
+    },
+    "bg_dorm_trio": {
+      "zh-Hans": "宿舍、车库外三名女学员共用牌组；8～10级卡50%。",
+      "zh-Hant": "宿舍、車庫外三名女學員共用牌組；8～10級卡50%。",
+      "en": "Three female cadets outside dorm/garage sharing one deck; LV8-10 50%.",
+      "ja": "寮・駐車場前の女子生徒3人でデッキを共有。Lv8～10の出現率50％。"
+    },
+    "bg_cafeteria_lady": {
+      "zh-Hans": "食堂左侧柜台；与儿子共享输掉的稀有卡；8～10级卡10%。",
+      "zh-Hant": "食堂左側柜臺；與兒子共享輸掉的稀有卡；8～10級卡10%。",
+      "en": "Left cafeteria counter; shares lost rare cards with her son; LV8-10 10%.",
+      "ja": "食堂左側のカウンター。息子と失われたレアカードを共有。Lv8～10の出現率10％。"
+    },
+    "bg_cafeteria_ladys_son": {
+      "zh-Hans": "在渔夫地平线找到他后出现在食堂柜台后；8～10级卡15%。",
+      "zh-Hant": "在漁夫地平線找到他后出現在食堂柜臺后；8～10級卡15%。",
+      "en": "Behind cafeteria counter after finding him in FH; LV8-10 15%.",
+      "ja": "F.H.で発見した後、食堂のカウンター内に現れる。Lv8～10の出現率15％。"
+    },
+    "bg_trepe_groupie_1": {
+      "zh-Hans": "食堂用餐区；持有奎斯提斯（#103，30%），与粉丝团2、3号共用稀有卡池。",
+      "zh-Hant": "食堂用餐區；持有葵絲蒂絲（#103，30%），與粉絲團2、3號共用稀有卡池。",
+      "en": "Cafeteria dining area; holds Quistis (#103, 30%); shares rare card pool with Groupies #2 & #3.",
+      "ja": "食堂の客席。キスティス（#103、30％）を所持し、FC会員2・3号とレアカードを共有。"
+    },
+    "bg_trepe_friend": {
+      "zh-Hans": "食堂用餐区，特雷普粉丝团1号身旁；8～10级卡15%。",
+      "zh-Hant": "食堂用餐區，特雷普粉絲團1號身旁；8～10級卡15%。",
+      "en": "Cafeteria dining area beside Trepe Groupie #1; LV8-10 15%.",
+      "ja": "食堂の客席、トゥリープFC会員1号の隣。Lv8～10の出現率15％。"
+    },
+    "bg_blond_junior_boy": {
+      "zh-Hans": "第1碟在医务室走廊，第2碟起在大厅；8～10级卡50%。",
+      "zh-Hant": "第1碟在醫務室走廊，第2碟起在大廳；8～10級卡50%。",
+      "en": "Infirmary hall (Disc 1) / main hall (Disc 2+); LV8-10 50%.",
+      "ja": "ディスク1は保健室前、2以降はホール。Lv8～10の出現率50％。"
+    },
+    "bg_dr_kadowaki": {
+      "zh-Hans": "医务室；通常1～5级牌，击败CC黑桃后4～7级；击败红心后提供国王线索。",
+      "zh-Hant": "醫務室；通常1～5級牌，擊敗CC黑桃后4～7級；擊敗紅心后提供國王線索。",
+      "en": "Infirmary; adaptive deck (Lv1-5 default, Lv4-7 after CC Spade); reveals CC King clue after CC Heart.",
+      "ja": "保健室。通常Lv1～5、CCスペード撃破後はLv4～7。ハート撃破後にキングのヒントをくれる。"
+    },
+    "bg_member_109": {
+      "zh-Hans": "2层电梯外CC黑桃身旁；继承D区监狱5层牌组；8～10级卡50%。",
+      "zh-Hant": "2層電梯外CC黑桃身旁；繼承D區監獄5層牌組；8～10級卡50%。",
+      "en": "2F outside elevator next to CC Spade; inherits D-District Prison Floor 5 deck; LV8-10 50%.",
+      "ja": "2階エレベーター前、CCスペードの隣。D地区収容所5階のデッキを引き継ぐ。Lv8～10の出現率50％。"
+    },
+    "bg_2f_brother": {
+      "zh-Hans": "2层教室走廊；与妹妹共用稀有卡池；8～10级卡50%。",
+      "zh-Hant": "2層教室走廊；與妹妹共用稀有卡池；8～10級卡50%。",
+      "en": "2F classroom hallway; shares rare pool with 2F Sister; LV8-10 50%.",
+      "ja": "2階教室前の廊下。妹とレアカードを共有。Lv8～10の出現率50％。"
+    },
+    "bg_2f_sister": {
+      "zh-Hans": "2层教室走廊；与哥哥共用稀有卡池；8～10级卡60%。",
+      "zh-Hant": "2層教室走廊；與哥哥共用稀有卡池；8～10級卡60%。",
+      "en": "2F classroom hallway; shares rare pool with 2F Brother; LV8-10 60%.",
+      "ja": "2階教室前の廊下。兄とレアカードを共有。Lv8～10の出現率60％。"
+    },
+    "bg_2f_ponytail_cadet": {
+      "zh-Hans": "2层教室走廊，与兄妹二人交谈；8～10级卡70%。",
+      "zh-Hant": "2層教室走廊，與兄妹二人交談；8～10級卡70%。",
+      "en": "2F classroom hallway talking to brother/sister; LV8-10 70%.",
+      "ja": "2階教室前の廊下で兄妹と話している。Lv8～10の出現率70％。"
+    },
+    "bg_2f_random_cadet": {
+      "zh-Hans": "2层教室走廊；第1碟1～3级牌，第2碟起1～3、5级牌；8～10级卡90%。",
+      "zh-Hant": "2層教室走廊；第1碟1～3級牌，第2碟起1～3、5級牌；8～10級卡90%。",
+      "en": "2F classroom hallway; Disc 1 Lv1-3, Disc 2+ Lv1-3,5; LV8-10 90%.",
+      "ja": "2階教室前。ディスク1はLv1～3、2以降はLv1～3・5。Lv8～10の出現率90％。"
+    },
+    "bg_trepe_groupie_2": {
+      "zh-Hans": "2层教室；与粉丝团1号共用奎斯提斯卡（#103，20%）。",
+      "zh-Hant": "2層教室；與粉絲團1號共用葵絲蒂絲卡（#103，20%）。",
+      "en": "2F Classroom; shares Quistis (#103, 20%) rare pool with Trepe Groupie #1.",
+      "ja": "2階教室。FC会員1号とキスティス（#103、20％）を共有。"
+    },
+    "bg_trepe_groupie_3": {
+      "zh-Hans": "2层教室；与粉丝团1号共用奎斯提斯卡（#103，10%）。",
+      "zh-Hant": "2層教室；與粉絲團1號共用葵絲蒂絲卡（#103，10%）。",
+      "en": "2F Classroom; shares Quistis (#103, 10%) rare pool with Trepe Groupie #1.",
+      "ja": "2階教室。FC会員1号とキスティス（#103、10％）を共有。"
+    },
+    "bg_3f_cadet": {
+      "zh-Hans": "学园可移动后，位于3层原校长室；8～10级卡20%。",
+      "zh-Hant": "學園可移動后，位于3層原校長室；8～10級卡20%。",
+      "en": "3F former Headmaster's office after Garden becomes mobile; LV8-10 20%.",
+      "ja": "ガーデンが移動可能になった後の3階旧学園長室。Lv8～10の出現率20％。"
+    },
+    "bg_headmaster_cid": {
+      "zh-Hans": "3层校长室；持有塞法（#108，20%～30%），后迁往伊迪雅之家。",
+      "zh-Hant": "3層校長室；持有賽法（#108，20%～30%），后遷往伊迪雅之家。",
+      "en": "3F Headmaster's office; holds Seifer (#108, 20%-30%); later moves to Edea's House.",
+      "ja": "3階学園長室。サイファー（#108、20～30％）を所持。後にイデアの家へ移動。"
+    },
+    "bg_nida": {
+      "zh-Hans": "学园内乱时在医务室走廊，后任舰桥驾驶员；8～10级卡30%～50%。",
+      "zh-Hant": "學園內亂時在醫務室走廊，后任艦橋駕駛員；8～10級卡30%～50%。",
+      "en": "Infirmary hall (Revolt) / Bridge pilot; LV8-10 30%-50%.",
+      "ja": "内乱時は保健室前、後にブリッジの操縦士となる。Lv8～10の出現率30～50％。"
+    },
+    "bg_traveller_shumi": {
+      "zh-Hans": "地下1层MD层诺古舱附近；采用森特拉规则（相同、加算、随机）；8～10级卡50%。",
+      "zh-Hant": "地下1層MD層諾古艙附近；采用森特拉規則（相同、加算、隨機）；8～10級卡50%。",
+      "en": "B1 MD Level near NORG's pod; foreign ruleset: Centra (Same, Plus, Random); LV8-10 50%.",
+      "ja": "地下MD層のノーグのポッド付近。セントラルール（セイム、プラス、ランダムハンド）。Lv8～10の出現率50％。"
+    },
+    "cc_jack": {
+      "zh-Hans": "巴拉姆学园1层大厅；CC团第1人，需在学园赢15场；8～10级卡50%。",
+      "zh-Hant": "巴蘭姆學園1層大廳；CC團第1人，需在學園贏15場；8～10級卡50%。",
+      "en": "Balamb Garden 1F Lobby; CC Group #1; requires 15 Garden wins; LV8-10 50%.",
+      "ja": "バラムガーデン1階ホール。CC団1人目。ガーデンで15勝が必要。Lv8～10の出現率50％。"
+    },
+    "cc_joker": {
+      "zh-Hans": "训练中心木桥；可选CC成员，持利维坦（#90，10%／30%／60%）；继承D区监狱10层。",
+      "zh-Hant": "訓練中心木橋；可選CC成員，持利維坦（#90，10%／30%／60%）；繼承D區監獄10層。",
+      "en": "Training Center wooden bridge; optional CC member; holds Leviathan (#90, 10%/30%/60%); inherits D-Prison Floor 10.",
+      "ja": "訓練施設の木橋。任意のCC団員でリヴァイアサン（#90、10／30／60％）を所持。D地区収容所10階を引き継ぐ。"
+    },
+    "cc_club": {
+      "zh-Hans": "1层宿舍环形走廊；CC团第3人；8～10级卡40%。",
+      "zh-Hant": "1層宿舍環形走廊；CC團第3人；8～10級卡40%。",
+      "en": "1F Dormitory circular walkway; CC Group #3; LV8-10 40%.",
+      "ja": "1階寮の周回通路。CC団3人目。Lv8～10の出現率40％。"
+    },
+    "cc_diamond": {
+      "zh-Hans": "1层大厅导览板前双子；CC团第4组；8～10级卡60%。",
+      "zh-Hant": "1層大廳導覽板前雙子；CC團第4組；8～10級卡60%。",
+      "en": "1F Main Lobby directory duo; CC Group #4; LV8-10 60%.",
+      "ja": "1階ホールの案内板前の2人組。CC団4組目。Lv8～10の出現率60％。"
+    },
+    "cc_spade": {
+      "zh-Hans": "2层电梯走廊（初始牌组赠送者）；CC团第5人；8～10级卡50%。",
+      "zh-Hant": "2層電梯走廊（初始牌組贈送者）；CC團第5人；8～10級卡50%。",
+      "en": "2F Elevator hall (starter deck giver); CC Group #5; LV8-10 50%.",
+      "ja": "2階エレベーター前（最初のカードをくれる）。CC団5人目。Lv8～10の出現率50％。"
+    },
+    "cc_heart": {
+      "zh-Hans": "巴拉姆学园舰桥；CC团第6人，持有卡邦库尔（#88，30%）。",
+      "zh-Hant": "巴蘭姆學園艦橋；CC團第6人，持有卡邦庫爾（#88，30%）。",
+      "en": "Balamb Garden Bridge; CC Group #6; holds Carbuncle (#88, 30%).",
+      "ja": "バラムガーデンのブリッジ。CC団6人目でカーバンクル（#88、30％）を所持。"
+    },
+    "cc_king": {
+      "zh-Hans": "宿舍夜间挑战，舰桥再战；CC团第8人，持有吉尔伽美什（#79，50%）。",
+      "zh-Hant": "宿舍夜間挑戰，艦橋再戰；CC團第8人，持有吉爾伽美什（#79，50%）。",
+      "en": "Dormitory night challenge / Bridge rematch; CC Group #8; holds Gilgamesh (#79, 50%).",
+      "ja": "寮で夜に挑戦でき、ブリッジで再戦。CC団8人目でギルガメッシュ（#79、50％）を所持。"
+    },
+    "balamb_red_dress_girl": {
+      "zh-Hans": "巴拉姆镇入口加油站或车站台阶；8～10级卡50%。",
+      "zh-Hant": "巴蘭姆鎮入口加油站或車站臺階；8～10級卡50%。",
+      "en": "Balamb Town entrance gas station / station steps; LV8-10 50%.",
+      "ja": "バラムの街の入口にあるガソリンスタンド、または駅の階段。Lv8～10の出現率50％。"
+    },
+    "balamb_ma_dincht": {
+      "zh-Hans": "丁克特家中；持有泽尔（#105），厨房10%，内室50%。",
+      "zh-Hant": "丁克特家中；持有澤爾（#105），廚房10%，內室50%。",
+      "en": "Dincht household; holds Zell (#105); Kitchen 10% / Back room 50%.",
+      "ja": "ディン一家の家。ゼル（#105）を所持。台所10％、奥の部屋50％。"
+    },
+    "balamb_big_bad_rascal": {
+      "zh-Hans": "丁克特家客厅；8～10级卡50%。",
+      "zh-Hant": "丁克特家客廳；8～10級卡50%。",
+      "en": "Dincht living room; LV8-10 50%.",
+      "ja": "ディン一家の居間。Lv8～10の出現率50％。"
+    },
+    "balamb_hotel_owner": {
+      "zh-Hans": "巴拉姆镇解放后位于旅馆外；持有潘德莫尼姆（#92，60%）。",
+      "zh-Hant": "巴蘭姆鎮解放后位于旅館外；持有潘德莫尼姆（#92，60%）。",
+      "en": "Outside Balamb Hotel after town liberation; holds Pandemona (#92, 60%).",
+      "ja": "バラム解放後にホテル前にいる。パンデモニウム（#92、60％）を所持。"
+    },
+    "balamb_hotel_owners_daughter": {
+      "zh-Hans": "巴拉姆镇封锁时在丁克特家隔壁；可提前赢取潘德莫尼姆（#92，30%）。",
+      "zh-Hant": "巴蘭姆鎮封鎖時在丁克特家隔壁；可提前贏取潘德莫尼姆（#92，30%）。",
+      "en": "House next to Dinchts during Balamb lockdown; early alternate for Pandemona (#92, 30%).",
+      "ja": "バラム封鎖中、ディン一家の隣家にいる。パンデモニウム（#92、30％）を早期入手可能。"
+    },
+    "balamb_dog_walker": {
+      "zh-Hans": "巴拉姆码头停车场；8～10级卡10%，交谈两次后50%。",
+      "zh-Hant": "巴蘭姆碼頭停車場；8～10級卡10%，交談兩次后50%。",
+      "en": "Balamb docks parking lot; LV8-10 10% (50% after talking twice).",
+      "ja": "バラム港の駐車場。Lv8～10の出現率10％、2回話しかけると50％。"
+    },
+    "balamb_rule_resetter": {
+      "zh-Hans": "巴拉姆港口；无特殊规则，对战可清除巴拉姆全部特殊规则；8～10级卡50%。",
+      "zh-Hant": "巴蘭姆港口；無特殊規則，對戰可清除巴蘭姆全部特殊規則；8～10級卡50%。",
+      "en": "Balamb harbor; unique blank ruleset (none); challenging clears all special rules in Balamb; LV8-10 50%.",
+      "ja": "バラム港。特殊ルールなし。対戦するとバラムの全特殊ルールを消去できる。Lv8～10の出現率50％。"
+    },
+    "queen_of_cards": {
+      "zh-Hans": "初始在巴拉姆镇车站；稀有卡胜负后游走八地区，主导五步制卡任务与交易规则。",
+      "zh-Hant": "初始在巴蘭姆鎮車站；稀有卡勝負后游走八地區，主導五步制卡任務與交易規則。",
+      "en": "Starts at Balamb Town station; roams 8 regions after rare-card wins or losses; drives 5-step card creation and trade rules.",
+      "ja": "最初はバラムの街の駅。レアカードの勝敗で8地域を移動し、5段階のカード作成依頼とトレードルールを司る。"
+    },
+    "balamb_conductor": {
+      "zh-Hans": "巴拉姆火车站；8～10级卡80%。",
+      "zh-Hant": "巴蘭姆火車站；8～10級卡80%。",
+      "en": "Balamb Train Station; LV8-10 80%.",
+      "ja": "バラム駅。Lv8～10の出現率80％。"
+    },
+    "balamb_g_soldier": {
+      "zh-Hans": "占领期间在巴拉姆码头；采用加尔巴迪亚规则（相同）；8～10级卡80%。",
+      "zh-Hant": "占領期間在巴蘭姆碼頭；采用加爾巴迪亞規則（相同）；8～10級卡80%。",
+      "en": "Balamb docks during occupation; foreign ruleset: Galbadia (Same); LV8-10 80%.",
+      "ja": "占領中のバラム港。ガルバディアルール（セイム）を使用。Lv8～10の出現率80％。"
+    },
+    "balamb_dock_chef": {
+      "zh-Hans": "巴拉姆解放后的码头；采用渔夫地平线规则（突然死亡、元素）；8～10级卡60%。",
+      "zh-Hant": "巴蘭姆解放后的碼頭；采用漁夫地平線規則（突然死亡、元素）；8～10級卡60%。",
+      "en": "Balamb docks after liberation; foreign ruleset: FH (Sudden Death, Elemental); LV8-10 60%.",
+      "ja": "バラム解放後の港。F.H.ルール（サドンデス、エレメンタル）を使用。Lv8～10の出現率60％。"
+    },
+    "timber_watts": {
+      "zh-Hans": "森林猫头鹰基地列车内；持有安杰洛（#78，30%）。",
+      "zh-Hant": "森林貓頭鷹基地列車內；持有安潔洛（#78，30%）。",
+      "en": "Forest Owls' Base train car; holds Angelo (#78, 30%).",
+      "ja": "森のフクロウのアジト列車内。アンジェロ（#78、30％）を所持。"
+    },
+    "timber_old_lady": {
+      "zh-Hans": "汀巴宠物店和巴拉姆方向站台附近；8～10级卡50%。",
+      "zh-Hant": "汀巴寵物店和巴蘭姆方向站臺附近；8～10級卡50%。",
+      "en": "Near Timber pet shop and Balamb platform; LV8-10 50%.",
+      "ja": "ティンバーのペットショップとバラム方面ホーム付近。Lv8～10の出現率50％。"
+    },
+    "timber_zone_wannabe": {
+      "zh-Hans": "汀巴加尔巴迪亚方向车站的白衣男子；8～10级卡40%。",
+      "zh-Hant": "汀巴加爾巴迪亞方向車站的白衣男子；8～10級卡40%。",
+      "en": "Man in white at Timber Galbadia station; LV8-10 40%.",
+      "ja": "ティンバーのガルバディア方面の駅にいる白服の男性。Lv8～10の出現率40％。"
+    },
+    "timber_potion_guy": {
+      "zh-Hans": "汀巴铁轨上方天桥；8～10级卡20%。",
+      "zh-Hant": "汀巴鐵軌上方天橋；8～10級卡20%。",
+      "en": "Overpass above Timber train tracks; LV8-10 20%.",
+      "ja": "ティンバーの線路上の歩道橋。Lv8～10の出現率20％。"
+    },
+    "timber_square_woman": {
+      "zh-Hans": "汀巴杂志社大楼外；8～10级卡50%。",
+      "zh-Hant": "汀巴雜志社大樓外；8～10級卡50%。",
+      "en": "Outside Timber Maniacs building; LV8-10 50%.",
+      "ja": "ティンバーマニアックス社の外。Lv8～10の出現率50％。"
+    },
+    "timber_bench_couple": {
+      "zh-Hans": "阿芙罗拉酒馆台阶上方的长椅；8～10级卡20%。",
+      "zh-Hant": "阿芙羅拉酒館臺階上方的長椅；8～10級卡20%。",
+      "en": "Bench above stairs to Aphrora Pub; LV8-10 20%.",
+      "ja": "パブ・アフローラへ続く階段の上にあるベンチ。Lv8～10の出現率20％。"
+    },
+    "timber_bridge_boy": {
+      "zh-Hans": "汀巴东站天桥；8～10级卡70%。",
+      "zh-Hant": "汀巴東站天橋；8～10級卡70%。",
+      "en": "Timber Eastern Station bridge; LV8-10 70%.",
+      "ja": "ティンバー東駅の橋。Lv8～10の出現率70％。"
+    },
+    "timber_train_woman": {
+      "zh-Hans": "汀巴东站站台；8～10级卡80%。",
+      "zh-Hant": "汀巴東站站臺；8～10級卡80%。",
+      "en": "Timber Eastern Station platform; LV8-10 80%.",
+      "ja": "ティンバー東駅のホーム。Lv8～10の出現率80％。"
+    },
+    "timber_tv_woman": {
+      "zh-Hans": "老人家中（猫头鹰之泪）；8～10级卡60%。",
+      "zh-Hant": "老人家中（貓頭鷹之淚）；8～10級卡60%。",
+      "en": "Old man's house (Owls' Tears); LV8-10 60%.",
+      "ja": "老人の家（フクロウの涙）。Lv8～10の出現率60％。"
+    },
+    "timber_bearded_bartender": {
+      "zh-Hans": "阿芙罗拉酒馆右侧角落；女王任务第4步后持有魔列车（#97，10%）。",
+      "zh-Hant": "阿芙羅拉酒館右側角落；女王任務第4步后持有魔列車（#97，10%）。",
+      "en": "Aphrora Pub right corner; receives Doomtrain (#97, 10%) in Queen Quest Step 4.",
+      "ja": "パブ・アフローラの右隅。クイーンの依頼第4段階でグラシャラボラス（#97、10％）を入手。"
+    },
+    "timber_drunkard": {
+      "zh-Hans": "阿芙罗拉酒馆后方小巷；8～10级卡40%。",
+      "zh-Hant": "阿芙羅拉酒館后方小巷；8～10級卡40%。",
+      "en": "Alley behind Aphrora Pub; LV8-10 40%.",
+      "ja": "パブ・アフローラ裏の路地。Lv8～10の出現率40％。"
+    },
+    "timber_tv_station_guard": {
+      "zh-Hans": "汀巴电视台入口守卫；8～10级卡30%。",
+      "zh-Hant": "汀巴電視臺入口守衛；8～10級卡30%。",
+      "en": "Guards Timber TV Station entrance; LV8-10 30%.",
+      "ja": "ティンバーのテレビ局入口の警備員。Lv8～10の出現率30％。"
+    },
+    "timber_cat_girl": {
+      "zh-Hans": "汀巴旅馆外；8～10级卡60%。",
+      "zh-Hant": "汀巴旅館外；8～10級卡60%。",
+      "en": "Outside Timber Hotel; LV8-10 60%.",
+      "ja": "ティンバーのホテル前。Lv8～10の出現率60％。"
+    },
+    "timber_model_train_woman": {
+      "zh-Hans": "汀巴旅馆大厅内；8～10级卡60%。",
+      "zh-Hant": "汀巴旅館大廳內；8～10級卡60%。",
+      "en": "Inside Timber Hotel lobby; LV8-10 60%.",
+      "ja": "ティンバーのホテルのロビー。Lv8～10の出現率60％。"
+    },
+    "timber_exit_guard": {
+      "zh-Hans": "汀巴镇出口左侧守卫；8～10级卡30%。",
+      "zh-Hant": "汀巴鎮出口左側守衛；8～10級卡30%。",
+      "en": "Left guard at Timber town exit; LV8-10 30%.",
+      "ja": "ティンバー出口の左側の警備員。Lv8～10の出現率30％。"
+    },
+    "gg_ponytail_cadet": {
+      "zh-Hans": "加尔巴迪亚学园入口或检票门；8～10级卡分别为100%／20%。",
+      "zh-Hant": "加爾巴迪亞學園入口或檢票門；8～10級卡分別為100%／20%。",
+      "en": "G-Garden entrance / turnstiles; LV8-10 100% (entrance) / 20% (turnstiles).",
+      "ja": "ガルバディアガーデンの入口またはゲート。Lv8～10の出現率は入口100％、ゲート20％。"
+    },
+    "gg_flying_cadet_1": {
+      "zh-Hans": "加尔巴迪亚学园入口、教室或学园大战时的1号钥匙宿舍；8～10级卡70%～90%。",
+      "zh-Hant": "加爾巴迪亞學園入口、教室或學園大戰時的1號鑰匙宿舍；8～10級卡70%～90%。",
+      "en": "G-Garden entrance / classroom / Battle of Gardens Key 1 dorm; LV8-10 70%-90%.",
+      "ja": "ガルバディアガーデン入口、教室、またはガーデン戦時のカードキー1のある寮。Lv8～10の出現率70～90％。"
+    },
+    "gg_flying_cadet_2": {
+      "zh-Hans": "加尔巴迪亚学园入口、教室或学园大战时的2号钥匙处；8～10级卡80%。",
+      "zh-Hant": "加爾巴迪亞學園入口、教室或學園大戰時的2號鑰匙處；8～10級卡80%。",
+      "en": "G-Garden entrance / classroom / Battle of Gardens Key 2; LV8-10 80%.",
+      "ja": "ガルバディアガーデン入口、教室、またはガーデン戦時のカードキー2の場所。Lv8～10の出現率80％。"
+    },
+    "gg_fidgeting_cadet": {
+      "zh-Hans": "加尔巴迪亚学园正门广场；8～10级卡50%。",
+      "zh-Hant": "加爾巴迪亞學園正門廣場；8～10級卡50%。",
+      "en": "Front plaza of Galbadia Garden; LV8-10 50%.",
+      "ja": "ガルバディアガーデン正面広場。Lv8～10の出現率50％。"
+    },
+    "gg_trabia_exchange": {
+      "zh-Hans": "冰场更衣室；采用特拉比亚规则（随机、加算）；8～10级卡40%。",
+      "zh-Hant": "冰場更衣室；采用特拉比亞規則（隨機、加算）；8～10級卡40%。",
+      "en": "Ice rink locker room; foreign ruleset: Trabia (Random, Plus); LV8-10 40%.",
+      "ja": "スケートリンクの更衣室。トラビアルール（ランダムハンド、プラス）。Lv8～10の出現率40％。"
+    },
+    "gg_ice_rink_coach": {
+      "zh-Hans": "加尔巴迪亚学园冰场；8～10级卡50%。",
+      "zh-Hant": "加爾巴迪亞學園冰場；8～10級卡50%。",
+      "en": "Galbadia Garden ice rink; LV8-10 50%.",
+      "ja": "ガルバディアガーデンのスケートリンク。Lv8～10の出現率50％。"
+    },
+    "gg_listening_student": {
+      "zh-Hans": "体育馆对面教室（最早使用6级牌），或学园大战时的3号钥匙处；8～10级卡20%。",
+      "zh-Hant": "體育館對面教室（最早使用6級牌），或學園大戰時的3號鑰匙處；8～10級卡20%。",
+      "en": "Classroom opposite gym (earliest Lv6 opponent) / Battle of Gardens Key 3; LV8-10 20%.",
+      "ja": "体育館向かいの教室（最初のLv6使い）、またはガーデン戦時のカードキー3の場所。Lv8～10の出現率20％。"
+    },
+    "gg_blond_hall_kid": {
+      "zh-Hans": "1层侧楼梯走廊；8～10级卡10%。",
+      "zh-Hant": "1層側樓梯走廊；8～10級卡10%。",
+      "en": "1F side-stair hallway; LV8-10 10%.",
+      "ja": "1階脇階段の廊下。Lv8～10の出現率10％。"
+    },
+    "deling_conductor": {
+      "zh-Hans": "德林市火车站中间站台；8～10级卡70%。",
+      "zh-Hant": "德林市火車站中間站臺；8～10級卡70%。",
+      "en": "Deling City Train Station middle platform; LV8-10 70%.",
+      "ja": "デリングシティ駅の中央ホーム。Lv8～10の出現率70％。"
+    },
+    "deling_fh_visitor": {
+      "zh-Hans": "加尔巴迪亚旅馆对面；采用渔夫地平线规则（突然死亡、元素）；8～10级卡100%。",
+      "zh-Hant": "加爾巴迪亞旅館對面；采用漁夫地平線規則（突然死亡、元素）；8～10級卡100%。",
+      "en": "Across from Galbadia Hotel; foreign ruleset: FH (Sudden Death, Elemental); LV8-10 100%.",
+      "ja": "ガルバディアホテルの向かい。F.H.ルール（サドンデス、エレメンタル）。Lv8～10の出現率100％。"
+    },
+    "deling_hotel_lounge_woman": {
+      "zh-Hans": "加尔巴迪亚旅馆休息室；8～10级卡50%。",
+      "zh-Hant": "加爾巴迪亞旅館休息室；8～10級卡50%。",
+      "en": "Galbadia Hotel lounge; LV8-10 50%.",
+      "ja": "ガルバディアホテルのラウンジ。Lv8～10の出現率50％。"
+    },
+    "deling_street_shopper": {
+      "zh-Hans": "德林市杂货店附近；8～10级卡100%。",
+      "zh-Hant": "德林市雜貨店附近；8～10級卡100%。",
+      "en": "Near Deling City general store; LV8-10 100%.",
+      "ja": "デリングシティの雑貨屋付近。Lv8～10の出現率100％。"
+    },
+    "deling_man_in_black": {
+      "zh-Hans": "改造店对面的购物街；女王任务第1步后持有奇洛斯（#100，100%）。",
+      "zh-Hant": "改造店對面的購物街；女王任務第1步后持有奇洛斯（#100，100%）。",
+      "en": "Shopping arcade across from junk shop; receives Kiros (#100, 100%) in Queen Quest Step 1.",
+      "ja": "ジャンク屋向かいの商店街。クイーンの依頼第1段階でキロス（#100、100％）を入手。"
+    },
+    "deling_gateway_woman": {
+      "zh-Hans": "德林市凯旋门附近行走；8～10级卡100%。",
+      "zh-Hant": "德林市凱旋門附近行走；8～10級卡100%。",
+      "en": "Walking near Deling City Archway; LV8-10 100%.",
+      "ja": "デリングシティの凱旋門付近を歩いている。Lv8～10の出現率100％。"
+    },
+    "deling_gateway_elders": {
+      "zh-Hans": "凯旋门南侧长椅；8～10级卡20%。",
+      "zh-Hant": "凱旋門南側長椅；8～10級卡20%。",
+      "en": "Bench south of Gateway; LV8-10 20%.",
+      "ja": "凱旋門南側のベンチ。Lv8～10の出現率20％。"
+    },
+    "deling_general_caraway": {
+      "zh-Hans": "卡威宅邸；起初用1级牌，输给他伊弗利特（#84）后用1～4级牌及莉诺雅（#106，60%）。",
+      "zh-Hant": "卡威宅邸；起初用1級牌，輸給他伊弗利特（#84）后用1～4級牌及莉諾雅（#106，60%）。",
+      "en": "Caraway Mansion; plays Lv1 until player loses Ifrit (#84) to him, then plays Lv1-4 + Rinoa (#106, 60%).",
+      "ja": "カーウェイ邸。初めはLv1のみ。イフリート（#84）を失うとLv1～4とリノア（#106、60％）を使用。"
+    },
+    "prison_floor_5": {
+      "zh-Hans": "D区监狱5层牢房（500吉尔）；牌组由109号会员继承；8～10级卡50%。",
+      "zh-Hant": "D區監獄5層牢房（500吉爾）；牌組由109號會員繼承；8～10級卡50%。",
+      "en": "D-District Prison Floor 5 cell (500 gil); deck inherited by Member No. 109; LV8-10 50%.",
+      "ja": "D地区収容所5階の独房（500ギル）。デッキは会員No.109に引き継がれる。Lv8～10の出現率50％。"
+    },
+    "prison_floor_10": {
+      "zh-Hans": "D区监狱10层牢房（需战斗计量器）；稀有卡由CC小丑继承；8～10级卡80%。",
+      "zh-Hant": "D區監獄10層牢房（需戰斗計量器）；稀有卡由CC小丑繼承；8～10級卡80%。",
+      "en": "D-District Prison Floor 10 cell (requires Battle Meter); rare cards inherited by CC Joker; LV8-10 80%.",
+      "ja": "D地区収容所10階の独房（バトル計が必要）。レアカードはCCジョーカーが引き継ぐ。Lv8～10の出現率80％。"
+    },
+    "prison_floor_11": {
+      "zh-Hans": "D区监狱11层牢房（200吉尔）；牌组由巴拉姆学园的泽尔继承；8～10级卡50%。",
+      "zh-Hant": "D區監獄11層牢房（200吉爾）；牌組由巴蘭姆學園的澤爾繼承；8～10級卡50%。",
+      "en": "D-District Prison Floor 11 cell (200 gil); deck inherited by Zell in Balamb Garden; LV8-10 50%.",
+      "ja": "D地区収容所11階の独房（200ギル）。デッキはバラムガーデンのゼルが引き継ぐ。Lv8～10の出現率50％。"
+    },
+    "white_seed_watts": {
+      "zh-Hans": "白SeeD船，使用加尔巴迪亚规则；牌组升级，可再次赢取安杰洛（#78，50%）。",
+      "zh-Hant": "白SeeD船，使用加爾巴迪亞規則；牌組升級，可再次贏取安潔洛（#78，50%）。",
+      "en": "White SeeD Ship; Galbadia rules; upgraded deck & second chance for Angelo (#78, 50%).",
+      "ja": "白いSeeDの船。ガルバディアルール。強化デッキでアンジェロ（#78、50％）を再入手可能。"
+    },
+    "dollet_car_rental": {
+      "zh-Hans": "多雷特租车行柜台；8～10级卡30%。",
+      "zh-Hant": "多雷特租車行柜臺；8～10級卡30%。",
+      "en": "Dollet Car Rental desk; LV8-10 30%.",
+      "ja": "ドールのレンタカー受付。Lv8～10の出現率30％。"
+    },
+    "dollet_hotel_employee": {
+      "zh-Hans": "多雷特旅馆大厅；8～10级卡60%。",
+      "zh-Hant": "多雷特旅館大廳；8～10級卡60%。",
+      "en": "Dollet Hotel lobby; LV8-10 60%.",
+      "ja": "ドールのホテルのロビー。Lv8～10の出現率60％。"
+    },
+    "dollet_square_old_man": {
+      "zh-Hans": "多雷特镇广场喷泉处；8～10级卡40%。",
+      "zh-Hant": "多雷特鎮廣場噴泉處；8～10級卡40%。",
+      "en": "Dollet Town Square fountain; LV8-10 40%.",
+      "ja": "ドールの街の広場の噴水。Lv8～10の出現率40％。"
+    },
+    "dollet_woman_in_yellow": {
+      "zh-Hans": "鹦鹉螺街购物者；8～10级卡40%。",
+      "zh-Hant": "鸚鵡螺街購物者；8～10級卡40%。",
+      "en": "Nautilus Street shopper; LV8-10 40%.",
+      "ja": "ノーチラス通りで買い物をしている。Lv8～10の出現率40％。"
+    },
+    "dollet_harbor_sister": {
+      "zh-Hans": "从租车行进入的多雷特港；与绿衣男子共用稀有卡池；8～10级卡20%。",
+      "zh-Hant": "從租車行進入的多雷特港；與綠衣男子共用稀有卡池；8～10級卡20%。",
+      "en": "Dollet Harbor (entered from car rental); shares rare pool with Harbor Green Jacket Guy; LV8-10 20%.",
+      "ja": "レンタカー店側から入るドール港。緑の上着の男性とレアカードを共有。Lv8～10の出現率20％。"
+    },
+    "dollet_harbor_green_guy": {
+      "zh-Hans": "从海滩进入的多雷特港；与港口姐姐共用稀有卡池；8～10级卡30%。",
+      "zh-Hant": "從海灘進入的多雷特港；與港口姐姐共用稀有卡池；8～10級卡30%。",
+      "en": "Dollet Harbor (entered from beach); shares rare pool with Harbor Sister; LV8-10 30%.",
+      "ja": "砂浜側から入るドール港。港の姉とレアカードを共有。Lv8～10の出現率30％。"
+    },
+    "dollet_craftsman": {
+      "zh-Hans": "拉宾海滩台阶上方，修复X-ATM092造成的损坏；8～10级卡50%。",
+      "zh-Hant": "拉賓海灘臺階上方，修復X-ATM092造成的損壞；8～10級卡50%。",
+      "en": "Above Lapin Beach stairs repairing X-ATM092 damage; LV8-10 50%.",
+      "ja": "ラパンビーチの階段上でX-ATM092による被害を修復中。Lv8～10の出現率50％。"
+    },
+    "dollet_beach_girl": {
+      "zh-Hans": "多雷特拉宾海滩；8～10级卡50%。",
+      "zh-Hant": "多雷特拉賓海灘；8～10級卡50%。",
+      "en": "Dollet Lapin Beach; LV8-10 50%.",
+      "ja": "ドールのラパンビーチ。Lv8～10の出現率50％。"
+    },
+    "dollet_artist_son": {
+      "zh-Hans": "酒馆对面的女王之子；可追回输给女王的五张任务卡（#80、#86、#81、#94、#97，各50%）。",
+      "zh-Hant": "酒館對面的女王之子；可追回輸給女王的五張任務卡（#80、#86、#81、#94、#97，各50%）。",
+      "en": "Queen of Cards' son across from Pub; holds all quest rare cards lost to Queen (#80,#86,#81,#94,#97) for win-back (50%).",
+      "ja": "パブ向かいのクイーンの息子。依頼で失った5枚のカード（#80・#86・#81・#94・#97）を各50％で取り戻せる。"
+    },
+    "dollet_pub_waiting_woman": {
+      "zh-Hans": "多雷特酒馆外；8～10级卡40%。",
+      "zh-Hant": "多雷特酒館外；8～10級卡40%。",
+      "en": "Outside Dollet Pub; LV8-10 40%.",
+      "ja": "ドールのパブ前。Lv8～10の出現率40％。"
+    },
+    "dollet_bartender": {
+      "zh-Hans": "多雷特酒馆柜台后；8～10级卡60%。",
+      "zh-Hant": "多雷特酒館柜臺后；8～10級卡60%。",
+      "en": "Behind Dollet Pub counter; LV8-10 60%.",
+      "ja": "ドールのパブのカウンター内。Lv8～10の出現率60％。"
+    },
+    "dollet_pub_patron": {
+      "zh-Hans": "多雷特酒馆2层的老人；8～10级卡20%。",
+      "zh-Hant": "多雷特酒館2層的老人；8～10級卡20%。",
+      "en": "2F Dollet Pub old man; LV8-10 20%.",
+      "ja": "ドールのパブ2階の老人。Lv8～10の出現率20％。"
+    },
+    "dollet_pub_owner": {
+      "zh-Hans": "多雷特酒馆2层或贵宾室；持有塞壬（#85，酒馆10%，贵宾室50%）。",
+      "zh-Hant": "多雷特酒館2層或貴賓室；持有賽蓮（#85，酒館10%，貴賓室50%）。",
+      "en": "2F Dollet Pub / VIP room; holds Siren (#85; Pub 10%, VIP room 50%).",
+      "ja": "ドールのパブ2階・VIPルーム。セイレーン（#85）を所持。パブ10％、VIPルーム50％。"
+    },
+    "fh_master_fisherman": {
+      "zh-Hans": "筒仓下钓点（1～7级，30%）或改造店（1、6、7级，90%）；后迁舒密村。",
+      "zh-Hant": "筒倉下釣點（1～7級，30%）或改造店（1、6、7級，90%）；后遷舒密村。",
+      "en": "Fishing spot below silo (Lv1-7, 30%) / junk shop (Lv1,6,7, 90%); later moves to Shumi Village.",
+      "ja": "サイロ下の釣り場（Lv1～7、30％）、ジャンク屋（Lv1・6・7、90％）。後にシュミ族の村へ移動。"
+    },
+    "fh_familiar_face_3": {
+      "zh-Hans": "渔夫地平线镇升降机附近；8～10级卡60%。",
+      "zh-Hant": "漁夫地平線鎮升降機附近；8～10級卡60%。",
+      "en": "Near FH town lift; LV8-10 60%.",
+      "ja": "F.H.の街のリフト付近。Lv8～10の出現率60％。"
+    },
+    "fh_mayor_dobe": {
+      "zh-Hans": "市长家楼上；持有羽蛇神（#82，20%）。",
+      "zh-Hant": "市長家樓上；持有羽蛇神（#82，20%）。",
+      "en": "Mayor's house upstairs; holds Quezacotl (#82, 20%).",
+      "ja": "駅長宅の2階。ケツァクウァトル（#82、20％）を所持。"
+    },
+    "fh_flo": {
+      "zh-Hans": "多布市长的妻子；女王任务第2步后持有尔威（#104，50%）。",
+      "zh-Hant": "多布市長的妻子；女王任務第2步后持有爾威（#104，50%）。",
+      "en": "Mayor Dobe's wife; receives Irvine (#104, 50%) in Queen Quest Step 2.",
+      "ja": "ドーブ駅長の妻。クイーンの依頼第2段階でアーヴァイン（#104、50％）を入手。"
+    },
+    "fh_martine": {
+      "zh-Hans": "市长家后；继承输给卡威的伊弗利特（#84）及加尔巴迪亚学园失落稀有卡；8～10级卡50%。",
+      "zh-Hant": "市長家后；繼承輸給卡威的伊弗利特（#84）及加爾巴迪亞學園失落稀有卡；8～10級卡50%。",
+      "en": "Behind Mayor's house; holds Ifrit (#84) after losing it to Caraway & inherits G-Garden lost rare cards; LV8-10 50%.",
+      "ja": "駅長宅の裏。カーウェイに失ったイフリート（#84）とガルバディアガーデンの失われたレアカードを引き継ぐ。Lv8～10の出現率50％。"
+    },
+    "fh_grease_monkey": {
+      "zh-Hans": "机械师的工坊；8～10级卡10%。",
+      "zh-Hant": "機械師的工坊；8～10級卡10%。",
+      "en": "Grease Monkey's workshop; LV8-10 10%.",
+      "ja": "腕利き整備士の工房。Lv8～10の出現率10％。"
+    },
+    "fh_square_kid": {
+      "zh-Hans": "渔夫地平线车站台阶下的广场；8～10级卡75%。",
+      "zh-Hant": "漁夫地平線車站臺階下的廣場；8～10級卡75%。",
+      "en": "Plaza below FH station steps; LV8-10 75%.",
+      "ja": "F.H.駅の階段下の広場。Lv8～10の出現率75％。"
+    },
+    "trabia_entrance_guy": {
+      "zh-Hans": "特拉比亚学园入口左侧；8～10级卡50%。",
+      "zh-Hant": "特拉比亞學園入口左側；8～10級卡50%。",
+      "en": "Left side of Trabia Garden entrance; LV8-10 50%.",
+      "ja": "トラビアガーデン入口の左側。Lv8～10の出現率50％。"
+    },
+    "trabia_selphies_friend": {
+      "zh-Hans": "残破喷泉处；持有塞尔菲（#102，80%）。",
+      "zh-Hant": "殘破噴泉處；持有塞爾菲（#102，80%）。",
+      "en": "Ruined fountain; holds Selphie (#102, 80%).",
+      "ja": "壊れた噴水付近。セルフィー（#102、80％）を所持。"
+    },
+    "trabia_staff_member": {
+      "zh-Hans": "喷泉区右上方；8～10级卡10%。",
+      "zh-Hant": "噴泉區右上方；8～10級卡10%。",
+      "en": "Top-right of fountain area; LV8-10 10%.",
+      "ja": "噴水エリアの右上。Lv8～10の出現率10％。"
+    },
+    "trabia_sleeping_guy": {
+      "zh-Hans": "临时住宿区；8～10级卡80%。",
+      "zh-Hant": "臨時住宿區；8～10級卡80%。",
+      "en": "Makeshift living quarters; LV8-10 80%.",
+      "ja": "仮設の居住区。Lv8～10の出現率80％。"
+    },
+    "trabia_uniform_woman": {
+      "zh-Hans": "临时住宿区；8～10级卡60%。",
+      "zh-Hant": "臨時住宿區；8～10級卡60%。",
+      "en": "Makeshift living quarters; LV8-10 60%.",
+      "ja": "仮設の居住区。Lv8～10の出現率60％。"
+    },
+    "trabia_instructor": {
+      "zh-Hans": "残破教室；8～10级卡30%。",
+      "zh-Hant": "殘破教室；8～10級卡30%。",
+      "en": "Ruined classroom; LV8-10 30%.",
+      "ja": "崩壊した教室。Lv8～10の出現率30％。"
+    },
+    "trabia_tech_squad": {
+      "zh-Hans": "残破教室的监视器桌旁；8～10级卡50%。",
+      "zh-Hant": "殘破教室的監視器桌旁；8～10級卡50%。",
+      "en": "Monitor desk in ruined classroom; LV8-10 50%.",
+      "ja": "崩壊した教室のモニター机のそば。Lv8～10の出現率50％。"
+    },
+    "trabia_basketball_freak": {
+      "zh-Hans": "残破舞台前；8～10级卡70%。",
+      "zh-Hant": "殘破舞臺前；8～10級卡70%。",
+      "en": "In front of ruined stage; LV8-10 70%.",
+      "ja": "崩壊したステージの前。Lv8～10の出現率70％。"
+    },
+    "trabia_student_vp": {
+      "zh-Hans": "舞台未爆炸导弹旁；8～10级卡50%。",
+      "zh-Hant": "舞臺未爆炸導彈旁；8～10級卡50%。",
+      "en": "Stage beside unexploded missile; LV8-10 50%.",
+      "ja": "ステージの不発ミサイル付近。Lv8～10の出現率50％。"
+    },
+    "trabia_chocokid": {
+      "zh-Hans": "在篮球场上奔跑；8～10级卡50%。",
+      "zh-Hant": "在籃球場上奔跑；8～10級卡50%。",
+      "en": "Running on basketball court; LV8-10 50%.",
+      "ja": "バスケットコートを走っている。Lv8～10の出現率50％。"
+    },
+    "trabia_court_woman": {
+      "zh-Hans": "残破篮球场边缘；8～10级卡60%。",
+      "zh-Hant": "殘破籃球場邊緣；8～10級卡60%。",
+      "en": "Edge of ruined basketball court; LV8-10 60%.",
+      "ja": "崩壊したバスケットコートの端。Lv8～10の出現率60％。"
+    },
+    "shumi_middle_guard": {
+      "zh-Hans": "地面究极魔法抽取点三名守卫的中间一人；与长老共用稀有卡池；8～10级卡80%。",
+      "zh-Hant": "地面究極魔法抽取點三名守衛的中間一人；與長老共用稀有卡池；8～10級卡80%。",
+      "en": "Aboveground Ultima draw point trio (middle); shares rare pool with Elder; LV8-10 80%.",
+      "ja": "地上のアルテマドローポイントにいる3人の中央。長老とレアカードを共有。Lv8～10の出現率80％。"
+    },
+    "shumi_right_guard": {
+      "zh-Hans": "地面究极魔法抽取点三名守卫的右侧一人；8～10级卡10%。",
+      "zh-Hant": "地面究極魔法抽取點三名守衛的右側一人；8～10級卡10%。",
+      "en": "Aboveground Ultima draw point trio (right); LV8-10 10%.",
+      "ja": "地上のアルテマドローポイントにいる3人の右側。Lv8～10の出現率10％。"
+    },
+    "shumi_left_guard": {
+      "zh-Hans": "地面究极魔法抽取点三名守卫的左侧一人；8～10级卡10%。",
+      "zh-Hant": "地面究極魔法抽取點三名守衛的左側一人；8～10級卡10%。",
+      "en": "Aboveground Ultima draw point trio (left); LV8-10 10%.",
+      "ja": "地上のアルテマドローポイントにいる3人の左側。Lv8～10の出現率10％。"
+    },
+    "shumi_table_resident": {
+      "zh-Hans": "地下村庄首个区域；8～10级卡30%。",
+      "zh-Hant": "地下村莊首個區域；8～10級卡30%。",
+      "en": "First underground village area; LV8-10 30%.",
+      "ja": "地下の村に入って最初のエリア。Lv8～10の出現率30％。"
+    },
+    "shumi_elder": {
+      "zh-Hans": "长老之家；与中间的舒密守卫共用稀有卡池；8～10级卡50%。",
+      "zh-Hant": "長老之家；與中間的舒密守衛共用稀有卡池；8～10級卡50%。",
+      "en": "Elder's house; shares rare pool with Middle Shumi Guard; LV8-10 50%.",
+      "ja": "長老の家。中央のシュミ族の番人とレアカードを共有。Lv8～10の出現率50％。"
+    },
+    "shumi_attendant": {
+      "zh-Hans": "长老之家；8～10级卡90%。",
+      "zh-Hant": "長老之家；8～10級卡90%。",
+      "en": "Elder's house; LV8-10 90%.",
+      "ja": "長老の家。Lv8～10の出現率90％。"
+    },
+    "shumi_artisan": {
+      "zh-Hans": "水池对面的房屋；8～10级卡40%。",
+      "zh-Hant": "水池對面的房屋；8～10級卡40%。",
+      "en": "House across from pond; LV8-10 40%.",
+      "ja": "池の向かいの家。Lv8～10の出現率40％。"
+    },
+    "shumi_busy_worker": {
+      "zh-Hans": "工坊入口；8～10级卡30%。",
+      "zh-Hant": "工坊入口；8～10級卡30%。",
+      "en": "Workshop entrance; LV8-10 30%.",
+      "ja": "工房の入口。Lv8～10の出現率30％。"
+    },
+    "shumi_sculptor": {
+      "zh-Hans": "雕像工坊；8～10级卡20%。",
+      "zh-Hant": "雕像工坊；8～10級卡20%。",
+      "en": "Statue workshop; LV8-10 20%.",
+      "ja": "像を制作している工房。Lv8～10の出現率20％。"
+    },
+    "shumi_master_fisherman": {
+      "zh-Hans": "雕像任务期间在舒密村水池旁；采用渔夫地平线规则（突然死亡、元素）；8～10级卡60%。",
+      "zh-Hant": "雕像任務期間在舒密村水池旁；采用漁夫地平線規則（突然死亡、元素）；8～10級卡60%。",
+      "en": "Shumi pond during statue quest; foreign ruleset: FH (Sudden Death, Elemental); LV8-10 60%.",
+      "ja": "像の制作イベント中はシュミ族の村の池にいる。F.H.ルール（サドンデス、エレメンタル）。Lv8～10の出現率60％。"
+    },
+    "winhill_mercenary": {
+      "zh-Hans": "守卫南出口的学园退学者；8～10级卡50%。",
+      "zh-Hant": "守衛南出口的學園退學者；8～10級卡50%。",
+      "en": "Garden drop-out guarding southern exit; LV8-10 50%.",
+      "ja": "南の出口を守るガーデンの中退者。Lv8～10の出現率50％。"
+    },
+    "winhill_shopkeeper": {
+      "zh-Hans": "南出口附近商店；8～10级卡50%。",
+      "zh-Hant": "南出口附近商店；8～10級卡50%。",
+      "en": "Shop near southern exit; LV8-10 50%.",
+      "ja": "南の出口付近の店。Lv8～10の出現率50％。"
+    },
+    "winhill_hotel_owner": {
+      "zh-Hans": "花卉餐馆或旅馆柜台；8～10级卡20%。",
+      "zh-Hant": "花卉餐館或旅館柜臺；8～10級卡20%。",
+      "en": "Flower Restaurant / Hotel counter; LV8-10 20%.",
+      "ja": "花のレストラン兼ホテルの受付。Lv8～10の出現率20％。"
+    },
+    "winhill_old_man": {
+      "zh-Hans": "温希尔南部房屋；8～10级卡50%。",
+      "zh-Hant": "溫希爾南部房屋；8～10級卡50%。",
+      "en": "Southern Winhill house; LV8-10 50%.",
+      "ja": "ウィンヒル南部の家。Lv8～10の出現率50％。"
+    },
+    "winhill_bench_man": {
+      "zh-Hans": "温希尔北部广场下方；8～10级卡60%。",
+      "zh-Hant": "溫希爾北部廣場下方；8～10級卡60%。",
+      "en": "Bottom of northern Winhill plaza; LV8-10 60%.",
+      "ja": "ウィンヒル北側広場の下方。Lv8～10の出現率60％。"
+    },
+    "winhill_plaza_kid": {
+      "zh-Hans": "温希尔北部广场；8～10级卡30%。",
+      "zh-Hant": "溫希爾北部廣場；8～10級卡30%。",
+      "en": "Northern Winhill plaza; LV8-10 30%.",
+      "ja": "ウィンヒル北側の広場。Lv8～10の出現率30％。"
+    },
+    "winhill_raines_house_woman": {
+      "zh-Hans": "雷因原酒馆兼住宅楼上；8～10级卡50%。",
+      "zh-Hant": "雷因原酒館兼住宅樓上；8～10級卡50%。",
+      "en": "Upstairs of Raine's former pub/house; LV8-10 50%.",
+      "ja": "レインの元パブ兼住居の2階。Lv8～10の出現率50％。"
+    },
+    "winhill_mansion_owner": {
+      "zh-Hans": "北部宅邸楼梯上的男子；8～10级卡50%。",
+      "zh-Hant": "北部宅邸樓梯上的男子；8～10級卡50%。",
+      "en": "Man on stairs of northern mansion; LV8-10 50%.",
+      "ja": "北側の屋敷の階段にいる男性。Lv8～10の出現率50％。"
+    },
+    "centra_chocoboy": {
+      "zh-Hans": "孤独陆行鸟森林寻宝；采用森特拉规则；8～10级卡30%。",
+      "zh-Hant": "孤獨陸行鳥森林尋寶；采用森特拉規則；8～10級卡30%。",
+      "en": "Forest of Solitude treasure hunt; Centra rules; LV8-10 30%.",
+      "ja": "孤独なチョコボの森で宝探し。セントラルール。Lv8～10の出現率30％。"
+    },
+    "centra_cid_kramer": {
+      "zh-Hans": "伊迪雅的孤儿院；森特拉规则，牌组升级至1～7级，可再次赢取塞法（#108，50%）。",
+      "zh-Hant": "伊迪雅的孤兒院；森特拉規則，牌組升級至1～7級，可再次贏取賽法（#108，50%）。",
+      "en": "Edea's Orphanage; Centra rules; upgraded Lv1-7 deck & alternate window for Seifer (#108, 50%).",
+      "ja": "イデアの孤児院。セントラルール。強化されたLv1～7デッキでサイファー（#108、50％）を再入手可能。"
+    },
+    "centra_edea": {
+      "zh-Hans": "伊迪雅之家；对战技巧较高，持有伊迪雅（#107，50%）。",
+      "zh-Hant": "伊迪雅之家；對戰技巧較高，持有伊迪雅（#107，50%）。",
+      "en": "Edea's House; smarter CPU AI; holds Edea (#107, 50%).",
+      "ja": "イデアの家。高度な思考で対戦し、イデア（#107、50％）を所持。"
+    },
+    "esthar_seaside_old_man": {
+      "zh-Hans": "地平线大桥埃斯塔侧，最早使用埃斯塔规则；月之泪前4～5级，之后4～7级；8～10级卡50%。",
+      "zh-Hant": "地平線大橋埃斯塔側，最早使用埃斯塔規則；月之淚前4～5級，之后4～7級；8～10級卡50%。",
+      "en": "Esthar side of Horizon Bridge; earliest Esthar ruleset opponent; Lv4-5 pre-Lunar Cry, Lv4-7 post; LV8-10 50%.",
+      "ja": "ホライズンブリッジのエスタ側。最初のエスタルールの対戦相手。月の涙前はLv4～5、後はLv4～7。Lv8～10の出現率50％。"
+    },
+    "esthar_presidential_aide": {
+      "zh-Hans": "总统府；女王任务第5步后持有凤凰（#95，50%）。",
+      "zh-Hant": "總統府；女王任務第5步后持有鳳凰（#95，50%）。",
+      "en": "Presidential Palace; receives Phoenix (#95, 50%) in Queen Quest Step 5.",
+      "ja": "大統領官邸。クイーンの依頼第5段階でフェニックス（#95、50％）を入手。"
+    },
+    "esthar_dr_odine": {
+      "zh-Hans": "总统府或奥汀实验室；持有沃德（#99，50%）。",
+      "zh-Hant": "總統府或奧汀實驗室；持有沃德（#99，50%）。",
+      "en": "Presidential Palace / Odine's Lab; holds Ward (#99, 50%).",
+      "ja": "大統領官邸またはオダイン博士の研究所。ウォード（#99、50％）を所持。"
+    },
+    "esthar_presidential_guard": {
+      "zh-Hans": "总统办公室外左侧守卫；8～10级卡50%。",
+      "zh-Hant": "總統辦公室外左側守衛；8～10級卡50%。",
+      "en": "Left guard outside President's office; LV8-10 50%.",
+      "ja": "大統領執務室前の左側の警備兵。Lv8～10の出現率50％。"
+    },
+    "esthar_president_laguna": {
+      "zh-Hans": "总统办公室或拉格纳洛克号飞空艇客舱；持有斯考尔（#109，50%）。",
+      "zh-Hant": "總統辦公室或拉格納洛克號飛空艇客艙；持有史克爾（#109，50%）。",
+      "en": "Presidential Office / Ragnarok passenger room; holds Squall (#109, 50%).",
+      "ja": "大統領執務室または飛空艇ラグナロクの客室。スコール（#109、50％）を所持。"
+    },
+    "esthar_palace_sentry": {
+      "zh-Hans": "月之泪前总统府外右侧守卫；8～10级卡50%。",
+      "zh-Hant": "月之淚前總統府外右側守衛；8～10級卡50%。",
+      "en": "Right guard outside Presidential Palace pre-Lunar Cry; LV8-10 50%.",
+      "ja": "月の涙前の大統領官邸外、右側の警備兵。Lv8～10の出現率50％。"
+    },
+    "esthar_running_sentries": {
+      "zh-Hans": "月之泪后巡逻总统府外；继承航空站与城市出口守卫失落的稀有卡；8～10级卡50%。",
+      "zh-Hant": "月之淚后巡邏總統府外；繼承航空站與城市出口守衛失落的稀有卡；8～10級卡50%。",
+      "en": "Patrolling palace exterior post-Lunar Cry; inherit lost rare cards from Airstation & City Exit guards; LV8-10 50%.",
+      "ja": "月の涙後に官邸外を巡回。飛空場と市街出口の警備兵が失ったレアカードを引き継ぐ。Lv8～10の出現率50％。"
+    },
+    "esthar_stationed_sentry": {
+      "zh-Hans": "月之泪后总统府门前三人中最前方守卫；8～10级卡90%。",
+      "zh-Hant": "月之淚后總統府門前三人中最前方守衛；8～10級卡90%。",
+      "en": "Front guard of palace door trio post-Lunar Cry; LV8-10 90%.",
+      "ja": "月の涙後、官邸入口の警備兵3人の先頭。Lv8～10の出現率90％。"
+    },
+    "esthar_woman_in_pink": {
+      "zh-Hans": "月之泪前总统府外；8～10级卡50%。",
+      "zh-Hant": "月之淚前總統府外；8～10級卡50%。",
+      "en": "Outside Presidential Palace pre-Lunar Cry; LV8-10 50%.",
+      "ja": "月の涙前の大統領官邸外。Lv8～10の出現率50％。"
+    },
+    "esthar_woman_in_brown": {
+      "zh-Hans": "月之泪前总统府左侧；8～10级卡50%。",
+      "zh-Hant": "月之淚前總統府左側；8～10級卡50%。",
+      "en": "Left side of Presidential Palace pre-Lunar Cry; LV8-10 50%.",
+      "ja": "月の涙前の大統領官邸左側。Lv8～10の出現率50％。"
+    },
+    "esthar_man_with_dog": {
+      "zh-Hans": "月之泪前埃斯塔航空站北侧；8～10级卡50%。",
+      "zh-Hant": "月之淚前埃斯塔航空站北側；8～10級卡50%。",
+      "en": "North of Esthar Airstation pre-Lunar Cry; LV8-10 50%.",
+      "ja": "月の涙前のエスタ飛空場北側。Lv8～10の出現率50％。"
+    },
+    "esthar_airstation_sentry": {
+      "zh-Hans": "埃斯塔航空站外；起初1～5级，疯狂潘多拉飞越时5～7级；8～10级卡50%。",
+      "zh-Hant": "埃斯塔航空站外；起初1～5級，瘋狂潘多拉飛越時5～7級；8～10級卡50%。",
+      "en": "Outside Esthar Airstation; Lv1-5 initially, Lv5-7 during Lunatic Pandora flyover; LV8-10 50%.",
+      "ja": "エスタ飛空場外。通常Lv1～5、ルナティックパンドラ通過時Lv5～7。Lv8～10の出現率50％。"
+    },
+    "esthar_heal_spot_man": {
+      "zh-Hans": "月之泪前埃斯塔存档点或治疗光束附近；8～10级卡50%。",
+      "zh-Hant": "月之淚前埃斯塔存檔點或治療光束附近；8～10級卡50%。",
+      "en": "Near Esthar save point / heal beam pre-Lunar Cry; LV8-10 50%.",
+      "ja": "月の涙前、エスタのセーブポイントまたは回復光線付近。Lv8～10の出現率50％。"
+    },
+    "esthar_odine_lab_guard": {
+      "zh-Hans": "月之泪前奥汀实验室外左侧守卫；8～10级卡50%。",
+      "zh-Hant": "月之淚前奧汀實驗室外左側守衛；8～10級卡50%。",
+      "en": "Left guard outside Odine's Lab pre-Lunar Cry; LV8-10 50%.",
+      "ja": "月の涙前、オダイン博士の研究所前の左側の警備兵。Lv8～10の出現率50％。"
+    },
+    "esthar_doctors_assistant": {
+      "zh-Hans": "奥汀实验室内外的红袍助手；8～10级卡50%。",
+      "zh-Hant": "奧汀實驗室內外的紅袍助手；8～10級卡50%。",
+      "en": "Red-robed assistant outside/inside Odine's Lab; LV8-10 50%.",
+      "ja": "オダイン博士の研究所内外にいる赤い服の助手。Lv8～10の出現率50％。"
+    },
+    "esthar_northeast_soldier": {
+      "zh-Hans": "月之泪前航空站东北道路；8～10级卡50%。",
+      "zh-Hant": "月之淚前航空站東北道路；8～10級卡50%。",
+      "en": "Road northeast of Airstation pre-Lunar Cry; LV8-10 50%.",
+      "ja": "月の涙前の飛空場北東の道路。Lv8～10の出現率50％。"
+    },
+    "esthar_center_green_man": {
+      "zh-Hans": "月之泪前埃斯塔市中心面向总统府处；8～10级卡50%。",
+      "zh-Hant": "月之淚前埃斯塔市中心面向總統府處；8～10級卡50%。",
+      "en": "Esthar City Center facing palace pre-Lunar Cry; LV8-10 50%.",
+      "ja": "月の涙前、エスタ市街中央の官邸正面側。Lv8～10の出現率50％。"
+    },
+    "esthar_south_green_man": {
+      "zh-Hans": "市中心南侧道路；使用完整1～7级牌组；8～10级卡50%。",
+      "zh-Hant": "市中心南側道路；使用完整1～7級牌組；8～10級卡50%。",
+      "en": "South city center road; full Lv1-7 deck; LV8-10 50%.",
+      "ja": "市街中央南側の道路。Lv1～7の全デッキを使用。Lv8～10の出現率50％。"
+    },
+    "esthar_woman_in_azure": {
+      "zh-Hans": "大回复魔法抽取点用1～7级牌，月之泪后城市出口用1～3、5～7级牌；8～10级卡50%。",
+      "zh-Hant": "大回復魔法抽取點用1～7級牌，月之淚后城市出口用1～3、5～7級牌；8～10級卡50%。",
+      "en": "Curaga draw point (Lv1-7) / city exit post-Lunar Cry (Lv1-3,5-7); LV8-10 50%.",
+      "ja": "ケアルガのドローポイントではLv1～7、月の涙後の市街出口ではLv1～3・5～7。Lv8～10の出現率50％。"
+    },
+    "esthar_skyway_red_man": {
+      "zh-Hans": "月之泪前上层空中步道交叉口；8～10级卡50%。",
+      "zh-Hant": "月之淚前上層空中步道交叉口；8～10級卡50%。",
+      "en": "Upper skyway crossing pre-Lunar Cry; LV8-10 50%.",
+      "ja": "月の涙前、上層歩道の交差点。Lv8～10の出現率50％。"
+    },
+    "esthar_researcher": {
+      "zh-Hans": "月之泪前总统府右侧升降机旁；8～10级卡50%。",
+      "zh-Hant": "月之淚前總統府右側升降機旁；8～10級卡50%。",
+      "en": "Right of palace next to lifter pre-Lunar Cry; LV8-10 50%.",
+      "ja": "月の涙前、官邸右側のリフター付近。Lv8～10の出現率50％。"
+    },
+    "esthar_skyway_guard": {
+      "zh-Hans": "月之泪前空中步道交叉口东侧；8～10级卡50%。",
+      "zh-Hant": "月之淚前空中步道交叉口東側；8～10級卡50%。",
+      "en": "East of skyway crossing pre-Lunar Cry; LV8-10 50%.",
+      "ja": "月の涙前、上層歩道交差点の東側。Lv8～10の出現率50％。"
+    },
+    "esthar_mall_blue_man": {
+      "zh-Hans": "月之泪前埃斯塔购物中心北侧；8～10级卡50%。",
+      "zh-Hant": "月之淚前埃斯塔購物中心北側；8～10級卡50%。",
+      "en": "North of Esthar Shopping Mall pre-Lunar Cry; LV8-10 50%.",
+      "ja": "月の涙前のエスタショッピングモール北側。Lv8～10の出現率50％。"
+    },
+    "esthar_mall_guard": {
+      "zh-Hans": "月之泪前埃斯塔购物中心内；8～10级卡50%。",
+      "zh-Hant": "月之淚前埃斯塔購物中心內；8～10級卡50%。",
+      "en": "Inside Esthar Shopping Mall pre-Lunar Cry; LV8-10 50%.",
+      "ja": "月の涙前のエスタショッピングモール内。Lv8～10の出現率50％。"
+    },
+    "esthar_city_exit_guard": {
+      "zh-Hans": "月之泪前埃斯塔城出口大门；8～10级卡50%。",
+      "zh-Hant": "月之淚前埃斯塔城出口大門；8～10級卡50%。",
+      "en": "Esthar City exit gate pre-Lunar Cry; LV8-10 50%.",
+      "ja": "月の涙前のエスタ市街出口ゲート。Lv8～10の出現率50％。"
+    },
+    "ragnarok_cc_jack": {
+      "zh-Hans": "拉格纳洛克号飞空艇下层；巴拉姆规则，终局可追回缺失稀有卡；8～10级卡30%。",
+      "zh-Hant": "拉格納洛克號飛空艇下層；巴蘭姆規則，終局可追回缺失稀有卡；8～10級卡30%。",
+      "en": "Ragnarok lower deck; foreign ruleset: Balamb; endgame missing rare redistribution; LV8-10 30%.",
+      "ja": "飛空艇ラグナロク下層。バラムルール。終盤で未所持のレアカードを再配布。Lv8～10の出現率30％。"
+    },
+    "ragnarok_cc_club": {
+      "zh-Hans": "拉格纳洛克号飞空艇机库上层；多雷特规则，终局可追回缺失稀有卡；8～10级卡40%。",
+      "zh-Hant": "拉格納洛克號飛空艇機庫上層；多雷特規則，終局可追回缺失稀有卡；8～10級卡40%。",
+      "en": "Ragnarok hangar upper deck; foreign ruleset: Dollet; endgame missing rare redistribution; LV8-10 40%.",
+      "ja": "飛空艇ラグナロク格納庫上層。ドールルール。終盤で未所持のレアカードを再配布。Lv8～10の出現率40％。"
+    },
+    "ragnarok_cc_diamond": {
+      "zh-Hans": "拉格纳洛克号飞空艇机库；特拉比亚规则，左侧方块可出任意未持有8～10级卡（含女王卡，60%）。",
+      "zh-Hant": "拉格納洛克號飛空艇機庫；特拉比亞規則，左側方塊可出任意未持有8～10級卡（含女王卡，60%）。",
+      "en": "Ragnarok hangar; foreign ruleset: Trabia; Left Diamond plays ANY unowned Lv8-10 rare card incl. Queen cards (60%).",
+      "ja": "飛空艇ラグナロク格納庫。トラビアルール。左のダイヤはクイーンのカードを含む未所持の全Lv8～10を使用（60％）。"
+    },
+    "ragnarok_cc_spade": {
+      "zh-Hans": "拉格纳洛克号飞空艇储藏室；埃斯塔规则，终局可追回缺失稀有卡；8～10级卡50%。",
+      "zh-Hant": "拉格納洛克號飛空艇儲藏室；埃斯塔規則，終局可追回缺失稀有卡；8～10級卡50%。",
+      "en": "Ragnarok storage room; ruleset: Esthar; endgame missing rare redistribution; LV8-10 50%.",
+      "ja": "飛空艇ラグナロクの倉庫。エスタルール。終盤で未所持のレアカードを再配布。Lv8～10の出現率50％。"
+    },
+    "ragnarok_cc_heart": {
+      "zh-Hans": "拉格纳洛克号飞空艇登船坡道；渔夫地平线规则，终局稀有卡出现率最高（80%）。",
+      "zh-Hant": "拉格納洛克號飛空艇登船坡道；漁夫地平線規則，終局稀有卡出現率最高（80%）。",
+      "en": "Ragnarok boarding ramp; foreign ruleset: FH; highest endgame rare draw rate (80%).",
+      "ja": "飛空艇ラグナロクの乗降口。F.H.ルール。終盤最高のレアカード出現率（80％）。"
+    },
+    "ragnarok_cc_joker": {
+      "zh-Hans": "拉格纳洛克号飞空艇电梯室；森特拉规则，必用2、3、7级，随机1、4、5、6级；8～10级卡30／60／80%。",
+      "zh-Hant": "拉格納洛克號飛空艇電梯室；森特拉規則，必用2、3、7級，隨機1、4、5、6級；8～10級卡30／60／80%。",
+      "en": "Ragnarok elevator room; foreign ruleset: Centra; Lv2,3,7 always + random 1,4,5,6; LV8-10 30%/60%/80%.",
+      "ja": "飛空艇ラグナロクのエレベーター室。セントラルール。Lv2・3・7確定、Lv1・4・5・6はランダム。Lv8～10の出現率30％／60％／80％。"
+    },
+    "ragnarok_cc_king": {
+      "zh-Hans": "拉格纳洛克号飞空艇气闸；月球基地规则，1～7级及缺失稀有卡；8～10级卡50%。",
+      "zh-Hant": "拉格納洛克號飛空艇氣閘；月球基地規則，1～7級及缺失稀有卡；8～10級卡50%。",
+      "en": "Ragnarok airlock; foreign ruleset: Lunar; full Lv1-7 + missing rares; LV8-10 50%.",
+      "ja": "飛空艇ラグナロクのエアロック。ルナルール。Lv1～7と未所持レアカード。Lv8～10の出現率50％。"
+    },
+    "lunar_gate_guard": {
+      "zh-Hans": "月球之门外右侧；最早使用月球规则，月之泪前1、3、5、7级，之后1级；8～10级卡50%。",
+      "zh-Hant": "月球之門外右側；最早使用月球規則，月之淚前1、3、5、7級，之后1級；8～10級卡50%。",
+      "en": "Right guard outside Lunar Gate; earliest Lunar ruleset opponent; Lv1,3,5,7 pre-Lunar Cry, Lv1 post; LV8-10 50%.",
+      "ja": "ルナゲート前の右側。最初のルナルールの相手。月の涙前Lv1・3・5・7、後はLv1。Lv8～10の出現率50％。"
+    },
+    "lunar_former_operator": {
+      "zh-Hans": "月之泪后在月球之门内，原月球基地操作员；8～10级卡80%。",
+      "zh-Hant": "月之淚后在月球之門內，原月球基地操作員；8～10級卡80%。",
+      "en": "Inside Lunar Gate post-Lunar Cry (formerly Lunar Base Operator); LV8-10 80%.",
+      "ja": "月の涙後のルナゲート内にいる元ルナサイドベースのオペレーター。Lv8～10の出現率80％。"
+    },
+    "lunar_piet": {
+      "zh-Hans": "月球基地码头、医务室或控制室；持有亚历山大（#94，20%～40%），后在坠落点100%。",
+      "zh-Hant": "月球基地碼頭、醫務室或控制室；持有亞歷山大（#94，20%～40%），后在墜落點100%。",
+      "en": "Lunar Base dock / med bay / control room (later Crash Site 100%); holds Alexander (#94, 20%-40%).",
+      "ja": "ルナサイドベースのドック、医務室、管制室。アレクサンダー（#94、20～40％）を所持、後に墜落地点で100％。"
+    },
+    "lunar_medical_staff": {
+      "zh-Hans": "月球基地码头或医务室（1、2、6级，20%），后在坠落点（1～7级，100%）。",
+      "zh-Hant": "月球基地碼頭或醫務室（1、2、6級，20%），后在墜落點（1～7級，100%）。",
+      "en": "Lunar Base dock / med bay (Lv1,2,6, 20%); later Crash Site (Lv1-7, 100%).",
+      "ja": "ルナサイドベースのドック・医務室（Lv1・2・6、20％）、後に墜落地点（Lv1～7、100％）。"
+    },
+    "lunar_operator": {
+      "zh-Hans": "月球基地控制室；8～10级卡80%。",
+      "zh-Hant": "月球基地控制室；8～10級卡80%。",
+      "en": "Lunar Base control room; LV8-10 80%.",
+      "ja": "ルナサイドベースの管制室。Lv8～10の出現率80％。"
+    },
+    "lunar_ellone": {
+      "zh-Hans": "月球基地起居室或控制室；持有拉格纳（#101，20%）。",
+      "zh-Hant": "月球基地起居室或控制室；持有拉格納（#101，20%）。",
+      "en": "Lunar Base living quarters / control room; holds Laguna (#101, 20%).",
+      "ja": "ルナサイドベースの居住室・管制室。ラグナ（#101、20％）を所持。"
+    },
+    "lunar_queen_crash_site": {
+      "zh-Hans": "终局逃生舱坠落点；固定除明牌外全部特殊规则，单张交易；遗漏的女王任务卡各出现一次（100%）。",
+      "zh-Hant": "終局逃生艙墜落點；固定除明牌外全部特殊規則，單張交易；遺漏的女王任務卡各出現一次（100%）。",
+      "en": "Endgame Crash Site; fixed ruleset = all rules except Open, trade = One; plays any missed Queen Quest cards once (100%).",
+      "ja": "終盤の脱出ポッド墜落地点。オープン以外の全特殊ルール、トレードはワン。取り逃したクイーンの依頼カードを1度ずつ使用（100％）。"
     }
   }
 }

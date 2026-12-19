@@ -100,15 +100,7 @@ pub fn compute_board_geometry(area: Rect, bp: LayoutBreakpoint) -> BoardGeometry
 }
 
 /// Read-only capture prediction shown when hovering an empty cell in `PlaceCard` mode.
-#[derive(Debug, Clone, Default)]
-pub struct PlacementPreview {
-    pub target_cell: CellIdx,
-    pub element_mod: i8,
-    pub captured_cells: Vec<CellIdx>,
-    pub triggers_same: bool,
-    pub triggers_plus: bool,
-    pub combo_count: usize,
-}
+pub type PlacementPreview = ttt_core::MovePreview;
 
 /// All read-only inputs needed to draw the 3×3 board cleanly.
 pub struct BoardRenderParams<'a> {
@@ -168,9 +160,14 @@ pub fn render_board(buf: &mut Buffer, area: Rect, params: &BoardRenderParams<'_>
         let is_cursor = params.board_cursor_active && params.cursor_cell == idx;
         let highlight = params.presenter.cell_highlight(idx);
         let flip_vis = params.presenter.cell_flip_visual(idx);
-        let is_capture_preview = params
-            .preview
-            .is_some_and(|pv| pv.captured_cells.contains(&idx));
+        let capture_cause = params.preview.and_then(|pv| {
+            pv.initial_flips
+                .iter()
+                .chain(pv.combo_waves.iter().flatten())
+                .find(|f| f.cell == idx)
+                .map(|f| f.cause)
+        });
+        let is_capture_preview = capture_cause.is_some();
         let is_guided = params.guided_cell == Some(idx);
 
         let border_color = if is_cursor {
@@ -179,7 +176,14 @@ pub fn render_board(buf: &mut Buffer, area: Rect, params: &BoardRenderParams<'_>
             } else {
                 theme.border_focus
             }
-        } else if is_guided || is_capture_preview {
+        } else if let Some(cause) = capture_cause {
+            match cause {
+                ttt_core::CaptureCause::Basic => theme.positive,
+                ttt_core::CaptureCause::Same => theme.warning,
+                ttt_core::CaptureCause::Plus => theme.accent_alt,
+                ttt_core::CaptureCause::Combo { .. } => theme.accent,
+            }
+        } else if is_guided {
             theme.warning
         } else if let Some(hl) = highlight {
             match hl {
@@ -254,8 +258,16 @@ pub fn render_board(buf: &mut Buffer, area: Rect, params: &BoardRenderParams<'_>
                 render_unicode_card_face(buf, card_inner, name, backdrop, &overlay, theme);
             }
 
-            if is_capture_preview && card_inner.width >= 4 && card_inner.height >= 2 {
-                let tag = "★FLIP";
+            if let Some(cause) = capture_cause
+                && card_inner.width >= 4
+                && card_inner.height >= 2
+            {
+                let tag = match cause {
+                    ttt_core::CaptureCause::Basic => "★B".to_owned(),
+                    ttt_core::CaptureCause::Same => "★S".to_owned(),
+                    ttt_core::CaptureCause::Plus => "★P".to_owned(),
+                    ttt_core::CaptureCause::Combo { wave } => format!("★C{wave}"),
+                };
                 let tag_rect = Rect::new(
                     card_inner.x,
                     card_inner.y + card_inner.height / 2,
@@ -266,10 +278,10 @@ pub fn render_board(buf: &mut Buffer, area: Rect, params: &BoardRenderParams<'_>
                     buf,
                     tag_rect,
                     tag_rect.y,
-                    tag,
+                    &tag,
                     Style::default()
                         .fg(Color::Rgb(0x14, 0x18, 0x24))
-                        .bg(theme.warning)
+                        .bg(border_color)
                         .add_modifier(Modifier::BOLD),
                 );
             }
@@ -280,7 +292,7 @@ pub fn render_board(buf: &mut Buffer, area: Rect, params: &BoardRenderParams<'_>
                 cell_elements[usize::from(idx)],
                 is_cursor && params.placing_mode,
                 is_guided,
-                params.preview.filter(|pv| pv.target_cell == idx),
+                params.preview.filter(|pv| pv.cell == idx),
                 params.locale,
                 theme,
             );
@@ -516,25 +528,28 @@ fn render_empty_cell(
         };
         let label = if let Some(pv) = preview {
             let mut tags = Vec::new();
-            if pv.triggers_same {
-                tags.push("SAME!");
-            } else if pv.triggers_plus {
-                tags.push("PLUS!");
+            let ui = &ttt_core::I18nTable::canonical().ui;
+            if pv.triggered_same {
+                tags.push(ui["practice.preview_same"].get(locale));
+            } else if pv.triggered_plus {
+                tags.push(ui["practice.preview_plus"].get(locale));
             }
-            if !pv.captured_cells.is_empty() {
-                if !tags.is_empty() && pv.combo_count > 0 {
-                    format!("{}+C ×{}", tags[0], pv.captured_cells.len())
+            if pv.total_flips > 0 {
+                if !tags.is_empty() && !pv.combo_waves.is_empty() {
+                    format!("{}+C ×{}", tags[0], pv.total_flips)
                 } else if tags.is_empty() {
-                    format!("+{} CAP", pv.captured_cells.len())
+                    format!("+{}", pv.total_flips)
                 } else {
-                    format!("{} ×{}", tags[0], pv.captured_cells.len())
+                    format!("{} ×{}", tags[0], pv.total_flips)
                 }
-            } else if pv.element_mod > 0 {
-                "PLACE (+1)".to_string()
-            } else if pv.element_mod < 0 {
-                "PLACE (-1)".to_string()
+            } else if pv.element_mod != 0 {
+                format!(
+                    "{} ({:+})",
+                    ui["action.confirm"].get(locale),
+                    pv.element_mod
+                )
             } else {
-                tr4(locale, "[ 落子 ]", "[ 落子 ]", "[ PLACE ]", "[ 配置 ]").to_string()
+                format!("[ {} ]", ui["action.confirm"].get(locale))
             }
         } else {
             tr4(locale, "[ 落子 ]", "[ 落子 ]", "[ PLACE ]", "[ 配置 ]").to_string()

@@ -536,7 +536,10 @@ impl MatchPresenter {
                     }
                 };
                 Some(BannerSpec {
-                    title: format!("★ SUDDEN DEATH · R{next_round} ★"),
+                    title: format!(
+                        "★ {} · R{next_round} ★",
+                        crate::data::rule_flag_label(ttt_core::RuleFlags::SUDDEN_DEATH, locale)
+                    ),
                     subtitle: format!(
                         "{} · {who}",
                         tr4(
@@ -553,17 +556,14 @@ impl MatchPresenter {
             PresentationPhase::SpecialBanner {
                 banner, resolution, ..
             } => {
-                let title = match banner {
-                    SpecialBanner::Same => {
-                        if resolution.same_wall_used {
-                            "★  S A M E  W A L L !  ★"
-                        } else {
-                            "★  S A M E !  ★"
-                        }
+                let rule = match banner {
+                    SpecialBanner::Same if resolution.same_wall_used => {
+                        ttt_core::RuleFlags::SAME_WALL
                     }
-                    SpecialBanner::Plus => "★  P L U S !  ★",
-                }
-                .to_string();
+                    SpecialBanner::Same => ttt_core::RuleFlags::SAME,
+                    SpecialBanner::Plus => ttt_core::RuleFlags::PLUS,
+                };
+                let title = format!("★ {}! ★", crate::data::rule_flag_label(rule, locale));
                 let sub = if !resolution.combo_waves.is_empty() {
                     format!(
                         "{} + COMBO!",
@@ -707,7 +707,7 @@ mod tests {
             }
         ));
         let banner = p.active_banner(Locale::En, &theme).unwrap();
-        assert!(banner.title.contains("S A M E"));
+        assert!(banner.title.contains("Same"));
 
         // Finish SpecialBanner -> enters FlipWave 0 (cell 3 horizontal flip)
         assert_eq!(p.tick(Duration::from_millis(400), AnimSpeed::Normal), None);

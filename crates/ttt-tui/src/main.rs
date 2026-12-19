@@ -61,6 +61,7 @@ fn print_help() {
          \t--engine-p2 <CMD>   Mount external TTI v1 stdio engine as Red Opponent (e.g. \"ttt-engine\")\n\
          \t--assets-dir <DIR>  Load/hot-reload .px v3 sprites from external directory\n\
          \t--data-dir <DIR>    Override local save/profile data directory\n\
+         \t--original-art-only Use only original fallback pixel art\n\
         \t--preview           Launch the standalone 110-card Pixel Gallery (.px v3)\n\
          \t-V, --version       Show version and GNU GPLv3 license notice\n\
          \t-h, --help          Show this help message",
@@ -76,6 +77,7 @@ pub(crate) struct CliOptions {
     pub assets_dir: Option<PathBuf>,
     pub data_dir: Option<PathBuf>,
     pub start_preview: bool,
+    pub original_art_only: bool,
     pub show_version: bool,
     pub show_help: bool,
 }
@@ -132,6 +134,7 @@ where
 
         match arg.as_str() {
             "--preview" => opts.start_preview = true,
+            "--original-art-only" => opts.original_art_only = true,
             "--lang" => {
                 let Some(val) = iter.next() else {
                     return Err(
@@ -322,17 +325,34 @@ fn main() -> io::Result<()> {
     install_panic_hook();
     let mut terminal = setup_terminal()?;
     let mut runtime = if opts.start_preview {
-        let mut stage = PreviewStageApp::new(opts.assets_dir, opts.data_dir, opts.lang, opts.theme);
+        let storage = crate::storage::Storage::open(opts.data_dir.clone());
+        let profile = storage
+            .load_career(ttt_core::WorldCatalog::canonical())
+            .value;
+        let settings = storage.load_settings().value;
+        let mut stage = PreviewStageApp::new(
+            opts.assets_dir,
+            opts.data_dir,
+            Some(opts.lang.unwrap_or(settings.locale)),
+            Some(opts.theme.unwrap_or(settings.theme)),
+        );
+        stage.graphics_mode = settings.graphics_mode;
+        stage.set_card_back(&profile.exchange.equipped_card_back);
+        stage.set_original_art_only(opts.original_art_only || settings.original_art_only);
         stage.set_standalone(true);
         ActiveRuntime::Preview(Box::new(stage))
     } else {
-        ActiveRuntime::Full(Box::new(App::new(
+        let mut app = App::new(
             opts.assets_dir,
             opts.data_dir,
             opts.lang,
             opts.theme,
             opts.engine_p2,
-        )))
+        );
+        if opts.original_art_only {
+            app.set_original_art_only(true);
+        }
+        ActiveRuntime::Full(Box::new(app))
     };
 
     let run_result = run_loop(&mut terminal, &mut runtime);
@@ -434,6 +454,7 @@ mod tests {
             "custom/assets",
             "--data-dir=custom/data",
             "--preview",
+            "--original-art-only",
         ])
         .expect("valid CLI flags should parse");
 
@@ -443,6 +464,9 @@ mod tests {
         assert_eq!(opts.assets_dir, Some(PathBuf::from("custom/assets")));
         assert_eq!(opts.data_dir, Some(PathBuf::from("custom/data")));
         assert!(opts.start_preview);
+        assert!(opts.original_art_only);
+        assert!(parse_cli_args(["--audio"]).is_err());
+        assert!(parse_cli_args(["--no-audio"]).is_err());
 
         let eq_engine = parse_cli_args(["--engine-p2=python bot.py"]).unwrap();
         assert_eq!(eq_engine.engine_p2.as_deref(), Some("python bot.py"));

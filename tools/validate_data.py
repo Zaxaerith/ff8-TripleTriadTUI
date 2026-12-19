@@ -66,14 +66,12 @@ PLACEHOLDER_PATTERNS = [
 ]
 SLUG_RE = re.compile(r"^\d{3}_[a-z0-9_]+$")
 
-# --- i18n structural style rules (Wave 5 / v1.1.0) -------------------------
+# --- i18n structural style rules -------------------------------------------
 
 #: `ui` keys are always `<namespace>.<snake_case_key>`.
 I18N_UI_KEY_RE = re.compile(r"^[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*$")
 
-#: Every `ui` namespace the TUI is allowed to look up must be present. The six
-#: v1.1.0 feature namespaces are contractual: `ttt data` must supply them and
-#: `ttt ui` / `ttt ai` / `ttt core` panels rely on them existing.
+#: Every contractual UI namespace must be present.
 REQUIRED_UI_NAMESPACES = {
     "app",
     "menu",
@@ -91,6 +89,14 @@ REQUIRED_UI_NAMESPACES = {
     "achievement",
     "arena",
     "meta",
+    "draft",
+    "exchange",
+    "coach",
+    "settings",
+    "portrait",
+    "practice",
+    "tournament",
+    "chronicle",
 }
 
 #: `WorkshopValidationIssue::code()` values in crates/ttt-core/src/workshop.rs.
@@ -124,19 +130,198 @@ REQUIRED_V11_MENU_KEYS = {
     "menu.meta",
 }
 
-#: Minimum key count per v1.1.0 feature namespace; guards against a namespace
+#: Frozen v1.2.0 UI keys, including exchange item IDs and coach grade codes.
+REQUIRED_V12_UI_KEYS = {
+    "menu.draft",
+    "menu.exchange",
+    "draft.title",
+    "draft.subtitle",
+    "draft.round",
+    "draft.pick_prompt",
+    "draft.region_progress",
+    "draft.current_deck",
+    "draft.points",
+    "draft.reward_title",
+    "draft.reward_capture",
+    "draft.reward_abolish",
+    "draft.replace_prompt",
+    "draft.abolish_prompt",
+    "draft.victory",
+    "draft.defeated",
+    "draft.best_streak",
+    "draft.completions",
+    "draft.start",
+    "draft.resume",
+    "draft.abandon",
+    "draft.abandon_prompt",
+    "exchange.title",
+    "exchange.surplus_total",
+    "exchange.protection_note",
+    "exchange.default",
+    "exchange.default_description",
+    "exchange.card_back_seed",
+    "exchange.card_back_seed_description",
+    "exchange.card_back_griever",
+    "exchange.card_back_griever_description",
+    "exchange.card_back_ragnarok",
+    "exchange.card_back_ragnarok_description",
+    "exchange.card_back_chocobo",
+    "exchange.card_back_chocobo_description",
+    "exchange.queen_radar",
+    "exchange.queen_radar_description",
+    "exchange.rule_survey_ticket",
+    "exchange.rule_survey_ticket_description",
+    "exchange.unlocked",
+    "exchange.equipped",
+    "exchange.redeemable",
+    "exchange.insufficient",
+    "exchange.next_move_probability",
+    "exchange.trade_decay_heat",
+    "exchange.trade_decay_tip",
+    "exchange.cost",
+    "exchange.redeem",
+    "exchange.equip",
+    "coach.title",
+    "coach.start",
+    "coach.analyzing",
+    "coach.accuracy",
+    "coach.score_chart",
+    "coach.turning_point_tip",
+    "coach.played_move",
+    "coach.best_move",
+    "coach.score_loss",
+    "coach.previous_turning_point",
+    "coach.next_turning_point",
+    "coach.grade_brilliant",
+    "coach.grade_best",
+    "coach.grade_good",
+    "coach.grade_inaccuracy",
+    "coach.grade_mistake",
+    "coach.grade_blunder",
+    "coach.analysis_complete",
+    "workshop.verify_button",
+    "workshop.verify_running",
+    "workshop.verify_win",
+    "workshop.verify_draw",
+    "workshop.verify_loss",
+    "workshop.verify_unknown",
+    "workshop.verify_unique",
+    "workshop.verify_multiple",
+    "workshop.verify_stars",
+    "workshop.verify_best_move",
+}
+
+#: Wave 8 reconciliation and frozen v1.3.0 settings and gallery labels.
+REQUIRED_V13_UI_KEYS = {
+    "draft.mode_standard",
+    "draft.mode_hardcore",
+    "draft.reward_honor",
+    "settings.ai_threads",
+    "settings.audio_enabled",
+    "settings.audio_volume",
+    "settings.audio_off",
+    "settings.audio_on",
+    "settings.audio_test",
+    "settings.art_mode",
+    "settings.art_mode_standard",
+    "settings.art_mode_original",
+    "portrait.badge_core_npc",
+    "gallery.portraits_tab",
+    "gallery.fallback_tab",
+}
+
+#: Frozen v1.4.0 tactical preview, tournament and chronicle UI keys.
+REQUIRED_V14_UI_KEYS = {
+    "menu.tournament",
+    "menu.chronicle",
+    "practice.overlay_toggle",
+    "practice.overlay_on",
+    "practice.overlay_off",
+    "practice.eval_toggle",
+    "practice.preview_basic",
+    "practice.preview_same",
+    "practice.preview_plus",
+    "practice.preview_combo",
+    "practice.preview_flips",
+    "practice.preview_score",
+    "practice.eval_bar",
+    "practice.eval_thinking",
+    "practice.disabled_in_ranked",
+    "tournament.title",
+    "tournament.subtitle",
+    "tournament.start",
+    "tournament.resume",
+    "tournament.abandon",
+    "tournament.round_16",
+    "tournament.quarterfinal",
+    "tournament.semifinal",
+    "tournament.final",
+    "tournament.champion",
+    "tournament.eliminated",
+    "tournament.next_match",
+    "tournament.scout_title",
+    "tournament.bracket_title",
+    "tournament.history_titles",
+    "tournament.history_runs",
+    "tournament.history_best",
+    "tournament.seed_label",
+    "tournament.sim_result",
+    "tournament.player_label",
+    "chronicle.title",
+    "chronicle.tab_cards",
+    "chronicle.tab_timeline",
+    "chronicle.sort_played",
+    "chronicle.sort_winrate",
+    "chronicle.sort_captures",
+    "chronicle.sort_id",
+    "chronicle.col_card",
+    "chronicle.col_played",
+    "chronicle.col_winrate",
+    "chronicle.col_captured",
+    "chronicle.col_flipped",
+    "chronicle.col_specials",
+    "chronicle.empty_cards",
+    "chronicle.empty_timeline",
+    "chronicle.event_acquired",
+    "chronicle.event_lost",
+    "chronicle.event_queen",
+    "chronicle.event_recovered",
+    "chronicle.total_matches",
+}
+
+#: Named placeholders supplied by the TUI at render time.
+UI_TEMPLATES = {
+    "draft.round": ("{round}",),
+    "draft.region_progress": ("{cleared}",),
+    "practice.preview_combo": ("{waves}",),
+    "practice.preview_flips": ("{count}",),
+    "tournament.sim_result": ("{winner}", "{loser}"),
+}
+
+#: v1.2.0 uses flat snake-case keys for item descriptions and prompts.
+V12_LONG_FORM_SUFFIXES = ("_description", "_prompt", "_note", "_tip")
+
+#: Minimum key count per feature namespace; guards against a namespace
 #: being silently emptied while the overall `ui` count still looks healthy.
 MIN_FEATURE_NAMESPACE_KEYS = {
-    "gallery": 15,
-    "workshop": 20,
+    "gallery": 17,
+    "workshop": 30,  # v1.1.0 floor of 20 + 10 frozen verification keys
     "daily": 18,
     "achievement": 18,
     "arena": 19,
     "meta": 18,
+    "draft": 21,
+    "exchange": 18,
+    "coach": 16,
+    "settings": 9,
+    "portrait": 1,
+    "practice": 13,
+    "tournament": 20,
+    "chronicle": 20,
 }
 
-#: Absolute floor for the whole `ui` section (was 20 pre-v1.1.0).
-MIN_UI_KEYS = 200
+#: Preserve all 313 Wave 9 UI entries when adding the v1.4.0 keys.
+MIN_UI_KEYS = 313 + len(REQUIRED_V14_UI_KEYS)
 
 #: Long-form keys whose job is to explain something, so they may run longer.
 LONG_FORM_KEY_SUFFIXES = (
@@ -161,6 +346,7 @@ UI_LONG_WIDTH = {"zh-Hans": 72, "zh-Hant": 72, "en": 80, "ja": 80}
 
 #: Display-width ceiling for data-name sections (cards / world / rules).
 DATA_NAME_WIDTH = 48
+NPC_NOTE_WIDTH = {"zh-Hans": 110, "zh-Hant": 110, "en": 130, "ja": 160}
 
 #: Any ASCII punctuation here is a mistake inside a CJK string (must use the
 #: fullwidth form instead); all-ASCII banner strings are exempt.
@@ -203,7 +389,7 @@ def terminal_punctuation(text):
     """
     if text.endswith("...") or text.endswith(u"\u2026"):
         return "ellipsis"
-    last = text[-1]
+    last = text[-1:]
     if last in ("!", u"\uff01"):
         return "bang"
     if last in ("?", u"\uff1f"):
@@ -401,7 +587,7 @@ def validate_world(world_doc, cards_by_id, v):
 
     # NPCs
     npcs = world_doc.get("npcs")
-    v.check(isinstance(npcs, list) and len(npcs) >= 70, "world.v1.json must contain >= 70 canonical NPCs (ADR-013)")
+    v.check(isinstance(npcs, list) and len(npcs) == 176, "world.v1.json must contain exactly 176 canonical NPCs (ADR-013)")
     npcs_by_id = {}
     npc_rare_sources = {}  # card_id -> list of npc_ids
 
@@ -452,6 +638,10 @@ def validate_world(world_doc, cards_by_id, v):
                     "{} ({}).unlock_condition must be null or non-empty string".format(prefix, nid))
             notes = npc.get("notes")
             v.check(isinstance(notes, str) and len(notes.strip()) > 0, "{} ({}).notes must be non-empty string".format(prefix, nid))
+
+    queen = npcs_by_id.get("queen_of_cards", {})
+    v.check(queen.get("sublocation_id") == "balamb_town",
+            "queen_of_cards.sublocation_id must be balamb_town")
 
     # Queen Quest
     queen_quest = world_doc.get("queen_quest")
@@ -547,6 +737,12 @@ def check_locale_entry(section, key, entry, v, expected_en=None, short_form=None
     if not isinstance(entry, dict):
         return
     v.check(set(entry.keys()) == set(REQUIRED_LOCALES), "{} must have exact locales {}".format(prefix, REQUIRED_LOCALES))
+    requires_localization = section == "npc_notes" or (
+        section == "ui" and (
+            key in REQUIRED_V12_UI_KEYS or key in REQUIRED_V13_UI_KEYS or key in REQUIRED_V14_UI_KEYS
+        )
+    )
+    template = UI_TEMPLATES.get(key) if section == "ui" else None
     for loc in REQUIRED_LOCALES:
         val = entry.get(loc)
         v.check(isinstance(val, str) and len(val.strip()) > 0, "{}.{} must be non-empty string".format(prefix, loc))
@@ -566,7 +762,7 @@ def check_locale_entry(section, key, entry, v, expected_en=None, short_form=None
                 )
             # CJK columns must use fullwidth punctuation, never ASCII `,;:!?`.
             # All-ASCII strings (banners such as `YOU WIN!`) are intentional.
-            elif has_cjk(val):
+            elif has_cjk(val) or requires_localization:
                 bad = [ch for ch in ASCII_PUNCT_IN_CJK if ch in val]
                 v.check(
                     not bad,
@@ -574,9 +770,22 @@ def check_locale_entry(section, key, entry, v, expected_en=None, short_form=None
                 )
             # A double space is always a typo in a translated label.
             v.check("  " not in val, "{}.{} contains a double space: {!r}".format(prefix, loc, val))
+            if requires_localization:
+                v.check(val.isprintable(), "{}.{} must contain only printable characters".format(prefix, loc))
+                if loc != "en":
+                    v.check(re.search(r"[\u3040-\u30ff\u3400-\u9fff]", val) is not None,
+                            "{}.{} must contain localized CJK text".format(prefix, loc))
+            if section == "npc_notes" and loc in ("zh-Hans", "zh-Hant"):
+                v.check(len(val) <= 55, "{}.{} exceeds 55 characters".format(prefix, loc))
+            if template is not None:
+                v.check(sorted(re.findall(r"\{[^{}]*\}", val)) == sorted(template),
+                        "{}.{} must contain exactly one {} placeholder".format(
+                            prefix, loc, " and one ".join(template)))
             # Display-width ceiling keeps TUI panels from being blown out by a
             # single overlong translation.
-            if short_form is None:
+            if section == "npc_notes":
+                cap = NPC_NOTE_WIDTH[loc]
+            elif short_form is None:
                 cap = DATA_NAME_WIDTH
             else:
                 cap = UI_SHORT_WIDTH[loc] if short_form else UI_LONG_WIDTH[loc]
@@ -587,7 +796,8 @@ def check_locale_entry(section, key, entry, v, expected_en=None, short_form=None
             )
     # Every locale must agree on whether the sentence ends emphatically, so a
     # "You Win!" never becomes a flat "胜利" in one language.
-    en_mark = terminal_punctuation(entry.get("en") or "")
+    en = entry.get("en")
+    en_mark = terminal_punctuation(en) if isinstance(en, str) else None
     for loc in REQUIRED_LOCALES:
         val = entry.get(loc)
         if loc == "en" or not isinstance(val, str):
@@ -670,17 +880,36 @@ def validate_i18n(i18n_doc, cards_by_id, regions_by_id, sublocations_by_id, npcs
             exp_en = npcs_by_id[nid]["name_en"] if nid in npcs_by_id else None
             check_locale_entry("npcs", nid, entry, v, expected_en=exp_en)
 
+    notes_t = i18n_doc.get("npc_notes")
+    v.check(isinstance(notes_t, dict), "i18n.npc_notes must be an object")
+    if isinstance(notes_t, dict):
+        exp_npcs = set(npcs_by_id)
+        v.check(set(notes_t) == exp_npcs,
+                "i18n.npc_notes mismatch: missing={}, extra={}".format(
+                    sorted(exp_npcs - set(notes_t)), sorted(set(notes_t) - exp_npcs)))
+        for nid, entry in notes_t.items():
+            exp_en = npcs_by_id[nid]["notes"] if nid in npcs_by_id else None
+            check_locale_entry("npc_notes", nid, entry, v, expected_en=exp_en)
+
     # 5. Rules (7 special rules + 4 trade rules + none)
     rules_t = i18n_doc.get("rules")
     v.check(isinstance(rules_t, dict), "i18n.rules must be an object")
-    required_rules = VALID_RULES | {"one", "diff", "direct", "all"}
+    required_rules = VALID_RULES | VALID_TRADE_RULES
     if isinstance(rules_t, dict):
         missing_rules = required_rules - set(rules_t.keys())
         v.check(len(missing_rules) == 0, "i18n.rules missing required rule keys: {}".format(sorted(missing_rules)))
         for rk, entry in rules_t.items():
             check_locale_entry("rules", rk, entry, v)
+        same = rules_t.get("same")
+        if isinstance(same, dict):
+            for loc in ("zh-Hans", "zh-Hant"):
+                v.check(same.get(loc) == "\u76f8\u540c",
+                        "i18n.rules.same.{} must be 相同".format(loc))
 
     # 6. Core UI strings
+    misplaced_keys = REQUIRED_V14_UI_KEYS & set(i18n_doc)
+    v.check(not misplaced_keys,
+            "i18n.v1.json contains v1.4.0 keys outside ui: {}".format(sorted(misplaced_keys)))
     ui_t = i18n_doc.get("ui")
     v.check(
         isinstance(ui_t, dict) and len(ui_t) >= MIN_UI_KEYS,
@@ -695,9 +924,11 @@ def validate_i18n(i18n_doc, cards_by_id, regions_by_id, sublocations_by_id, npcs
                 "i18n.ui key {!r} must match '<namespace>.<snake_case_key>'".format(uk),
             )
             short = not any(uk.endswith(suffix) for suffix in LONG_FORM_KEY_SUFFIXES)
+            if uk in REQUIRED_V12_UI_KEYS and uk.endswith(V12_LONG_FORM_SUFFIXES):
+                short = False
             check_locale_entry("ui", uk, entry, v, short_form=short)
 
-        # 6a. Contractual namespaces: v1.1.0 features must all be present.
+        # 6a. Contractual namespaces must all be present.
         present_ns = {uk.split(".", 1)[0] for uk in ui_t if "." in uk}
         missing_ns = REQUIRED_UI_NAMESPACES - present_ns
         v.check(
@@ -732,6 +963,12 @@ def validate_i18n(i18n_doc, cards_by_id, regions_by_id, sublocations_by_id, npcs
             v.check(key in ui_t, "i18n.ui missing meta preset label {!r}".format(key))
         for key in sorted(REQUIRED_V11_MENU_KEYS):
             v.check(key in ui_t, "i18n.ui missing v1.1.0 menu label {!r}".format(key))
+        for key in sorted(REQUIRED_V12_UI_KEYS):
+            v.check(key in ui_t, "i18n.ui missing v1.2.0 label {!r}".format(key))
+        for key in sorted(REQUIRED_V13_UI_KEYS):
+            v.check(key in ui_t, "i18n.ui missing v1.3.0 label {!r}".format(key))
+        for key in sorted(REQUIRED_V14_UI_KEYS):
+            v.check(key in ui_t, "i18n.ui missing v1.4.0 label {!r}".format(key))
 
         # 6d. Aggregate statistics for the pass report.
         v.stats["ui_namespaces"] = len(ns_counts)
@@ -836,6 +1073,265 @@ SELF_TEST_MUTATIONS = (
         lambda ui: ui["arena.handshake_failed"].update(ui["arena.spawn_failed"]),
         "duplicates",
     ),
+    (
+        "missing v1.2.0 menu label",
+        lambda ui: ui.pop("menu.exchange"),
+        "missing v1.2.0 label 'menu.exchange'",
+    ),
+    (
+        "missing expedition reward label",
+        lambda ui: ui.pop("draft.reward_abolish"),
+        "missing v1.2.0 label 'draft.reward_abolish'",
+    ),
+    (
+        "missing default card back",
+        lambda ui: ui.pop("exchange.default"),
+        "missing v1.2.0 label 'exchange.default'",
+    ),
+    (
+        "missing card-back description",
+        lambda ui: ui.pop("exchange.card_back_griever_description"),
+        "missing v1.2.0 label 'exchange.card_back_griever_description'",
+    ),
+    (
+        "missing Queen Radar label",
+        lambda ui: ui.pop("exchange.queen_radar"),
+        "missing v1.2.0 label 'exchange.queen_radar'",
+    ),
+    (
+        "missing Rule Survey Ticket label",
+        lambda ui: ui.pop("exchange.rule_survey_ticket"),
+        "missing v1.2.0 label 'exchange.rule_survey_ticket'",
+    ),
+    (
+        "missing coach grade label",
+        lambda ui: ui.pop("coach.grade_blunder"),
+        "missing v1.2.0 label 'coach.grade_blunder'",
+    ),
+    (
+        "missing workshop verification label",
+        lambda ui: ui.pop("workshop.verify_best_move"),
+        "missing v1.2.0 label 'workshop.verify_best_move'",
+    ),
+    (
+        "missing draft round placeholder",
+        lambda ui: ui["draft.round"].__setitem__("en", "Choose 1 of 3"),
+        "draft.round.en must contain exactly one {round} placeholder",
+    ),
+    (
+        "wrong draft region progress placeholder",
+        lambda ui: ui["draft.region_progress"].__setitem__("en", "Regions Cleared {round}/8"),
+        "draft.region_progress.en must contain exactly one {cleared} placeholder",
+    ),
+    (
+        "missing v1.2.0 locale",
+        lambda ui: ui["exchange.card_back_chocobo"].pop("ja"),
+        "exchange.card_back_chocobo must have exact locales",
+    ),
+    (
+        "empty v1.2.0 locale",
+        lambda ui: ui["coach.grade_good"].__setitem__("zh-Hans", ""),
+        "coach.grade_good.zh-Hans must be non-empty",
+    ),
+    (
+        "non-ASCII English expedition label",
+        lambda ui: ui["draft.title"].__setitem__("en", "Draft Expedition\u2026"),
+        "draft.title.en must be pure ASCII",
+    ),
+    (
+        "ASCII punctuation in exchange note",
+        lambda ui: ui["exchange.protection_note"].__setitem__("zh-Hans", "\u4fdd\u7559\u5361\u724c,\u4fdd\u62a4\u7a00\u6709\u5361"),
+        "exchange.protection_note.zh-Hans must use fullwidth CJK punctuation",
+    ),
+    (
+        "untranslated coach grade",
+        lambda ui: ui["coach.grade_good"].__setitem__("zh-Hant", "Good"),
+        "coach.grade_good.zh-Hant must contain localized CJK text",
+    ),
+    (
+        "non-printable v1.2.0 label",
+        lambda ui: ui["coach.title"].__setitem__("en", "Replay\nCoach"),
+        "coach.title.en must contain only printable characters",
+    ),
+    (
+        "overlong coach label",
+        lambda ui: ui["coach.title"].__setitem__("en", "C" * 61),
+        "coach.title.en is 61 cells wide (cap 60)",
+    ),
+    (
+        "overlong exchange description",
+        lambda ui: ui["exchange.card_back_seed_description"].__setitem__("en", "C" * 81),
+        "exchange.card_back_seed_description.en is 81 cells wide (cap 80)",
+    ),
+    (
+        "missing v1.3.0 locale",
+        lambda ui: ui["gallery.portraits_tab"].pop("ja"),
+        "gallery.portraits_tab must have exact locales",
+    ),
+    (
+        "empty v1.3.0 locale",
+        lambda ui: ui["settings.audio_test"].__setitem__("ja", ""),
+        "settings.audio_test.ja must be non-empty",
+    ),
+    (
+        "non-ASCII English art mode",
+        lambda ui: ui["settings.art_mode_original"].__setitem__("en", "Original\u2013Only"),
+        "settings.art_mode_original.en must be pure ASCII",
+    ),
+    (
+        "ASCII punctuation in draft mode",
+        lambda ui: ui["draft.mode_standard"].__setitem__("zh-Hans", "\u6807\u51c6,\u53ef\u91cd\u6574"),
+        "draft.mode_standard.zh-Hans must use fullwidth CJK punctuation",
+    ),
+    (
+        "untranslated portrait badge",
+        lambda ui: ui["portrait.badge_core_npc"].__setitem__("zh-Hant", "Core NPC Portrait"),
+        "portrait.badge_core_npc.zh-Hant must contain localized CJK text",
+    ),
+    (
+        "non-printable audio label",
+        lambda ui: ui["settings.audio_enabled"].__setitem__("en", "Chip\nSound Effects"),
+        "settings.audio_enabled.en must contain only printable characters",
+    ),
+    (
+        "overlong audio setting",
+        lambda ui: ui["settings.audio_volume"].__setitem__("en", "V" * 61),
+        "settings.audio_volume.en is 61 cells wide (cap 60)",
+    ),
+    (
+        "missing v1.4.0 locale",
+        lambda ui: ui["chronicle.title"].pop("ja"),
+        "chronicle.title must have exact locales",
+    ),
+    (
+        "empty v1.4.0 locale",
+        lambda ui: ui["tournament.start"].__setitem__("zh-Hans", ""),
+        "tournament.start.zh-Hans must be non-empty",
+    ),
+    (
+        "non-ASCII English tournament label",
+        lambda ui: ui["tournament.title"].__setitem__("en", "SeeD Cup\u2026"),
+        "tournament.title.en must be pure ASCII",
+    ),
+    (
+        "ASCII punctuation in practice label",
+        lambda ui: ui["practice.preview_score"].__setitem__("ja", "\u30b9\u30b3\u30a2:"),
+        "practice.preview_score.ja must use fullwidth CJK punctuation",
+    ),
+    (
+        "untranslated chronicle label",
+        lambda ui: ui["chronicle.tab_timeline"].__setitem__("zh-Hant", "Rare Card Timeline"),
+        "chronicle.tab_timeline.zh-Hant must contain localized CJK text",
+    ),
+    (
+        "overlong chronicle label",
+        lambda ui: ui["chronicle.col_card"].__setitem__("en", "C" * 61),
+        "chronicle.col_card.en is 61 cells wide (cap 60)",
+    ),
+    (
+        "duplicate simulated winner placeholder",
+        lambda ui: ui["tournament.sim_result"].__setitem__("en", "{winner} defeated {loser} and {winner}"),
+        "tournament.sim_result.en must contain exactly one {winner} and one {loser} placeholder",
+    ),
+) + tuple(
+    (
+        "missing frozen v1.3.0 label " + key,
+        lambda ui, key=key: ui.pop(key),
+        "missing v1.3.0 label {!r}".format(key),
+    )
+    for key in sorted(REQUIRED_V13_UI_KEYS)
+) + tuple(
+    (
+        "missing frozen v1.4.0 label " + key,
+        lambda ui, key=key: ui.pop(key),
+        "missing v1.4.0 label {!r}".format(key),
+    )
+    for key in sorted(REQUIRED_V14_UI_KEYS)
+) + tuple(
+    (
+        "missing {} in {}.{}".format(marker, key, loc),
+        lambda ui, key=key, loc=loc, marker=marker: ui[key].__setitem__(
+            loc, ui[key][loc].replace(marker, "0")
+        ),
+        "{}.{} must contain exactly one {} placeholder".format(
+            key, loc, " and one ".join(UI_TEMPLATES[key])),
+    )
+    for key in sorted(REQUIRED_V14_UI_KEYS & set(UI_TEMPLATES))
+    for loc in REQUIRED_LOCALES
+    for marker in UI_TEMPLATES[key]
+)
+
+DOCUMENT_SELF_TEST_MUTATIONS = (
+    (
+        "v1.4.0 label misplaced at root",
+        lambda doc: doc.__setitem__("menu.tournament", doc["ui"].pop("menu.tournament")),
+        "contains v1.4.0 keys outside ui: ['menu.tournament']",
+    ),
+    (
+        "duplicate v1.4.0 label at root",
+        lambda doc: doc.__setitem__("menu.chronicle", doc["ui"]["menu.chronicle"]),
+        "contains v1.4.0 keys outside ui: ['menu.chronicle']",
+    ),
+    (
+        "missing npc_notes section",
+        lambda doc: doc.pop("npc_notes"),
+        "i18n.npc_notes must be an object",
+    ),
+    (
+        "missing NPC note",
+        lambda doc: doc["npc_notes"].pop("queen_of_cards"),
+        "i18n.npc_notes mismatch: missing=",
+    ),
+    (
+        "extra NPC note",
+        lambda doc: doc["npc_notes"].__setitem__("unknown_npc", doc["npc_notes"]["queen_of_cards"]),
+        "extra=['unknown_npc']",
+    ),
+    (
+        "missing NPC note locale",
+        lambda doc: doc["npc_notes"]["queen_of_cards"].pop("ja"),
+        "i18n.npc_notes.queen_of_cards must have exact locales",
+    ),
+    (
+        "empty NPC note",
+        lambda doc: doc["npc_notes"]["queen_of_cards"].__setitem__("en", ""),
+        "i18n.npc_notes.queen_of_cards.en must be non-empty",
+    ),
+    (
+        "non-ascii English NPC note",
+        lambda doc: doc["npc_notes"]["queen_of_cards"].__setitem__("en", "Balamb\u2026"),
+        "i18n.npc_notes.queen_of_cards.en must be pure ASCII",
+    ),
+    (
+        "ascii punctuation in localized NPC note",
+        lambda doc: doc["npc_notes"]["queen_of_cards"].__setitem__("ja", "\u30d0\u30e9\u30e0:"),
+        "i18n.npc_notes.queen_of_cards.ja must use fullwidth CJK punctuation",
+    ),
+    (
+        "untranslated NPC note",
+        lambda doc: doc["npc_notes"]["queen_of_cards"].__setitem__("zh-Hant", "Starts at Balamb Station."),
+        "i18n.npc_notes.queen_of_cards.zh-Hant must contain localized CJK text",
+    ),
+    (
+        "stale English NPC note",
+        lambda doc: doc["npc_notes"]["queen_of_cards"].__setitem__("en", "Starts elsewhere."),
+        "i18n.npc_notes.queen_of_cards.en mismatch",
+    ),
+    (
+        "overlong NPC note",
+        lambda doc: doc["npc_notes"]["queen_of_cards"].__setitem__("zh-Hans", "\u5361" * 56),
+        "i18n.npc_notes.queen_of_cards.zh-Hans exceeds 55 characters",
+    ),
+    (
+        "wrong Chinese Same term",
+        lambda doc: doc["rules"]["same"].__setitem__("zh-Hant", "\u540c\u6578"),
+        "i18n.rules.same.zh-Hant must be",
+    ),
+    (
+        "missing no-trade rule",
+        lambda doc: doc["rules"].pop("none"),
+        "i18n.rules missing required rule keys",
+    ),
 )
 
 
@@ -870,10 +1366,7 @@ def _run_self_test(repo_root):
         if baseline.errors:
             failures.append("pristine tree should pass, got: {}".format(baseline.errors[:3]))
 
-        for name, mutate, expect in SELF_TEST_MUTATIONS:
-            doc = load_json_ordered(base_text)
-            mutate(doc["ui"])
-            write_i18n(json.dumps(doc, indent=2, ensure_ascii=False) + "\n")
+        def check_mutation(name, expect):
             v = validate_tree(tree)
             matched = any(expect in err for err in v.errors)
             if not matched:
@@ -883,10 +1376,33 @@ def _run_self_test(repo_root):
                     )
                 )
             print("  [{}] {}".format("ok" if matched else "FAIL", name))
+
+        for name, mutate, expect in SELF_TEST_MUTATIONS:
+            doc = load_json_ordered(base_text)
+            mutate(doc["ui"])
+            write_i18n(json.dumps(doc, indent=2, ensure_ascii=False) + "\n")
+            check_mutation(name, expect)
+
+        for name, mutate, expect in DOCUMENT_SELF_TEST_MUTATIONS:
+            doc = load_json_ordered(base_text)
+            mutate(doc)
+            write_i18n(json.dumps(doc, indent=2, ensure_ascii=False) + "\n")
+            check_mutation(name, expect)
+
+        write_i18n(base_text)
+        world_path = os.path.join(tree, "assets", "data", "world.v1.json")
+        with open(world_path, "r", encoding="utf-8") as fh:
+            world = json.load(fh)
+        queen = next(npc for npc in world["npcs"] if npc["id"] == "queen_of_cards")
+        queen["sublocation_id"] = "balamb_garden"
+        with open(world_path, "w", encoding="utf-8", newline="\n") as fh:
+            json.dump(world, fh, ensure_ascii=False, indent=2)
+        check_mutation("wrong Queen of Cards initial sublocation",
+                       "queen_of_cards.sublocation_id must be balamb_town")
     finally:
         shutil.rmtree(tree, ignore_errors=True)
 
-    total = len(SELF_TEST_MUTATIONS) + 1
+    total = len(SELF_TEST_MUTATIONS) + len(DOCUMENT_SELF_TEST_MUTATIONS) + 2
     if failures:
         for f in failures:
             print("  [FAIL] {}".format(f))
@@ -923,7 +1439,7 @@ def main():
         return 1
 
     total_i18n_keys = sum(
-        len(i18n_doc[sec]) for sec in ("cards", "regions", "sublocations", "npcs", "rules", "ui")
+        len(i18n_doc[sec]) for sec in ("cards", "regions", "sublocations", "npcs", "npc_notes", "rules", "ui")
     )
     print("VALIDATION PASSED (exit 0)")
     print("  cards.v1.json : {} cards (Lv1-10 x 11), 33 rare singletons, PuPu (#47) flagged".format(len(cards_by_id)))
@@ -938,8 +1454,9 @@ def main():
     print("  i18n.v1.json  : {} keys x 4 locales = {} strings (100% non-empty)".format(
         total_i18n_keys, total_i18n_keys * 4
     ))
-    print("  i18n.ui       : {} keys across {} namespaces (6 v1.1.0 feature areas)".format(
-        len(i18n_doc["ui"]), v.stats.get("ui_namespaces", 0)
+    print("  i18n.ui       : {} keys across {} namespaces ({} v1.2.0 + {} v1.3.0 + {} v1.4.0 frozen keys)".format(
+        len(i18n_doc["ui"]), v.stats.get("ui_namespaces", 0),
+        len(REQUIRED_V12_UI_KEYS), len(REQUIRED_V13_UI_KEYS), len(REQUIRED_V14_UI_KEYS)
     ))
     return 0
 

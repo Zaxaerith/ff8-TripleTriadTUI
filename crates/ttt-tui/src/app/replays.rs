@@ -7,7 +7,7 @@
 //! from `&BotView` (with WDL win-rate bar & PV), and `[C]` OSC 52 `TTPos` clipboard export.
 
 use super::*;
-use crate::data::{format_rules_summary, trade_rule_label};
+use crate::data::{format_rules_summary, rule_flag_label, trade_rule_label};
 use crate::presenter::MatchPresenter;
 use crate::storage::SavedReplayEntry;
 use crate::tti_client::MultiPvJob;
@@ -22,7 +22,11 @@ use ratatui::{
     layout::Rect,
     style::{Color, Modifier, Style},
 };
-use ttt_ai::{AiDifficulty, GoalMode, MultiPvEntry, SearchConfig, SearchResult};
+use std::sync::mpsc::{self, Receiver, TryRecvError};
+use ttt_ai::{
+    AiDifficulty, CoachConfig, CoachPlyAnalysis, GoalMode, MultiPvEntry, ReplayCoachReport,
+    SearchConfig, SearchResult,
+};
 use ttt_core::{
     CardCatalog, MatchConfig, MatchOutcome, MatchPhase, MatchState, MoveAction, MoveResolution,
     Owner, ReplayRecord, RoundOutcome, TTPos, TradeRule,
@@ -133,6 +137,10 @@ pub struct ReplayUiState {
     pub multipv_step_key: Option<usize>,
     pub multipv_result: Option<SearchResult>,
     pub idle_presenter: MatchPresenter,
+    pub coach_report: Option<ReplayCoachReport>,
+    coach_job: Option<Receiver<ReplayCoachReport>>,
+    pub coach_show: bool,
+    coach_started_ms: u64,
 }
 
 impl Default for ReplayUiState {
@@ -152,6 +160,10 @@ impl Default for ReplayUiState {
             multipv_step_key: None,
             multipv_result: None,
             idle_presenter: MatchPresenter::new(),
+            coach_report: None,
+            coach_job: None,
+            coach_show: false,
+            coach_started_ms: 0,
         }
     }
 }
@@ -193,6 +205,9 @@ impl App {
                 self.replays.multipv_job = None;
                 self.replays.multipv_result = None;
                 self.replays.multipv_step_key = None;
+                self.replays.coach_job = None;
+                self.replays.coach_report = None;
+                self.replays.coach_show = false;
                 self.replays.view = ReplayView::Watch;
                 if self.replays.multipv_enabled {
                     self.spawn_replay_multipv();
@@ -275,6 +290,72 @@ impl App {
         self.copy_to_clipboard(&ttpos);
     }
 
+    pub(super) fn toggle_replay_coach(&mut self) {
+        self.replays.coach_show = !self.replays.coach_show;
+        if !self.replays.coach_show
+            || self.replays.coach_report.is_some()
+            || self.replays.coach_job.is_some()
+        {
+            return;
+        }
+        let Some(record) = self.replays.active_record.clone() else {
+            return;
+        };
+        let catalog = self.data.catalog;
+        let config = CoachConfig {
+            threads: self.ai_threads.count(),
+            ..CoachConfig::default()
+        };
+        let (tx, rx) = mpsc::channel();
+        std::thread::spawn(move || {
+            let _ = tx.send(ttt_ai::analyze_replay(&record, catalog, &config));
+        });
+        self.replays.coach_job = Some(rx);
+        self.replays.coach_started_ms = self.anim_clock_ms;
+        self.replays.autoplay = false;
+    }
+
+    fn coach_turning_step(&self) -> Option<usize> {
+        let report = self.replays.coach_report.as_ref()?;
+        let point = report
+            .plies
+            .iter()
+            .find(|p| Some(p.ply_index) == report.turning_point_ply)?;
+        self.replays.snapshots.iter().position(|snap| {
+            snap.round_index == point.round_index && snap.ply_in_round == point.round_ply + 1
+        })
+    }
+
+    pub(super) fn jump_coach_turning_point(&mut self) {
+        if let Some(step) = self.coach_turning_step() {
+            self.replays.autoplay = false;
+            self.replay_step_to(step);
+            self.replays.coach_show = true;
+        }
+    }
+
+    pub(super) fn jump_coach_ply(&mut self, round: usize, ply: usize) {
+        if let Some(step) = self
+            .replays
+            .snapshots
+            .iter()
+            .position(|snap| snap.round_index == round && snap.ply_in_round == ply + 1)
+        {
+            self.replays.autoplay = false;
+            self.replay_step_to(step);
+        }
+    }
+
+    fn coach_ply(&self, snap: &ReplaySnapshot) -> Option<&CoachPlyAnalysis> {
+        let ply = snap.ply_in_round.checked_sub(1)?;
+        self.replays
+            .coach_report
+            .as_ref()?
+            .plies
+            .iter()
+            .find(|p| p.round_index == snap.round_index && p.round_ply == ply)
+    }
+
     fn spawn_replay_multipv(&mut self) {
         let Some(snap) = self.replays.snapshots.get(self.replays.step_cursor) else {
             return;
@@ -290,6 +371,7 @@ impl App {
                 .seed()
                 .wrapping_add((self.replays.step_cursor as u32) * 29),
         );
+        cfg.threads = self.ai_threads.count();
         cfg.multipv = 5;
         cfg.movetime_ms = Some(180);
         cfg.goal = match snap.state.trade_rule() {
@@ -305,6 +387,20 @@ impl App {
     pub(super) fn tick_replays(&mut self, dt: Duration) {
         if self.replays.view != ReplayView::Watch || !matches!(self.modal, ActiveModal::None) {
             return;
+        }
+        if let Some(job) = &self.replays.coach_job {
+            match job.try_recv() {
+                Ok(report) => {
+                    self.replays.coach_report = Some(report);
+                    self.replays.coach_job = None;
+                    self.push_toast(self.ui("coach.analysis_complete"));
+                }
+                Err(TryRecvError::Disconnected) => {
+                    self.replays.coach_job = None;
+                    self.push_toast(format!("⚠ {}", self.ui("coach.start")));
+                }
+                Err(TryRecvError::Empty) => {}
+            }
         }
         // Poll non-blocking Top-5 Multi-PV worker
         if let Some(ref job) = self.replays.multipv_job
@@ -359,6 +455,8 @@ impl App {
                 }
             }
             ReplayView::Watch => match action {
+                InputAction::MoveUp => self.toggle_replay_coach(),
+                InputAction::MoveDown => self.jump_coach_turning_point(),
                 InputAction::MoveLeft | InputAction::PrevTab => {
                     self.replays.autoplay = false;
                     let prev = self.replays.step_cursor.saturating_sub(1);
@@ -388,7 +486,10 @@ impl App {
             2 => self.toggle_replay_autoplay(),
             3 => self.toggle_replay_multipv(),
             4 => self.copy_current_replay_ttpos(),
-            _ => self.handle_replays_action(InputAction::Cancel),
+            5 => self.handle_replays_action(InputAction::Cancel),
+            6 => self.handle_replays_action(InputAction::MoveUp),
+            7 => self.handle_replays_action(InputAction::MoveDown),
+            _ => {}
         }
     }
 
@@ -423,10 +524,10 @@ impl App {
         if h_inner.height >= 1 {
             let note = self.status_toast.as_deref().unwrap_or(tr4(
                 self.locale,
-                "每场对局自动归档至 replays/；支持单步回放、多轮 Sudden Death、交易明细与 Top-5 Multi-PV 分析。",
-                "每場對局自動歸檔至 replays/；支援單步回放、多輪 Sudden Death、交易明細與 Top-5 Multi-PV 分析。",
-                "Every finished match is archived to replays/; step through Sudden Death, Trade & Top-5 Multi-PV.",
-                "対局終了ごとに自動保存。サドンデス・トレード・Top-5 Multi-PV 解析に対応。",
+                "每场对局自动归档至 replays/；支持单步回放、多轮加赛、交易明细与 Top-5 Multi-PV 分析。",
+                "每場對局自動歸檔至 replays/；支援單步回放、多輪加賽、交易明細與 Top-5 Multi-PV 分析。",
+                "Every finished match is archived to replays/; step through extra rounds, Trade & Top-5 Multi-PV.",
+                "対局終了ごとに自動保存。延長戦・トレード・Top-5 Multi-PV 解析に対応。",
             ));
             frame.buffer_mut().set_string(
                 h_inner.x + 1,
@@ -707,7 +808,7 @@ impl App {
         } else {
             3u16
         };
-        let footer_h = 3u16;
+        let footer_h = 6u16;
         let body_h = area.height.saturating_sub(hud_h + footer_h);
         let hud_rect = Rect::new(area.x, area.y, area.width, hud_h);
         let body_rect = Rect::new(area.x, area.y + hud_h, area.width, body_h);
@@ -738,8 +839,9 @@ impl App {
         } else {
             String::new()
         };
+        let grade = self.coach_ply(&snap).map_or("", |p| p.grade.symbol());
         let hud_title = format!(
-            "{} · R{}/{total_rounds}{sd_tag} P{}/9 · {}/{total_steps} · {play_badge}",
+            "{} · R{}/{total_rounds}{sd_tag} P{}/9 · {}/{total_steps} · {play_badge} {grade}",
             self.replays.active_label,
             snap.round_index + 1,
             snap.ply_in_round,
@@ -776,101 +878,121 @@ impl App {
                 );
             }
 
-            // Layout: Opponent Hand + 3×3 Board + Player Hand + Right Multi-PV / Move Analysis Panel
-            let show_analysis_col = body_rect.width >= 104;
-            let analysis_w = if show_analysis_col {
-                (body_rect.width * 28 / 100).clamp(30, 44)
+            if self.replays.coach_show {
+                self.render_coach_panel(buf, body_rect, &snap, theme);
             } else {
-                0
-            };
-            let play_w = body_rect.width.saturating_sub(analysis_w);
-            let hand_w = match bp {
-                LayoutBreakpoint::L3Cinema => 24u16,
-                LayoutBreakpoint::L2Standard => 20u16,
-                LayoutBreakpoint::L1Medium => 18u16,
-                LayoutBreakpoint::L0Compact | LayoutBreakpoint::TooSmall => 16u16,
-            };
-            let board_w = play_w.saturating_sub(hand_w * 2).max(33);
-            let left_w = play_w.saturating_sub(board_w) / 2;
-            let right_w = play_w.saturating_sub(board_w + left_w);
+                // Layout: Opponent Hand + 3×3 Board + Player Hand + Right Multi-PV / Move Analysis Panel
+                let show_analysis_col = body_rect.width >= 104;
+                let analysis_w = if show_analysis_col {
+                    (body_rect.width * 28 / 100).clamp(30, 44)
+                } else {
+                    0
+                };
+                let play_w = body_rect.width.saturating_sub(analysis_w);
+                let hand_w = match bp {
+                    LayoutBreakpoint::L3Cinema => 24u16,
+                    LayoutBreakpoint::L2Standard => 20u16,
+                    LayoutBreakpoint::L1Medium => 18u16,
+                    LayoutBreakpoint::L0Compact | LayoutBreakpoint::TooSmall => 16u16,
+                };
+                let board_w = play_w.saturating_sub(hand_w * 2).max(33);
+                let left_w = play_w.saturating_sub(board_w) / 2;
+                let right_w = play_w.saturating_sub(board_w + left_w);
 
-            let left_rect = Rect::new(body_rect.x, body_rect.y, left_w, body_rect.height);
-            let center_rect =
-                Rect::new(body_rect.x + left_w, body_rect.y, board_w, body_rect.height);
-            let right_rect = Rect::new(
-                body_rect.x + left_w + board_w,
-                body_rect.y,
-                right_w,
-                body_rect.height,
-            );
-
-            render_hand_panel(
-                buf,
-                left_rect,
-                &HandRenderParams {
-                    side: Owner::Opponent,
-                    hand: st.hand(Owner::Opponent),
-                    data: &self.data,
-                    theme,
-                    locale: self.locale,
-                    show_faces: true,
-                    is_active_turn: st.turn() == Owner::Opponent,
-                    interactive_cursor: None,
-                    locked_slot: None,
-                    guided_slot: None,
-                    owner_label: tr4(self.locale, "红方手牌", "紅方手牌", "Red Hand", "赤手札"),
-                },
-            );
-
-            let last_cell = snap.last_move.as_ref().map(|(mv, _)| mv.cell);
-            let geom = render_board(
-                buf,
-                center_rect,
-                &BoardRenderParams {
-                    state: st,
-                    data: &self.data,
-                    sprites: &self.sprites,
-                    presenter: &self.replays.idle_presenter,
-                    theme,
-                    locale: self.locale,
-                    bp,
-                    graphics_mode: self.graphics_mode,
-                    cursor_cell: last_cell.unwrap_or(4),
-                    board_cursor_active: last_cell.is_some(),
-                    placing_mode: false,
-                    inspect_mode: false,
-                    preview: None,
-                    guided_cell: None,
-                },
-            );
-            self.hits.board_cells = geom.cells;
-
-            render_hand_panel(
-                buf,
-                right_rect,
-                &HandRenderParams {
-                    side: Owner::Player,
-                    hand: st.hand(Owner::Player),
-                    data: &self.data,
-                    theme,
-                    locale: self.locale,
-                    show_faces: true,
-                    is_active_turn: st.turn() == Owner::Player,
-                    interactive_cursor: None,
-                    locked_slot: None,
-                    guided_slot: None,
-                    owner_label: tr4(self.locale, "蓝方手牌", "藍方手牌", "Blue Hand", "青手札"),
-                },
-            );
-
-            if show_analysis_col {
-                let a_rect = Rect::new(
-                    body_rect.x + play_w,
+                let left_rect = Rect::new(body_rect.x, body_rect.y, left_w, body_rect.height);
+                let center_rect =
+                    Rect::new(body_rect.x + left_w, body_rect.y, board_w, body_rect.height);
+                let right_rect = Rect::new(
+                    body_rect.x + left_w + board_w,
                     body_rect.y,
-                    analysis_w,
+                    right_w,
                     body_rect.height,
                 );
-                self.render_replay_analysis_sidebar(buf, a_rect, &snap, theme);
+
+                render_hand_panel(
+                    buf,
+                    left_rect,
+                    &HandRenderParams {
+                        card_back: self
+                            .sprites
+                            .card_back(&self.career.exchange.equipped_card_back)
+                            .and_then(|s| s.board()),
+                        graphics_mode: self.graphics_mode,
+                        side: Owner::Opponent,
+                        hand: st.hand(Owner::Opponent),
+                        data: &self.data,
+                        theme,
+                        locale: self.locale,
+                        show_faces: true,
+                        is_active_turn: st.turn() == Owner::Opponent,
+                        interactive_cursor: None,
+                        locked_slot: None,
+                        guided_slot: None,
+                        owner_label: tr4(self.locale, "红方手牌", "紅方手牌", "Red Hand", "赤手札"),
+                    },
+                );
+
+                let last_cell = snap.last_move.as_ref().map(|(mv, _)| mv.cell);
+                let geom = render_board(
+                    buf,
+                    center_rect,
+                    &BoardRenderParams {
+                        state: st,
+                        data: &self.data,
+                        sprites: &self.sprites,
+                        presenter: &self.replays.idle_presenter,
+                        theme,
+                        locale: self.locale,
+                        bp,
+                        graphics_mode: self.graphics_mode,
+                        cursor_cell: last_cell.unwrap_or(4),
+                        board_cursor_active: last_cell.is_some(),
+                        placing_mode: false,
+                        inspect_mode: false,
+                        preview: None,
+                        guided_cell: None,
+                    },
+                );
+                self.hits.board_cells = geom.cells;
+
+                render_hand_panel(
+                    buf,
+                    right_rect,
+                    &HandRenderParams {
+                        card_back: self
+                            .sprites
+                            .card_back(&self.career.exchange.equipped_card_back)
+                            .and_then(|s| s.board()),
+                        graphics_mode: self.graphics_mode,
+                        side: Owner::Player,
+                        hand: st.hand(Owner::Player),
+                        data: &self.data,
+                        theme,
+                        locale: self.locale,
+                        show_faces: true,
+                        is_active_turn: st.turn() == Owner::Player,
+                        interactive_cursor: None,
+                        locked_slot: None,
+                        guided_slot: None,
+                        owner_label: tr4(
+                            self.locale,
+                            "蓝方手牌",
+                            "藍方手牌",
+                            "Blue Hand",
+                            "青手札",
+                        ),
+                    },
+                );
+
+                if show_analysis_col {
+                    let a_rect = Rect::new(
+                        body_rect.x + play_w,
+                        body_rect.y,
+                        analysis_w,
+                        body_rect.height,
+                    );
+                    self.render_replay_analysis_sidebar(buf, a_rect, &snap, theme);
+                }
             }
         }
 
@@ -957,7 +1079,7 @@ impl App {
         ];
         self.hits.button_rects = render_button_bar(
             frame,
-            footer_rect,
+            Rect::new(footer_rect.x, footer_rect.y, footer_rect.width, 3),
             &specs,
             0,
             false,
@@ -966,6 +1088,238 @@ impl App {
             theme,
             &glyphs,
         );
+        let action_prompt = |action| {
+            if glyphs.is_gamepad() {
+                self.controls.gamepad_label(action, glyphs.style())
+            } else {
+                self.controls.first_key_label(action)
+            }
+        };
+        let coach_label = format!(
+            "{} [{}]",
+            if self.replays.coach_job.is_some() {
+                self.ui("coach.analyzing")
+            } else if self.replays.coach_show {
+                self.ui("action.back")
+            } else {
+                self.ui("coach.start")
+            },
+            action_prompt(crate::input::RebindableAction::MoveUp)
+        );
+        let jump_label = format!(
+            "{} [{}]",
+            self.ui(
+                if self
+                    .coach_turning_step()
+                    .is_some_and(|step| step < self.replays.step_cursor)
+                {
+                    "coach.previous_turning_point"
+                } else {
+                    "coach.next_turning_point"
+                }
+            ),
+            action_prompt(crate::input::RebindableAction::MoveDown)
+        );
+        let coach_specs = [
+            ButtonSpec::new(&coach_label, theme.accent),
+            ButtonSpec::new(&jump_label, theme.warning).enabled(
+                self.coach_turning_step().is_some_and(|step| {
+                    step != self.replays.step_cursor || !self.replays.coach_show
+                }),
+            ),
+        ];
+        self.hits.button_rects.extend(render_button_bar(
+            frame,
+            Rect::new(footer_rect.x, footer_rect.y + 3, footer_rect.width, 3),
+            &coach_specs,
+            0,
+            false,
+            ButtonOrientation::Horizontal,
+            1,
+            theme,
+            &glyphs,
+        ));
+    }
+
+    fn render_coach_panel(
+        &mut self,
+        buf: &mut ratatui::buffer::Buffer,
+        area: Rect,
+        snap: &ReplaySnapshot,
+        theme: &ThemePalette,
+    ) {
+        let inner = render_ff8_panel(buf, area, Some(self.ui("coach.title")), true, theme);
+        let style = Style::default().fg(theme.text).bg(theme.panel_bg);
+        if let Some(report) = &self.replays.coach_report {
+            let summary = format!(
+                "{} · ■ {:.1}% ({})   ◆ {:.1}% ({})",
+                self.ui("coach.accuracy"),
+                report.player.accuracy_pct,
+                report.player.analyzed_plies,
+                report.opponent.accuracy_pct,
+                report.opponent.analyzed_plies
+            );
+            buf.set_string(
+                inner.x,
+                inner.y,
+                truncate_ellipsis(&summary, inner.width as usize),
+                style,
+            );
+            let left_w = inner.width / 2;
+            let chart = Rect::new(inner.x, inner.y + 1, left_w, inner.height.saturating_sub(1));
+            let detail = Rect::new(chart.right(), chart.y, inner.width - left_w, chart.height);
+            buf.set_string(
+                chart.x,
+                chart.y,
+                truncate_ellipsis(self.ui("coach.score_chart"), chart.width as usize),
+                style,
+            );
+            // Plot signed net card difference on a common -10..+10 scale.
+            let offset = self.replays.active_record.as_ref().map_or(0, |r| {
+                r.rounds
+                    .iter()
+                    .take(snap.round_index)
+                    .map(|round| round.moves.len())
+                    .sum::<usize>()
+            });
+            for (ply, score) in report
+                .player_score_trend
+                .iter()
+                .skip(offset)
+                .take(9)
+                .enumerate()
+            {
+                let y = chart.y + 1 + ply as u16;
+                if y >= chart.bottom() {
+                    break;
+                }
+                let idx = offset + ply;
+                let analysis = report.plies.iter().find(|p| p.ply_index == idx);
+                let grade = analysis.map_or("—", |p| p.grade.symbol());
+                let move_desc = analysis.map_or("—".into(), |p| {
+                    format!("{}→{}", p.played_move.hand_slot + 1, p.played_move.cell + 1)
+                });
+                let line = if let Some(score) = score {
+                    let n = score.abs().round().clamp(0.0, 10.0) as usize;
+                    let negative = if *score < 0.0 {
+                        "-".repeat(n)
+                    } else {
+                        String::new()
+                    };
+                    let positive = if *score > 0.0 {
+                        "+".repeat(n)
+                    } else {
+                        String::new()
+                    };
+                    format!(
+                        "{:>2} {:<2} {:<3} {:>10}|{:<10} {score:+.1}",
+                        ply + 1,
+                        grade,
+                        move_desc,
+                        negative,
+                        positive
+                    )
+                } else {
+                    format!("{:>2} {:<2} {move_desc}", ply + 1, grade)
+                };
+                let rect = Rect::new(chart.x, y, chart.width, 1);
+                self.hits.list_rows.push(rect);
+                let row_style = if snap.ply_in_round == ply + 1 {
+                    Style::default().fg(theme.select_fg).bg(theme.select_bg)
+                } else {
+                    style
+                };
+                for x in rect.x..rect.right() {
+                    buf[(x, y)].set_style(row_style).set_symbol(" ");
+                }
+                buf.set_string(
+                    rect.x,
+                    y,
+                    truncate_ellipsis(&line, rect.width as usize),
+                    row_style,
+                );
+            }
+            let selected = self.coach_ply(snap);
+            let mut lines = vec![self.ui("coach.turning_point_tip").to_owned()];
+            if let Some(p) = selected {
+                let move_txt = |m: MoveAction| {
+                    format!(
+                        "#{} → ({},{})",
+                        m.hand_slot + 1,
+                        m.cell / 3 + 1,
+                        m.cell % 3 + 1
+                    )
+                };
+                lines.push(format!(
+                    "{} {}",
+                    p.grade.symbol(),
+                    self.ui(&format!("coach.grade_{}", p.grade.code()))
+                ));
+                lines.push(format!(
+                    "{} {} ({:+.1})",
+                    self.ui("coach.played_move"),
+                    move_txt(p.played_move),
+                    p.played_diff
+                ));
+                lines.push(format!(
+                    "{} {} ({:+.1})",
+                    self.ui("coach.best_move"),
+                    move_txt(p.best_move),
+                    p.best_diff
+                ));
+                lines.push(format!("{}: {:.1}", self.ui("coach.score_loss"), p.loss));
+                lines.push(format!(
+                    "PV {}",
+                    p.best_pv
+                        .iter()
+                        .map(|&m| move_txt(m))
+                        .collect::<Vec<_>>()
+                        .join(" · ")
+                ));
+            }
+            if !report.skipped_plies.is_empty() {
+                lines.push(format!(
+                    "⚠ {}/{}",
+                    report.skipped_plies.len(),
+                    report.player_score_trend.len()
+                ));
+            }
+            let mut y = detail.y;
+            for line in lines {
+                for row in super::tutorial::wrap_text_cols(&line, detail.width as usize) {
+                    if y >= detail.bottom() {
+                        return;
+                    }
+                    buf.set_string(
+                        detail.x,
+                        y,
+                        truncate_ellipsis(&row, detail.width as usize),
+                        style,
+                    );
+                    y += 1;
+                }
+            }
+        } else {
+            let elapsed = self
+                .anim_clock_ms
+                .saturating_sub(self.replays.coach_started_ms);
+            let line = if self.replays.coach_job.is_some() {
+                format!(
+                    "{} {} · {:.1}s",
+                    self.ui("coach.analyzing"),
+                    [".", "..", "..."][(elapsed / 300 % 3) as usize],
+                    elapsed as f32 / 1000.0
+                )
+            } else {
+                self.ui("coach.start").to_owned()
+            };
+            buf.set_string(
+                inner.x,
+                inner.y,
+                truncate_ellipsis(&line, inner.width as usize),
+                style,
+            );
+        }
     }
 
     fn render_replay_analysis_sidebar(
@@ -993,14 +1347,9 @@ impl App {
         // 1. Current step event summary
         let step_desc = if snap.sudden_death_transition {
             format!(
-                "★ {} #{}",
-                tr4(
-                    self.locale,
-                    "平局触发 Sudden Death 加赛！第",
-                    "平局觸發 Sudden Death 加賽！第",
-                    "Sudden Death Round",
-                    "サドンデス突入！第",
-                ),
+                "★ {} {} #{}",
+                rule_flag_label(ttt_core::RuleFlags::SUDDEN_DEATH, self.locale),
+                tr4(self.locale, "加赛", "加賽", "Round", "第",),
                 snap.round_index
             )
         } else if let Some((mv, ref res)) = snap.last_move {
@@ -1013,9 +1362,15 @@ impl App {
             let c = mv.cell % 3 + 1;
             let mut tags = String::new();
             if res.triggered_same {
-                tags.push_str(" SAME!");
+                tags.push_str(&format!(
+                    " {}!",
+                    rule_flag_label(ttt_core::RuleFlags::SAME, self.locale)
+                ));
             } else if res.triggered_plus {
-                tags.push_str(" PLUS!");
+                tags.push_str(&format!(
+                    " {}!",
+                    rule_flag_label(ttt_core::RuleFlags::PLUS, self.locale)
+                ));
             }
             let flips = res.total_flips();
             if flips > 0 {

@@ -516,6 +516,7 @@ impl TtiSession {
             determinizations: self.determinizations,
             risk_aversion: self.risk_aversion,
             hash_mb: self.hash_mb,
+            threads: self.threads,
             exact_solve,
         };
 

@@ -21,6 +21,7 @@ if str(_TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(_TOOLS_DIR))
 
 import sprite_qa  # noqa: E402
+from public_source_check import load_manifest  # noqa: E402
 
 
 AUXILIARY_SPECS = [
@@ -33,12 +34,22 @@ AUXILIARY_SPECS = [
     ("wind", "element", "assets/sprites/elements/wind.px", ["8x8"], "Wind elemental badge (PS1 element bit 5)"),
     ("water", "element", "assets/sprites/elements/water.px", ["8x8"], "Water elemental badge (PS1 element bit 6)"),
     ("holy", "element", "assets/sprites/elements/holy.px", ["8x8"], "Holy elemental badge (PS1 element bit 7)"),
-    ("world_map", "map", "assets/sprites/maps/ff8_world.px", ["160x90", "96x54"], "Original HD 8-region FFVIII world map canvas"),
+    ("world_map", "map", "assets/sprites/maps/ff8_world.px", ["160x90", "96x54"], "HD 8-region FFVIII world map canvas"),
 ]
 
 
-def toml_escape(value):
-    return str(value).replace("\\", "\\\\").replace('"', '\\"')
+def toml_value(value):
+    if isinstance(value, list):
+        return "[" + ", ".join(toml_value(item) for item in value) + "]"
+    return json.dumps(value, ensure_ascii=False)
+
+
+def append_entry(lines, table, entry, fields):
+    keys = [key for key in fields if key in entry]
+    keys.extend(sorted(set(entry) - set(keys)))
+    lines.append("[[{0}]]".format(table))
+    lines.extend("{0} = {1}".format(key, toml_value(entry[key])) for key in keys)
+    lines.append("")
 
 
 def load_external_coverage(csv_path):
@@ -64,8 +75,10 @@ def load_external_coverage(csv_path):
 
 def parse_px_meta(path):
     parsed = sprite_qa.parse_px3_file(path)
+    if parsed.errors:
+        raise ValueError("{0}: {1}".format(path, "; ".join(parsed.errors)))
     dims = ["{0}x{1}".format(w, h) for (w, h) in sorted(parsed.grids.keys(), reverse=True)]
-    return parsed.source or "original-ttt", dims
+    return parsed, dims
 
 
 def main():
@@ -78,19 +91,44 @@ def main():
     catalog = json.loads(cards_json.read_text(encoding="utf-8"))
     cards = catalog["cards"]
     coverage = load_external_coverage(ext_csv)
+    previous = load_manifest(manifest_path) if manifest_path.is_file() else {}
+    previous_cards = {item["id"]: item for item in previous.get("cards", [])}
 
-    aux_entries = []
-    ready_aux = 0
+    # Keep existing provenance and planned entries, including the legacy world_map
+    # manifest alias. Discover all additional auxiliary sprites by their folders.
+    aux_entries = [dict(item) for item in previous.get("auxiliary", [])]
+    aux_paths = {item["path"] for item in aux_entries}
     for slug, cat, rel_path, default_dims, notes in AUXILIARY_SPECS:
-        disk_path = root / rel_path
+        if rel_path not in aux_paths:
+            aux_entries.append({"slug": slug, "category": cat, "path": rel_path,
+                                "source": "original-ttt", "dimensions": default_dims, "notes": notes})
+            aux_paths.add(rel_path)
+
+    sprites_dir = root / "assets" / "sprites"
+    for disk_path in sorted(sprites_dir.rglob("*.px")):
+        cat = sprite_qa.classify_sprite_path(disk_path, sprites_dir)
+        rel_path = disk_path.relative_to(root).as_posix()
+        if cat != "card" and rel_path not in aux_paths:
+            aux_entries.append({"slug": disk_path.stem, "category": cat, "path": rel_path})
+            aux_paths.add(rel_path)
+
+    ready_aux = 0
+    for entry in aux_entries:
+        disk_path = root / entry["path"]
         if disk_path.is_file():
-            src, dims = parse_px_meta(disk_path)
-            status = "ready"
+            parsed, dims = parse_px_meta(disk_path)
+            entry.update(status="ready", source=parsed.source, dimensions=dims, category=parsed.category)
+            if entry["path"] == "assets/sprites/maps/ff8_world.px":
+                entry["slug"] = "world_map"
+            else:
+                entry["slug"] = parsed.slug
+            if "notes" not in entry:
+                comments = [comment.lstrip("# ") for comment in parsed.header_comments
+                            if "SPDX-License-Identifier" not in comment]
+                entry["notes"] = " ".join(comments) or "TTT auxiliary sprite"
             ready_aux += 1
         else:
-            src, dims = "original-ttt", default_dims
-            status = "planned"
-        aux_entries.append((slug, cat, rel_path, status, src, dims or default_dims, notes))
+            entry["status"] = "planned"
 
     card_entries = []
     ready_cards = 0
@@ -109,9 +147,11 @@ def main():
         cov = coverage.get(cid, {})
         ffrk_status = cov.get("ffrk_status", "")
         best_file = cov.get("best_file", "")
+        entry = dict(previous_cards.get(cid, {}))
 
         if disk_path.is_file():
-            src, dims = parse_px_meta(disk_path)
+            parsed, dims = parse_px_meta(disk_path)
+            src = parsed.source
             status = "ready"
             ready_cards += 1
         else:
@@ -121,7 +161,7 @@ def main():
             elif ffrk_status == "ps1_only":
                 src = "adapted-ff8-ps1"
             else:
-                src = "original-ttt"
+                src = entry.get("source", "original-ttt")
             dims = ["32x40", "16x20"]
 
         if src == "adapted-ffrk":
@@ -136,9 +176,11 @@ def main():
         elif ffrk_status == "ps1_only":
             ref_note = "FFRKAssets: ff8_original/FF8_PS1_Triple_Triad_Cards.png (ps1_only tile #{0})".format(cid)
         else:
-            ref_note = "Original TTT sprite"
+            ref_note = entry.get("notes", "TTT card sprite ({0})".format(src))
 
-        card_entries.append((cid, slug, name_en, level, category, rel_path, status, src, dims or ["32x40", "16x20"], ref_note))
+        entry.update(id=cid, slug=slug, name_en=name_en, level=level, category=category,
+                     path=rel_path, status=status, source=src, dimensions=dims, notes=ref_note)
+        card_entries.append(entry)
 
     lines = [
         "# SPDX-License-Identifier: GPL-3.0-only",
@@ -161,36 +203,13 @@ def main():
         "",
     ]
 
-    for slug, cat, rel_path, status, src, dims, notes in aux_entries:
-        dims_toml = ", ".join('"{0}"'.format(d) for d in dims)
-        lines.extend([
-            "[[auxiliary]]",
-            'slug = "{0}"'.format(toml_escape(slug)),
-            'category = "{0}"'.format(toml_escape(cat)),
-            'path = "{0}"'.format(toml_escape(rel_path)),
-            'status = "{0}"'.format(toml_escape(status)),
-            'source = "{0}"'.format(toml_escape(src)),
-            "dimensions = [{0}]".format(dims_toml),
-            'notes = "{0}"'.format(toml_escape(notes)),
-            "",
-        ])
+    for entry in aux_entries:
+        append_entry(lines, "auxiliary", entry, ("slug", "category", "path", "status", "source",
+                                                "dimensions", "source_reference", "conversion", "notes"))
 
-    for cid, slug, name_en, level, category, rel_path, status, src, dims, ref_note in card_entries:
-        dims_toml = ", ".join('"{0}"'.format(d) for d in dims)
-        lines.extend([
-            "[[cards]]",
-            "id = {0}".format(cid),
-            'slug = "{0}"'.format(toml_escape(slug)),
-            'name_en = "{0}"'.format(toml_escape(name_en)),
-            "level = {0}".format(level),
-            'category = "{0}"'.format(toml_escape(category)),
-            'path = "{0}"'.format(toml_escape(rel_path)),
-            'status = "{0}"'.format(toml_escape(status)),
-            'source = "{0}"'.format(toml_escape(src)),
-            "dimensions = [{0}]".format(dims_toml),
-            'notes = "{0}"'.format(toml_escape(ref_note)),
-            "",
-        ])
+    for entry in card_entries:
+        append_entry(lines, "cards", entry, ("id", "slug", "name_en", "level", "category", "path",
+                                            "status", "source", "dimensions", "notes"))
 
     manifest_path.write_text("\n".join(lines), encoding="utf-8")
     print(

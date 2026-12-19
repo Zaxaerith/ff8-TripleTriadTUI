@@ -9,7 +9,8 @@ use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
 
 use ttt_ai::belief::{
-    cvar_20_loss, effective_risk_lambda, risk_adjusted_value, sample_opponent_hand,
+    cvar_20_loss, effective_risk_lambda, opponent_card_weights, risk_adjusted_value,
+    sample_opponent_hand,
 };
 use ttt_ai::fast_board::FastCatalog;
 use ttt_ai::tti::{TtiAction, TtiSession};
@@ -117,10 +118,28 @@ fn closed_game_strict_information_isolation_and_legal_moves() {
     let v2 = m2.to_bot_view(Owner::Player);
     assert_eq!(v1, v2, "Closed BotView must be bitwise identical");
     assert!(!v1.is_perfect_information());
+    let fast = FastCatalog::from_catalog(catalog);
+    assert_eq!(
+        serde_json::to_vec(&v1).unwrap(),
+        serde_json::to_vec(&v2).unwrap()
+    );
+    assert_eq!(
+        opponent_card_weights(&v1, &fast),
+        opponent_card_weights(&v2, &fast)
+    );
+    let mut rng1 = Mulberry32::new(123);
+    let mut rng2 = Mulberry32::new(123);
+    for _ in 0..128 {
+        assert_eq!(
+            sample_opponent_hand(&v1, &fast, &mut rng1),
+            sample_opponent_hand(&v2, &fast, &mut rng2)
+        );
+    }
 
     let mut scfg = SearchConfig::for_difficulty(AiDifficulty::SeeD, 999);
     scfg.determinizations = 12;
-    scfg.movetime_ms = Some(150);
+    scfg.movetime_ms = None;
+    scfg.max_depth = Some(2);
 
     let r1 = choose_move(&v1, catalog, &scfg);
     let r2 = choose_move(&v2, catalog, &scfg);
@@ -203,6 +222,8 @@ fn tti_v1_session_full_protocol_and_anti_cheat_rejection() {
     assert_eq!(lines.last().map(String::as_str), Some("ttiok"));
 
     // 2. Options & ready
+    let (out, _) = sess.handle_line("setoption name Threads value 4");
+    assert!(out.is_empty());
     let (out, _) = sess.handle_line("setoption name MultiPV value 2");
     assert!(out.is_empty());
     let (out, _) = sess.handle_line("setoption name Determinizations value 12");

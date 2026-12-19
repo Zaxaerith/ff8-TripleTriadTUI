@@ -59,14 +59,32 @@ impl App {
                     self.modal = ActiveModal::RuleMixPrompt {
                         npc_id,
                         region,
-                        cursor: step_prev(cursor, 3),
+                        cursor: step_prev(
+                            cursor,
+                            if self.career.exchange.rule_survey_tickets > 0
+                                && self.rule_survey.is_none()
+                            {
+                                4
+                            } else {
+                                3
+                            },
+                        ),
                     };
                 }
                 InputAction::MoveRight => {
                     self.modal = ActiveModal::RuleMixPrompt {
                         npc_id,
                         region,
-                        cursor: step_next(cursor, 3),
+                        cursor: step_next(
+                            cursor,
+                            if self.career.exchange.rule_survey_tickets > 0
+                                && self.rule_survey.is_none()
+                            {
+                                4
+                            } else {
+                                3
+                            },
+                        ),
                     };
                 }
                 InputAction::Confirm => self.activate_rule_mix_choice(npc_id, region, cursor),
@@ -129,7 +147,14 @@ impl App {
                 self.trade_state = None;
                 self.hotseat_curtain = None;
                 self.locked_hand_slot = None;
-                if self.match_context != ActiveMatchContext::QuickMatch {
+                self.clear_chronicle_pending();
+                if matches!(self.match_context, ActiveMatchContext::Tournament { .. }) {
+                    self.leave_tournament_match();
+                } else if self.match_context == ActiveMatchContext::WorkshopPlaytest {
+                    self.leave_workshop_playtest();
+                } else if matches!(self.match_context, ActiveMatchContext::Draft { .. }) {
+                    self.leave_draft_match();
+                } else if self.match_context != ActiveMatchContext::QuickMatch {
                     self.open_career_world();
                 } else {
                     self.screen = ScreenMode::Hub;

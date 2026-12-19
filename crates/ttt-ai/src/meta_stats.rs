@@ -382,6 +382,7 @@ fn sim_search_config() -> SearchConfig {
         determinizations: 8,
         risk_aversion: 0,
         hash_mb: 8,
+        threads: 1,
         exact_solve: false,
     }
 }

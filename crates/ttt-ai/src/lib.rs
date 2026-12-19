@@ -7,6 +7,7 @@
 
 pub mod arena;
 pub mod belief;
+pub mod coach;
 pub mod eval;
 pub mod fast_board;
 pub mod meta_stats;
@@ -17,6 +18,10 @@ pub mod tti;
 pub use arena::{
     ArenaConfig, ArenaError, ArenaParticipant, ArenaReport, elo_confidence_interval,
     estimate_elo_diff, run_arena, split_command_line,
+};
+pub use coach::{
+    CoachConfig, CoachPlyAnalysis, CoachSideSummary, CoachSkippedPly, MoveGrade, PuzzleVerdict,
+    PuzzleVerificationReport, ReplayCoachReport, analyze_replay, verify_puzzle,
 };
 pub use meta_stats::{
     CardSimStat, CardStaticProfile, LevelRanking, LevelTopCard, MetaRulePreset, MetaStatsConfig,
@@ -29,7 +34,7 @@ use std::sync::{Arc, OnceLock};
 use std::time::Instant;
 
 use serde::{Deserialize, Serialize};
-use ttt_core::{BotView, CardCatalog, MoveAction, Mulberry32, RuleProfile};
+use ttt_core::{BotView, CardCatalog, MoveAction, Mulberry32, Owner, RuleProfile};
 
 use crate::belief::solve_closed_belief;
 use crate::eval::{eval_novice_1ply, score_to_card_diff, score_to_wdl_permille};
@@ -123,7 +128,13 @@ pub struct SearchConfig {
     pub determinizations: usize,
     pub risk_aversion: u8,
     pub hash_mb: usize,
+    #[serde(default = "default_threads")]
+    pub threads: usize,
     pub exact_solve: bool,
+}
+
+const fn default_threads() -> usize {
+    1
 }
 
 impl SearchConfig {
@@ -140,6 +151,7 @@ impl SearchConfig {
                 determinizations: 4,
                 risk_aversion: 0,
                 hash_mb: 4,
+                threads: 1,
                 exact_solve: false,
             },
             AiDifficulty::Tactician => Self {
@@ -153,6 +165,7 @@ impl SearchConfig {
                 determinizations: 8,
                 risk_aversion: 10,
                 hash_mb: 8,
+                threads: 1,
                 exact_solve: false,
             },
             AiDifficulty::SeeD => Self {
@@ -166,6 +179,7 @@ impl SearchConfig {
                 determinizations: 16,
                 risk_aversion: 20,
                 hash_mb: 16,
+                threads: 1,
                 exact_solve: false,
             },
             AiDifficulty::CcMaster => Self {
@@ -179,6 +193,7 @@ impl SearchConfig {
                 determinizations: 48,
                 risk_aversion: 30,
                 hash_mb: 32,
+                threads: 1,
                 exact_solve: false,
             },
             AiDifficulty::Grandmaster => Self {
@@ -192,6 +207,7 @@ impl SearchConfig {
                 determinizations: 96,
                 risk_aversion: 35,
                 hash_mb: 32,
+                threads: 1,
                 exact_solve: true,
             },
         }
@@ -439,4 +455,83 @@ pub fn analyze_multipv(
     with_tls_tt(target_mb, |tt| {
         search_with_tt(view, catalog, config, tt, None, false).result
     })
+}
+
+/// Lightweight practice-overlay evaluation from the blue player's perspective.
+#[derive(Debug, Clone, PartialEq)]
+pub struct PositionEvalSummary {
+    /// Expected net card differential, positive when blue is ahead.
+    pub player_score_diff: f32,
+    /// Blue's win, draw and loss probabilities, summing to 1000.
+    pub player_wdl_permille: [u16; 3],
+    /// Recommended move for the current acting side.
+    pub best_move: Option<MoveAction>,
+    pub depth: u8,
+    pub exact: bool,
+    pub elapsed_ms: u64,
+}
+
+/// Evaluate a position using the current acting side's observable view.
+/// The score and WDL are always returned from Owner::Player's perspective.
+pub fn quick_position_eval(
+    view: &BotView,
+    catalog: &CardCatalog,
+    movetime_ms: u64,
+    threads: usize,
+    seed: u32,
+) -> PositionEvalSummary {
+    if view.legal_moves().is_empty() {
+        let diff = i32::from(view.score_player()) - i32::from(view.score_opponent());
+        return PositionEvalSummary {
+            player_score_diff: diff as f32,
+            player_wdl_permille: score_to_wdl_permille(
+                diff * eval::CARD_SCORE,
+                GoalMode::MaxDiff,
+                true,
+            ),
+            best_move: None,
+            depth: 0,
+            exact: true,
+            elapsed_ms: 0,
+        };
+    }
+
+    let start = Instant::now();
+    let remaining = 9 - view.ply;
+    let perfect_information = view.is_perfect_information();
+    let mut config = SearchConfig::for_difficulty(AiDifficulty::SeeD, seed);
+    config.goal = GoalMode::MaxDiff;
+    config.movetime_ms = Some(movetime_ms);
+    config.threads = threads.clamp(1, 16);
+    config.hash_mb = 1;
+    config.risk_aversion = 0;
+    config.exact_solve = perfect_information && remaining <= 6;
+    if !perfect_information {
+        // Bound each PIMC world in the branching-heavy opening and increase
+        // the sample count once the remaining tree is small.
+        config.max_depth = Some(if remaining >= 6 { 2 } else { remaining.min(3) });
+        config.determinizations = if remaining >= 6 { 4 } else { 8 };
+    }
+
+    let mut tt = TranspositionTable::new_mb(config.hash_mb);
+    let result = search_with_tt(view, catalog, &config, &mut tt, None, false).result;
+    let line = result
+        .lines
+        .first()
+        .expect("legal position has a search result");
+    let mut diff = line.score_diff;
+    let mut wdl = line.wdl_permille;
+    if view.turn == Owner::Opponent {
+        diff = 0.0 - diff;
+        wdl.swap(0, 2);
+    }
+
+    PositionEvalSummary {
+        player_score_diff: diff,
+        player_wdl_permille: wdl,
+        best_move: Some(line.best_move),
+        depth: line.depth,
+        exact: line.exact || remaining == 1,
+        elapsed_ms: start.elapsed().as_millis() as u64,
+    }
 }

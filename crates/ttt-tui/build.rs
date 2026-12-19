@@ -4,6 +4,8 @@
 //! Embeds any `.px` files found under `../../assets/sprites/` into `$OUT_DIR/embedded_px3.rs`
 //! so a standalone `ttt` binary ships with built-in art while runtime `--assets-dir`,
 //! `TTT_ASSETS_DIR`, `assets_override/`, and `assets/sprites/` still override and hot-reload.
+//! The recursive scan includes UI cosmetics, portraits/ and fallback/ assets.
+//! Only present files enter the generated include list, including after adapted art is stripped.
 //! If `assets/sprites/` is absent or stripped (e.g. DMCA fallback drill), cleanly emits an empty slice.
 
 use std::env;

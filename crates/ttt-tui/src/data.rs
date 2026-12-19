@@ -350,61 +350,87 @@ pub const ALL_TRADE_RULES: [TradeRule; 5] = [
     TradeRule::All,
 ];
 
-pub const fn rule_flag_label(flag: u8, locale: Locale) -> &'static str {
-    match flag {
-        RuleFlags::OPEN => pick4(locale, "明牌 Open", "明牌 Open", "Open", "オープン"),
-        RuleFlags::SAME => pick4(locale, "同数 Same", "同數 Same", "Same", "セイム"),
-        RuleFlags::PLUS => pick4(locale, "加算 Plus", "加算 Plus", "Plus", "プラス"),
-        RuleFlags::SAME_WALL => pick4(
-            locale,
-            "同壁 Same Wall",
-            "同壁 Same Wall",
-            "Same Wall",
-            "セイムウォール",
-        ),
-        RuleFlags::ELEMENTAL => pick4(
-            locale,
-            "元素 Elemental",
-            "元素 Elemental",
-            "Elemental",
-            "エレメンタル",
-        ),
-        RuleFlags::RANDOM => pick4(
-            locale,
-            "随机 Random",
-            "隨機 Random",
-            "Random",
-            "ランダムハンド",
-        ),
-        RuleFlags::SUDDEN_DEATH => pick4(
-            locale,
-            "突然死亡 Sudden Death",
-            "突然死亡 Sudden Death",
-            "Sudden Death",
-            "サドンデス",
-        ),
-        _ => "",
+/// Each portrait has a canonical gallery label (the first real NPC alias).
+/// Squall is the player character and is listed in the card catalog, not the NPC table.
+pub const CORE_PORTRAITS: [(&str, &[&str]); 18] = [
+    (
+        "portrait_queen",
+        &["queen_of_cards", "lunar_queen_crash_site"],
+    ),
+    ("portrait_cc_jack", &["cc_jack", "ragnarok_cc_jack"]),
+    ("portrait_cc_joker", &["cc_joker", "ragnarok_cc_joker"]),
+    ("portrait_cc_club", &["cc_club", "ragnarok_cc_club"]),
+    (
+        "portrait_cc_diamond",
+        &["cc_diamond", "ragnarok_cc_diamond"],
+    ),
+    ("portrait_cc_spade", &["cc_spade", "ragnarok_cc_spade"]),
+    ("portrait_cc_heart", &["cc_heart", "ragnarok_cc_heart"]),
+    ("portrait_kadowaki", &["bg_dr_kadowaki"]),
+    ("portrait_cc_king", &["cc_king", "ragnarok_cc_king"]),
+    ("portrait_cid", &["bg_headmaster_cid", "centra_cid_kramer"]),
+    ("portrait_squall", &[]),
+    ("portrait_laguna", &["esthar_president_laguna"]),
+    ("portrait_caraway", &["deling_general_caraway"]),
+    ("portrait_edea", &["centra_edea"]),
+    ("portrait_ma_dincht", &["balamb_ma_dincht"]),
+    ("portrait_ellone", &["lunar_ellone"]),
+    ("portrait_odine", &["esthar_dr_odine"]),
+    ("portrait_dobe", &["fh_mayor_dobe"]),
+];
+
+pub fn portrait_slug(npc_id: &str) -> Option<&'static str> {
+    CORE_PORTRAITS
+        .iter()
+        .find(|(_, aliases)| aliases.contains(&npc_id))
+        .map(|(slug, _)| *slug)
+}
+
+pub const fn element_ui_key(element: ttt_core::Element) -> &'static str {
+    use ttt_core::Element;
+    match element {
+        Element::None => "element.none",
+        Element::Fire => "element.fire",
+        Element::Ice => "element.ice",
+        Element::Thunder => "element.thunder",
+        Element::Earth => "element.earth",
+        Element::Poison => "element.poison",
+        Element::Wind => "element.wind",
+        Element::Water => "element.water",
+        Element::Holy => "element.holy",
     }
 }
 
-pub const fn rule_flag_short(flag: u8, locale: Locale) -> &'static str {
-    match flag {
-        RuleFlags::OPEN => pick4(locale, "明牌", "明牌", "Open", "オープン"),
-        RuleFlags::SAME => pick4(locale, "同数", "同數", "Same", "セイム"),
-        RuleFlags::PLUS => pick4(locale, "加算", "加算", "Plus", "プラス"),
-        RuleFlags::SAME_WALL => pick4(locale, "同壁", "同壁", "Wall", "壁"),
-        RuleFlags::ELEMENTAL => pick4(locale, "元素", "元素", "Elem", "属性"),
-        RuleFlags::RANDOM => pick4(locale, "随机", "隨機", "Rand", "ランダム"),
-        RuleFlags::SUDDEN_DEATH => pick4(locale, "骤死", "驟死", "SD", "SD"),
-        _ => "",
+pub fn card_back_ui_key(id: &str) -> &'static str {
+    match id {
+        "default" | "card_back" => "exchange.default",
+        "card_back_seed" => "exchange.card_back_seed",
+        "card_back_griever" => "exchange.card_back_griever",
+        "card_back_ragnarok" => "exchange.card_back_ragnarok",
+        "card_back_chocobo" => "exchange.card_back_chocobo",
+        _ => "gallery.card_back",
     }
+}
+
+pub fn rule_flag_label(flag: u8, locale: Locale) -> &'static str {
+    let key = match flag {
+        RuleFlags::OPEN => "open",
+        RuleFlags::SAME => "same",
+        RuleFlags::PLUS => "plus",
+        RuleFlags::SAME_WALL => "same_wall",
+        RuleFlags::ELEMENTAL => "elemental",
+        RuleFlags::RANDOM => "random",
+        RuleFlags::SUDDEN_DEATH => "sudden_death",
+        _ => "",
+    };
+    I18nTable::canonical().rule_name(key, locale)
 }
 
 pub fn format_rules_summary(rules: RuleFlags, locale: Locale) -> String {
     let mut parts = Vec::new();
     for flag in ALL_RULE_FLAGS {
         if rules.has(flag) {
-            parts.push(rule_flag_short(flag, locale));
+            parts.push(rule_flag_label(flag, locale));
         }
     }
     if parts.is_empty() {
@@ -414,14 +440,12 @@ pub fn format_rules_summary(rules: RuleFlags, locale: Locale) -> String {
     }
 }
 
-pub const fn trade_rule_label(rule: TradeRule, locale: Locale) -> &'static str {
-    match rule {
-        TradeRule::None => pick4(locale, "无交易 None", "無交易 None", "None", "なし None"),
-        TradeRule::One => pick4(locale, "夺一 One", "奪一 One", "One", "ワン One"),
-        TradeRule::Diff => pick4(locale, "差额 Diff", "差額 Diff", "Diff", "ディフ Diff"),
-        TradeRule::Direct => pick4(locale, "直接 Direct", "直接 Direct", "Direct", "ダイレクト"),
-        TradeRule::All => pick4(locale, "全夺 All", "全奪 All", "All", "オール All"),
-    }
+pub fn trade_rule_label(rule: TradeRule, locale: Locale) -> &'static str {
+    let key = match rule {
+        TradeRule::Direct => "direct",
+        _ => rule.to_ttpos_str(),
+    };
+    I18nTable::canonical().rule_name(key, locale)
 }
 
 pub const fn profile_label(profile: RuleProfile, locale: Locale) -> &'static str {

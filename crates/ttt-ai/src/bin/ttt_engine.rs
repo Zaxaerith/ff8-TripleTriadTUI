@@ -3,7 +3,7 @@
 //!
 //! Modes:
 //! - No arguments or `tti`: TTI v1 line protocol over stdio (100% backward compatible).
-//! - `solve` / `analyze` / `legal` / `arena` / `meta-stats`: direct CLI research & endgame
+//! - `solve` / `analyze` / `legal` / `coach` / `arena` / `meta-stats`: direct CLI research & endgame
 //!   workbench commands with optional `--json` machine-readable output.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
@@ -18,11 +18,12 @@ use ttt_ai::arena::{ArenaConfig, ArenaParticipant, run_arena};
 use ttt_ai::meta_stats::{MetaRulePreset, MetaStatsConfig, run_meta_stats};
 use ttt_ai::tti::{TtiAction, TtiSession, format_move};
 use ttt_ai::{
-    AiDifficulty, ENGINE_NAME, ENGINE_VERSION, GoalMode, SearchConfig, analyze_multipv,
-    canonical_catalog,
+    AiDifficulty, CoachConfig, ENGINE_NAME, ENGINE_VERSION, GoalMode, SearchConfig,
+    analyze_multipv, analyze_replay, canonical_catalog,
 };
 use ttt_core::{
-    BotView, CardCatalog, CardId, MoveAction, Owner, RuleFlags, RuleProfile, TTPos, TradeRule,
+    BotView, CardCatalog, CardId, MoveAction, Owner, ReplayRecord, RuleFlags, RuleProfile, TTPos,
+    TradeRule,
 };
 
 const SCHEMA_VERSION: u32 = 1;
@@ -47,6 +48,7 @@ fn main() -> std::process::ExitCode {
         "solve" => finish(run_solve(&args[1..])),
         "analyze" => finish(run_analyze(&args[1..])),
         "legal" => finish(run_legal(&args[1..])),
+        "coach" => finish(run_coach(&args[1..])),
         "arena" => finish(run_arena_cli(&args[1..])),
         "meta-stats" | "meta_stats" | "metastats" => finish(run_meta_stats_cli(&args[1..])),
         other => {
@@ -793,6 +795,88 @@ fn run_legal(args: &[String]) -> Result<std::process::ExitCode, String> {
 }
 
 // ---------------------------------------------------------------------------
+// `coach`
+// ---------------------------------------------------------------------------
+
+fn run_coach(args: &[String]) -> Result<std::process::ExitCode, String> {
+    let parsed = parse_args(args, &["movetime"], &["json"])?;
+    if parsed.flags.contains("help") {
+        println!("USAGE: ttt-engine coach <replay.json> [--movetime MS] [--json]");
+        return Ok(std::process::ExitCode::SUCCESS);
+    }
+    if parsed.positionals.len() != 1 {
+        return Err("coach expects exactly one replay.json path".into());
+    }
+    let mut config = CoachConfig::default();
+    if let Some(ms) = value_u64(&parsed, "movetime")? {
+        if ms == 0 {
+            return Err("--movetime must be at least 1 ms".into());
+        }
+        config.movetime_ms = ms;
+    }
+    let json = std::fs::read_to_string(&parsed.positionals[0])
+        .map_err(|err| format!("cannot read replay: {err}"))?;
+    let replay =
+        ReplayRecord::from_json_str(&json).map_err(|err| format!("invalid replay: {err}"))?;
+    let report = analyze_replay(&replay, canonical_catalog(), &config);
+    if parsed.flags.contains("json") {
+        println!("{}", to_json_pretty(&report)?);
+    } else {
+        println!(
+            "Replay Coach | {} evaluated, {} skipped",
+            report.plies.len(),
+            report.skipped_plies.len()
+        );
+        for ply in &report.plies {
+            let pv = ply
+                .best_pv
+                .iter()
+                .copied()
+                .map(format_move)
+                .collect::<Vec<_>>()
+                .join(" ");
+            println!(
+                "  {:>2}. round {} {} {} {} ({:+.2}) | best {} ({:+.2}) | loss {:.2} | PV {}",
+                ply.ply_index + 1,
+                ply.round_index + 1,
+                owner_label(ply.side),
+                format_move(ply.played_move),
+                ply.grade.symbol(),
+                ply.played_diff,
+                format_move(ply.best_move),
+                ply.best_diff,
+                ply.loss,
+                pv
+            );
+        }
+        for (side, summary) in [("Player", &report.player), ("Opponent", &report.opponent)] {
+            println!("  {side} accuracy: {:.1}%", summary.accuracy_pct);
+            for grade in ttt_ai::MoveGrade::ALL {
+                println!(
+                    "    {:<12} {}",
+                    grade.code(),
+                    summary.grade_counts[grade as usize]
+                );
+            }
+        }
+        if let Some(index) = report.turning_point_ply {
+            println!("  Turning point: ply {}", index + 1);
+        }
+        for warning in &report.warnings {
+            println!("  Warning: {warning}");
+        }
+        for skipped in &report.skipped_plies {
+            println!(
+                "  Skipped ply {}: {}",
+                skipped.ply_index + 1,
+                skipped.reason
+            );
+        }
+    }
+    Ok(std::process::ExitCode::SUCCESS)
+}
+
+// ---------------------------------------------------------------------------
 // `arena`
 // ---------------------------------------------------------------------------
 
@@ -1137,6 +1221,8 @@ USAGE:
                                    Fair BotView Top-K Multi-PV analysis (Open and Closed positions)
   ttt-engine legal \"<TTPos>\" [--json]
                                    Enumerate every legal move for the side to move
+  ttt-engine coach <replay.json> [--movetime MS] [--json]
+                                   Replay Coach analysis for both sides of every recorded round
   ttt-engine arena --a <SPEC> --b <SPEC> [--games N] [--seed S] [--rules HEX] [--profile ps1|mod]
                    [--trade none|one|diff|dir|all] [--no-mirror] [--level MIN-MAX]
                    [--a-movetime MS] [--b-movetime MS] [--json]

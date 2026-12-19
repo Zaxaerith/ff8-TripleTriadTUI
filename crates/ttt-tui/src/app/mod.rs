@@ -11,13 +11,32 @@
 //! - `app/mouse.rs`: Unified mouse click/hover/wheel hit-testing (`UiHitMap`, Contract 5 zero fake buttons).
 
 mod career;
+mod chronicle;
+mod exchange;
+mod expedition;
 mod modals;
 mod modes;
 mod mouse;
+mod practice;
 mod puzzles;
 mod replays;
 mod tabletop;
+mod tournament;
 mod tutorial;
+mod workshop;
+
+#[cfg(test)]
+#[path = "../../tests/ui/w10_regressions.rs"]
+mod w10_regressions;
+#[cfg(test)]
+#[path = "../../tests/ui/w7_regressions.rs"]
+mod w7_regressions;
+#[cfg(test)]
+#[path = "../../tests/ui/w8_regressions.rs"]
+mod w8_regressions;
+#[cfg(test)]
+#[path = "../../tests/ui/w9_regressions.rs"]
+mod w9_regressions;
 
 pub use career::{ActiveMatchContext, CareerFilter, CareerReportView};
 use puzzles::PuzzleUiState;
@@ -60,6 +79,11 @@ pub enum ScreenMode {
     CareerWorld,
     CareerBinder,
     CareerDossier,
+    Draft,
+    Tournament,
+    Chronicle,
+    Exchange,
+    Workshop,
     Tutorial,
     Puzzles,
     Replays,
@@ -237,6 +261,7 @@ pub struct UiHitMap {
     pub button_rects: Vec<HitRect>,
     pub region_rows: Vec<HitRect>,
     pub world_map_pins: [HitRect; 8],
+    pub world_map_labels: [HitRect; 8],
     pub deck_slot_rects: Vec<HitRect>,
     pub board_cells: [HitRect; 9],
     pub player_hand_rects: Vec<HitRect>,
@@ -261,6 +286,8 @@ pub struct App {
     pub graphics_mode: GraphicsMode,
     pub default_profile: RuleProfile,
     pub controls: ControlConfig,
+    pub ai_threads: crate::storage::AiThreads,
+    pub original_art_only: bool,
     pub active_device: ActiveInputDevice,
     pub detected_gamepad_style: GamepadPromptStyle,
     pub connected_gamepad_name: Option<String>,
@@ -282,6 +309,14 @@ pub struct App {
     pub career_filter: CareerFilter,
     pub binder: BinderState,
     pub dossier_tab: usize,
+    pub draft: expedition::DraftUi,
+    tournament: tournament::TournamentUi,
+    chronicle_ui: chronicle::ChronicleUi,
+    chronicle: ttt_core::CardChronicle,
+    practice: practice::PracticeUi,
+    pub exchange: exchange::ExchangeUi,
+    pub workshop: workshop::WorkshopUi,
+    pub rule_survey: Option<ttt_core::RuleSurvey>,
 
     // Wave 4 flagship modes: Tutorial (5 lessons), Puzzles (32), Replays (Multi-PV)
     pub tutorial_progress: TutorialProgress,
@@ -363,7 +398,7 @@ impl App {
         external_engine_cmd: Option<String>,
     ) -> Self {
         let data = GameData::load_embedded();
-        let sprites = SpriteRegistry::load(assets_dir.clone());
+        let mut sprites = SpriteRegistry::load(assets_dir.clone());
 
         let loaded_settings = storage.load_settings();
         let loaded_career = storage.load_career(data.world);
@@ -374,12 +409,22 @@ impl App {
         let graphics_mode = loaded_settings.value.graphics_mode;
         let default_profile = loaded_settings.value.default_profile;
         let controls = loaded_settings.value.controls;
+        let ai_threads = loaded_settings.value.ai_threads;
+        let original_art_only = loaded_settings.value.original_art_only;
+        sprites.set_original_art_only(original_art_only);
+        let draft = expedition::DraftUi::new(loaded_settings.value.draft);
+        let tournament = tournament::TournamentUi::new(loaded_settings.value.tournament);
+        let mut chronicle = loaded_settings.value.chronicle;
+        chronicle.clear_pending_match();
+        let mut career = loaded_career.value;
+        career.chronicle.clear_pending_match();
         let tutorial_progress = loaded_settings.value.tutorial_progress;
         let puzzle_progress = loaded_settings.value.puzzle_progress;
 
         let mut gallery_stage =
             PreviewStageApp::new(assets_dir, data_dir.clone(), Some(locale), Some(theme_id));
         gallery_stage.graphics_mode = graphics_mode;
+        gallery_stage.set_original_art_only(original_art_only);
 
         let mut quick_cfg = QuickMatchConfig {
             profile: default_profile,
@@ -405,6 +450,8 @@ impl App {
             graphics_mode,
             default_profile,
             controls,
+            ai_threads,
+            original_art_only,
             active_device: ActiveInputDevice::KeyboardMouse,
             detected_gamepad_style: GamepadPromptStyle::Xbox,
             connected_gamepad_name: None,
@@ -416,13 +463,21 @@ impl App {
             data,
             sprites,
             gallery_stage,
-            career: loaded_career.value,
+            career,
             career_region_idx: 0,
             career_subloc_idx: 0,
             career_entry_cursor: 0,
             career_filter: CareerFilter::AllNpcs,
             binder: BinderState::default(),
             dossier_tab: 0,
+            draft,
+            tournament,
+            chronicle_ui: chronicle::ChronicleUi::default(),
+            chronicle,
+            practice: practice::PracticeUi::default(),
+            exchange: exchange::ExchangeUi::default(),
+            workshop: workshop::WorkshopUi::default(),
+            rule_survey: None,
             tutorial_progress,
             puzzle_progress,
             tutorial: TutorialUiState::default(),
@@ -486,6 +541,11 @@ impl App {
             controls: self.controls.clone(),
             tutorial_progress: self.tutorial_progress.clone(),
             puzzle_progress: self.puzzle_progress.clone(),
+            ai_threads: self.ai_threads,
+            draft: self.draft.save.clone(),
+            tournament: self.tournament.save.clone(),
+            chronicle: self.chronicle.clone(),
+            original_art_only: self.original_art_only,
         };
         let _ = self.storage.save_settings(&persisted);
     }
@@ -512,6 +572,9 @@ impl App {
 
     pub fn reset_career_now(&mut self) {
         self.career = CareerProfile::new("Squall", self.data.world);
+        self.gallery_stage
+            .set_card_back(ttt_core::DEFAULT_CARD_BACK_ID);
+        self.dossier_tab = 0;
         self.career_region_idx = 0;
         self.career_subloc_idx = 0;
         self.career_entry_cursor = 0;
@@ -550,6 +613,12 @@ impl App {
         self.toast_timer_ms = 3400;
     }
 
+    pub fn set_original_art_only(&mut self, original: bool) {
+        self.original_art_only = original;
+        self.sprites.set_original_art_only(original);
+        self.gallery_stage.set_original_art_only(original);
+    }
+
     pub fn tick(&mut self, dt: Duration) {
         self.anim_clock_ms = self.anim_clock_ms.wrapping_add(dt.as_millis() as u64);
         if self.toast_timer_ms > 0 {
@@ -567,8 +636,10 @@ impl App {
             ScreenMode::Tutorial => self.tick_tutorial(dt),
             ScreenMode::Puzzles => self.tick_puzzles(dt),
             ScreenMode::Replays => self.tick_replays(dt),
+            ScreenMode::Workshop => self.tick_workshop(),
             _ => {}
         }
+        self.tick_practice();
     }
 
     pub fn on_key(&mut self, key: KeyEvent) {
@@ -614,6 +685,20 @@ impl App {
             return;
         }
 
+        if matches!(
+            self.screen,
+            ScreenMode::Tabletop | ScreenMode::Tutorial | ScreenMode::Puzzles
+        ) {
+            let practice_action = match key.code {
+                KeyCode::Char('p' | 'P') => Some(InputAction::TogglePracticePreview),
+                KeyCode::Char('e' | 'E') => Some(InputAction::TogglePracticeEval),
+                _ => None,
+            };
+            if let Some(action) = practice_action {
+                self.dispatch_action(action);
+                return;
+            }
+        }
         if self.screen == ScreenMode::Tabletop && self.hotseat_curtain.is_some() {
             match key.code {
                 KeyCode::Enter | KeyCode::Char(' ') => self.dismiss_hotseat_curtain(),
@@ -625,6 +710,21 @@ impl App {
 
         // Screen-specific hotkeys before generic InputAction resolution
         match self.screen {
+            ScreenMode::Tournament => {
+                if self.handle_tournament_seed_key(key) {
+                    return;
+                }
+            }
+            ScreenMode::Draft => {
+                if self.handle_draft_seed_key(key) {
+                    return;
+                }
+            }
+            ScreenMode::Workshop => {
+                if self.handle_workshop_key(key) {
+                    return;
+                }
+            }
             ScreenMode::CareerWorld => match key.code {
                 KeyCode::Char('f') | KeyCode::Char('F') => {
                     self.cycle_career_filter();
@@ -647,6 +747,10 @@ impl App {
                 _ => {}
             },
             ScreenMode::CareerBinder => match key.code {
+                KeyCode::Char('c' | 'C') => {
+                    self.dispatch_action(InputAction::OpenChronicle);
+                    return;
+                }
                 KeyCode::Char('f') | KeyCode::Char('F') => {
                     self.binder.filter = self.binder.filter.next();
                     self.binder.card_cursor = 0;
@@ -742,6 +846,10 @@ impl App {
                 },
             },
             ScreenMode::Tabletop => match key.code {
+                KeyCode::Char('d') | KeyCode::Char('D') if self.can_offer_agreed_draw() => {
+                    self.dispatch_action(InputAction::AgreeDraw);
+                    return;
+                }
                 KeyCode::Char('x') | KeyCode::Char('X') => {
                     self.toggle_multipv();
                     return;
@@ -802,6 +910,23 @@ impl App {
             }
             return;
         }
+        if btn == GamepadButtonToken::RightBumper && self.can_offer_agreed_draw() {
+            self.dispatch_action(InputAction::AgreeDraw);
+            return;
+        }
+        if matches!(self.modal, ActiveModal::None)
+            && (self.screen == ScreenMode::Tabletop || self.practice_allowed())
+        {
+            let action = match btn {
+                GamepadButtonToken::LeftBumper => Some(InputAction::TogglePracticePreview),
+                GamepadButtonToken::RightBumper => Some(InputAction::TogglePracticeEval),
+                _ => None,
+            };
+            if let Some(action) = action {
+                self.dispatch_action(action);
+                return;
+            }
+        }
         if let Some(action) = self.controls.resolve_gamepad_button(btn) {
             if !matches!(self.modal, ActiveModal::None) {
                 self.handle_modal_action(action);
@@ -833,6 +958,10 @@ impl App {
 
     pub fn dispatch_action(&mut self, action: InputAction) {
         match action {
+            InputAction::TogglePracticePreview | InputAction::TogglePracticeEval => {
+                self.toggle_practice(action);
+                return;
+            }
             InputAction::HotReloadAssets => {
                 self.hot_reload_assets();
                 return;
@@ -883,6 +1012,11 @@ impl App {
             ScreenMode::CareerWorld => self.handle_career_world_action(action),
             ScreenMode::CareerBinder => self.handle_binder_action(action),
             ScreenMode::CareerDossier => self.handle_dossier_action(action),
+            ScreenMode::Draft => self.handle_draft_action(action),
+            ScreenMode::Tournament => self.handle_tournament_action(action),
+            ScreenMode::Chronicle => self.handle_chronicle_action(action),
+            ScreenMode::Exchange => self.handle_exchange_action(action),
+            ScreenMode::Workshop => self.handle_workshop_action(action),
             ScreenMode::Tutorial => self.handle_tutorial_action(action),
             ScreenMode::Puzzles => self.handle_puzzles_action(action),
             ScreenMode::Replays => self.handle_replays_action(action),
@@ -897,7 +1031,7 @@ impl App {
 
     pub fn hot_reload_assets(&mut self) {
         let sum = self.sprites.reload();
-        self.gallery_stage.sprites.reload();
+        self.gallery_stage.reload_assets();
         self.push_toast(format!(
             "{} {} · disk {} / ovr {} / err {}",
             tr4(
@@ -915,6 +1049,8 @@ impl App {
     }
 
     pub fn open_gallery(&mut self) {
+        self.gallery_stage
+            .set_card_back(&self.career.exchange.equipped_card_back);
         self.gallery_stage.locale = self.locale;
         self.gallery_stage.theme_id = self.theme_id;
         self.gallery_stage.graphics_mode = self.graphics_mode;
@@ -984,6 +1120,11 @@ impl App {
             ScreenMode::CareerWorld => self.render_career_world(frame, area, &theme),
             ScreenMode::CareerBinder => self.render_career_binder(frame, area, &theme),
             ScreenMode::CareerDossier => self.render_career_dossier(frame, area, &theme),
+            ScreenMode::Draft => self.render_draft(frame, area, &theme),
+            ScreenMode::Tournament => self.render_tournament(frame, area, &theme),
+            ScreenMode::Chronicle => self.render_chronicle(frame, area, &theme),
+            ScreenMode::Exchange => self.render_exchange(frame, area, &theme),
+            ScreenMode::Workshop => self.render_workshop(frame, area, &theme),
             ScreenMode::Tutorial => self.render_tutorial(frame, area, &theme),
             ScreenMode::Puzzles => self.render_puzzles(frame, area, &theme),
             ScreenMode::Replays => self.render_replays(frame, area, &theme),

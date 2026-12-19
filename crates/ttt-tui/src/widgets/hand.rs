@@ -6,7 +6,10 @@
 //! Local 2P privacy curtains.
 
 use crate::data::GameData;
-use crate::renderer::halfblock::{element_badge, format_rank};
+use crate::renderer::halfblock::{
+    CardBackdrop, GraphicsMode, element_badge, format_rank, render_grid_with_backdrop,
+};
+use crate::renderer::px3::PixelGrid;
 use crate::theme::ThemePalette;
 use crate::widgets::{button_bar::HitRect, render_ff8_panel, tr4, truncate_ellipsis};
 use ratatui::{
@@ -23,6 +26,8 @@ pub struct HandRenderParams<'a> {
     pub theme: &'a ThemePalette,
     pub locale: Locale,
     pub show_faces: bool,
+    pub card_back: Option<&'a PixelGrid>,
+    pub graphics_mode: GraphicsMode,
     pub is_active_turn: bool,
     pub interactive_cursor: Option<usize>,
     pub locked_slot: Option<usize>,
@@ -123,9 +128,43 @@ pub fn render_hand_panel(
 
         if !face_visible {
             let hidden_txt = format!(
-                "{ptr} [?] {}",
+                "{ptr}{} [?] {}",
+                if params.graphics_mode == GraphicsMode::Halfblock && params.card_back.is_none() {
+                    "⚠"
+                } else {
+                    ""
+                },
                 tr4(params.locale, "暗牌", "暗牌", "Hidden", "伏せカード")
             );
+            if params.graphics_mode == GraphicsMode::Halfblock
+                && params.card_back.is_some()
+                && slot_rect.height >= 3
+            {
+                let art = Rect::new(
+                    slot_rect.x,
+                    slot_rect.y,
+                    (slot_rect.height * 3).min(slot_rect.width / 2),
+                    slot_rect.height,
+                );
+                render_grid_with_backdrop(
+                    buf,
+                    art,
+                    params.card_back,
+                    CardBackdrop::Solid(bg),
+                    theme,
+                    params.graphics_mode,
+                    true,
+                    "",
+                );
+                let tx = art.right();
+                buf.set_string(
+                    tx,
+                    slot_rect.y + slot_rect.height / 2,
+                    truncate_ellipsis(&hidden_txt, slot_rect.right().saturating_sub(tx) as usize),
+                    Style::default().fg(theme.text).bg(bg),
+                );
+                continue;
+            }
             let st = Style::default().fg(theme.text_dim).bg(bg);
             buf.set_string(
                 slot_rect.x,

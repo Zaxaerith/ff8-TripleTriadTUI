@@ -5,11 +5,13 @@
 //! crispest HD resolution section (`160×90` on wide screens, `96×54` on medium screens, falling
 //! back to `detail()` largest available section), or gracefully degrading to a crisp stylized
 //! Unicode world chart on `TextOnly` / compact terminals. Plots all 8 `RegionId` coordinates
-//! aligned with the frozen Wave 4 coordinate contract, live selection highlight, carried-rule
+//! aligned with the Wave 7 map conversion, live selection highlight, carried-rule
 //! marker, and the **Queen of Cards crown (`♛`)**.
 
 use crate::data::GameData;
-use crate::renderer::halfblock::{CardBackdrop, GraphicsMode, render_grid_with_backdrop};
+use crate::renderer::halfblock::{
+    CardBackdrop, GraphicsMode, compute_scaled_pixel_dims, render_grid_with_backdrop,
+};
 use crate::renderer::px3::{PixelGrid, PxSprite};
 use crate::renderer::sprite_loader::SpriteRegistry;
 use crate::theme::ThemePalette;
@@ -23,17 +25,17 @@ use ttt_core::{CareerProfile, Locale, RegionId};
 use unicode_width::UnicodeWidthStr;
 
 /// Normalized `(x, y)` coordinates in `[0.0, 1.0]` for the 8 FFVIII regions on the world map.
-/// Frozen cross-track contract shared with `W4-D1` (`assets/sprites/maps/ff8_world.px`).
+/// W7-D1 pixel anchors in the 160×90 master, normalized by its last pixel indices.
 pub const fn region_map_coords(region: RegionId) -> (f32, f32) {
     match region {
-        RegionId::Dollet => (0.24, 0.26),
-        RegionId::Galbadia => (0.18, 0.52),
-        RegionId::Balamb => (0.41, 0.44),
-        RegionId::Trabia => (0.60, 0.19),
-        RegionId::Fh => (0.56, 0.54),
-        RegionId::Centra => (0.48, 0.80),
-        RegionId::Esthar => (0.79, 0.52),
-        RegionId::Lunar => (0.87, 0.16),
+        RegionId::Dollet => (66.0 / 159.0, 26.0 / 89.0),
+        RegionId::Galbadia => (53.0 / 159.0, 40.0 / 89.0),
+        RegionId::Balamb => (86.0 / 159.0, 32.0 / 89.0),
+        RegionId::Trabia => (93.0 / 159.0, 16.0 / 89.0),
+        RegionId::Fh => (88.0 / 159.0, 44.0 / 89.0),
+        RegionId::Centra => (82.0 / 159.0, 70.0 / 89.0),
+        RegionId::Esthar => (118.0 / 159.0, 42.0 / 89.0),
+        RegionId::Lunar => (145.0 / 159.0, 8.0 / 89.0),
     }
 }
 
@@ -71,8 +73,9 @@ pub fn render_world_map(
     theme: &ThemePalette,
     locale: Locale,
     graphics_mode: GraphicsMode,
-) -> [HitRect; 8] {
+) -> ([HitRect; 8], [HitRect; 8]) {
     let mut pins = [Rect::default(); 8];
+    let mut labels = [Rect::default(); 8];
     let title = tr4(
         locale,
         "FFVIII 世界地图 · 8 大规则区 (♛ 女王位置)",
@@ -82,7 +85,7 @@ pub fn render_world_map(
     );
     let inner = render_ff8_panel(buf, area, Some(title), true, theme);
     if inner.width < 16 || inner.height < 6 {
-        return pins;
+        return (pins, labels);
     }
 
     // Reserve 1 bottom legend row when there is room; on compact viewports (80×24) the
@@ -97,14 +100,23 @@ pub fn render_world_map(
     let legend_y = inner.y + map_h;
 
     let map_sprite = sprites
-        .get_by_slug("ff8_world")
+        .world_map()
         .and_then(|s| select_world_map_section(&s.sprite, map_rect.width, map_rect.height));
 
-    if graphics_mode == GraphicsMode::Halfblock
-        && map_sprite.is_some()
+    let mut canvas = map_rect;
+    if let Some(grid) = map_sprite
+        && graphics_mode == GraphicsMode::Halfblock
         && map_rect.width >= 24
         && map_rect.height >= 10
     {
+        let (w, h) = compute_scaled_pixel_dims(grid.width, grid.height, map_rect);
+        let (w, h) = (w as u16, h.div_ceil(2) as u16);
+        canvas = Rect::new(
+            map_rect.x + (map_rect.width - w) / 2,
+            map_rect.y + (map_rect.height - h) / 2,
+            w,
+            h,
+        );
         render_grid_with_backdrop(
             buf,
             map_rect,
@@ -126,16 +138,19 @@ pub fn render_world_map(
 
     for (idx, region) in RegionId::ALL.into_iter().enumerate() {
         let (nx, ny) = region_map_coords(region);
-        let px = map_rect.x + ((map_rect.width.saturating_sub(2) as f32) * nx).round() as u16;
-        let py = map_rect.y + ((map_rect.height.saturating_sub(1) as f32) * ny).round() as u16;
+        let px = canvas.x + (nx * f32::from(canvas.width - 1)).round() as u16;
+        let py = canvas.y + (ny * f32::from(canvas.height - 1)).round() as u16;
+        pins[idx] = Rect::new(px, py, 1, 1);
+    }
 
+    for (idx, region) in RegionId::ALL.into_iter().enumerate() {
+        let pin = pins[idx];
         let is_selected = region == selected_region;
         let is_queen = region == queen_loc;
         let is_carried = region == carried_loc;
         let will_mix = profile.world_rules.would_offer_rule_mix(region);
 
         let reg_name = data.region_name(region, locale);
-        let short_name = truncate_ellipsis(reg_name, 8);
         let prefix = if is_selected {
             "★"
         } else if is_carried {
@@ -150,13 +165,8 @@ pub fn render_world_map(
         } else {
             ""
         };
-        let tag = format!("{prefix}{short_name}{suffix}");
-        let tag_w = (tag.width() as u16).min(map_rect.width);
-        let draw_x = px.saturating_sub(tag_w / 2).clamp(
-            map_rect.x,
-            map_rect.x + map_rect.width.saturating_sub(tag_w),
-        );
-        let draw_y = py.clamp(map_rect.y, map_rect.y + map_rect.height.saturating_sub(1));
+        let tag = format!("{reg_name}{suffix}");
+        let tag_w = tag.width() as u16;
 
         let style = if is_selected {
             Style::default()
@@ -174,13 +184,33 @@ pub fn render_world_map(
             Style::default().fg(theme.text).bg(plate_bg)
         };
 
-        buf.set_string(draw_x, draw_y, &tag, style);
-        pins[idx] = Rect::new(draw_x, draw_y, tag_w.max(1), 1);
+        buf.set_string(pin.x, pin.y, prefix, style);
+        if tag_w <= map_rect.width {
+            let occupied = pins.iter().chain(labels.iter());
+            let best = (map_rect.y..map_rect.bottom())
+                .flat_map(|y| {
+                    (map_rect.x..=map_rect.right() - tag_w).map(move |x| Rect::new(x, y, tag_w, 1))
+                })
+                .filter(|rect| !occupied.clone().any(|other| rect.intersects(*other)))
+                .min_by_key(|rect| {
+                    let dx = if pin.x < rect.x {
+                        rect.x - pin.x
+                    } else {
+                        pin.x.saturating_sub(rect.right() - 1)
+                    };
+                    let dy = pin.y.abs_diff(rect.y);
+                    (dx + dy, dy, pin.x.abs_diff(rect.x + tag_w / 2))
+                });
+            if let Some(rect) = best {
+                buf.set_string(rect.x, rect.y, &tag, style);
+                labels[idx] = rect;
+            }
+        }
     }
 
     // Bottom legend line
     if !show_legend {
-        return pins;
+        return (pins, labels);
     }
     let legend = tr4(
         locale,
@@ -196,7 +226,7 @@ pub fn render_world_map(
         Style::default().fg(theme.text_muted).bg(theme.panel_bg_alt),
     );
 
-    pins
+    (pins, labels)
 }
 
 /// Crisp fallback Unicode maritime map when `ff8_world.px` is absent or in `TextOnly` mode.
@@ -216,11 +246,11 @@ fn render_unicode_world_backdrop(buf: &mut Buffer, area: Rect, theme: &ThemePale
 
     // Subtle landmass shading around the 4 continents + Balamb island
     let continents: [(f32, f32, f32, f32); 5] = [
-        (0.20, 0.44, 0.16, 0.24), // Galbadia / Dollet west continent
-        (0.40, 0.45, 0.08, 0.10), // Balamb island
-        (0.62, 0.20, 0.14, 0.12), // Trabia north
-        (0.49, 0.80, 0.15, 0.12), // Centra south
-        (0.78, 0.50, 0.16, 0.22), // Esthar east
+        (0.34, 0.38, 0.16, 0.24), // Galbadia / Dollet west continent
+        (0.55, 0.36, 0.06, 0.08), // Balamb island
+        (0.59, 0.19, 0.14, 0.12), // Trabia north
+        (0.52, 0.79, 0.15, 0.12), // Centra south
+        (0.75, 0.47, 0.16, 0.22), // Esthar east
     ];
     for (cx, cy, rx, ry) in continents {
         for y in area.y..(area.y + area.height) {
@@ -239,7 +269,7 @@ fn render_unicode_world_backdrop(buf: &mut Buffer, area: Rect, theme: &ThemePale
     }
 
     // Subtle orbital arc in upper-right for Lunar Gate
-    let lunar_x = area.x + (area.width * 76 / 100);
+    let lunar_x = area.x + (area.width * 91 / 100);
     let lunar_y = area.y + 1;
     if lunar_x < area.x + area.width && lunar_y < area.y + area.height {
         buf[(lunar_x, lunar_y)]
@@ -292,14 +322,35 @@ mod tests {
     }
 
     #[test]
-    fn region_map_coords_match_frozen_wave4_contract() {
-        assert_eq!(region_map_coords(RegionId::Dollet), (0.24, 0.26));
-        assert_eq!(region_map_coords(RegionId::Galbadia), (0.18, 0.52));
-        assert_eq!(region_map_coords(RegionId::Balamb), (0.41, 0.44));
-        assert_eq!(region_map_coords(RegionId::Trabia), (0.60, 0.19));
-        assert_eq!(region_map_coords(RegionId::Fh), (0.56, 0.54));
-        assert_eq!(region_map_coords(RegionId::Centra), (0.48, 0.80));
-        assert_eq!(region_map_coords(RegionId::Esthar), (0.79, 0.52));
-        assert_eq!(region_map_coords(RegionId::Lunar), (0.87, 0.16));
+    fn region_map_coords_match_wave7_master() {
+        assert_eq!(
+            region_map_coords(RegionId::Galbadia),
+            (53.0 / 159.0, 40.0 / 89.0)
+        );
+        assert_eq!(
+            region_map_coords(RegionId::Dollet),
+            (66.0 / 159.0, 26.0 / 89.0)
+        );
+        assert_eq!(
+            region_map_coords(RegionId::Balamb),
+            (86.0 / 159.0, 32.0 / 89.0)
+        );
+        assert_eq!(
+            region_map_coords(RegionId::Lunar),
+            (145.0 / 159.0, 8.0 / 89.0)
+        );
+        assert_eq!(
+            region_map_coords(RegionId::Trabia),
+            (93.0 / 159.0, 16.0 / 89.0)
+        );
+        assert_eq!(region_map_coords(RegionId::Fh), (88.0 / 159.0, 44.0 / 89.0));
+        assert_eq!(
+            region_map_coords(RegionId::Centra),
+            (82.0 / 159.0, 70.0 / 89.0)
+        );
+        assert_eq!(
+            region_map_coords(RegionId::Esthar),
+            (118.0 / 159.0, 42.0 / 89.0)
+        );
     }
 }

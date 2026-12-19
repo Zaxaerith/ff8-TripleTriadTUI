@@ -33,19 +33,19 @@ pub fn observable_used_rares(view: &BotView, cat: &FastCatalog) -> [bool; CARD_C
 
     for bc in view.board.iter().flatten() {
         let id = usize::from(bc.card_id);
-        if id < CARD_COUNT && cat.is_rare[id] {
+        if id < CARD_COUNT && (cat.is_rare[id] || id >= usize::from(ttt_core::FIRST_RARE_CARD_ID)) {
             used[id] = true;
         }
     }
     for &cid in &view.my_hand {
         let id = usize::from(cid);
-        if id < CARD_COUNT && cat.is_rare[id] {
+        if id < CARD_COUNT && (cat.is_rare[id] || id >= usize::from(ttt_core::FIRST_RARE_CARD_ID)) {
             used[id] = true;
         }
     }
     for cid in view.opp_known_cards.iter().flatten() {
         let id = usize::from(*cid);
-        if id < CARD_COUNT && cat.is_rare[id] {
+        if id < CARD_COUNT && (cat.is_rare[id] || id >= usize::from(ttt_core::FIRST_RARE_CARD_ID)) {
             used[id] = true;
         }
     }
@@ -53,205 +53,157 @@ pub fn observable_used_rares(view: &BotView, cat: &FastCatalog) -> [bool; CARD_C
     used
 }
 
-/// Infer a plausible average opponent card level (`1..=10`) strictly from observable `BotView` data.
-fn infer_opponent_level(view: &BotView, cat: &FastCatalog) -> i32 {
-    let opp_side = view.side.flip();
-    let mut sum = 0i32;
-    let mut count = 0i32;
-
-    for bc in view.board.iter().flatten() {
-        if bc.initial_owner == opp_side {
-            sum += i32::from(cat.level[usize::from(bc.card_id)]);
-            count += 1;
-        }
-    }
-    for cid in view.opp_known_cards.iter().flatten() {
-        sum += i32::from(cat.level[usize::from(*cid)]);
-        count += 1;
-    }
-
-    if count > 0 {
-        return (sum / count).clamp(1, 10);
-    }
-
-    // No opponent cards seen yet: center around our own hand's mean level.
-    if !view.my_hand.is_empty() {
-        let my_sum: i32 = view
-            .my_hand
+// Candidate prior times a smoothed likelihood from publicly revealed cards.
+// Three prior pseudo-observations keep a small sample from dominating the level estimate.
+pub fn opponent_card_weights(view: &BotView, cat: &FastCatalog) -> [u32; CARD_COUNT] {
+    let forbidden = observable_used_rares(view, cat);
+    let prior = view.opp_pool_prior.as_ref();
+    let prior_center = prior.filter(|p| !p.allowed_levels.is_empty()).map_or_else(
+        || {
+            if view.my_hand.is_empty() {
+                4.0
+            } else {
+                view.my_hand
+                    .iter()
+                    .map(|&id| f32::from(cat.level[usize::from(id)]))
+                    .sum::<f32>()
+                    / view.my_hand.len() as f32
+            }
+        },
+        |p| {
+            p.allowed_levels
+                .iter()
+                .map(|&level| f32::from(level))
+                .sum::<f32>()
+                / p.allowed_levels.len() as f32
+        },
+    );
+    // Original ownership identifies the player who placed a card in round zero.
+    // After Sudden Death it refers to pre-match ownership, so use the known hand instead.
+    let observed = view
+        .board
+        .iter()
+        .flatten()
+        .filter(|cell| view.sudden_death_round == 0 && cell.initial_owner == view.side.flip())
+        .map(|cell| cell.card_id)
+        .chain(view.opp_known_cards.iter().flatten().copied());
+    let mut count = 0.0;
+    let mut levels = 0.0;
+    let mut ranks = 0.0;
+    for id in observed {
+        count += 1.0;
+        levels += f32::from(cat.level[usize::from(id)]);
+        ranks += cat.ranks[usize::from(id)]
             .iter()
-            .map(|&cid| i32::from(cat.level[usize::from(cid)]))
-            .sum();
-        return (my_sum / view.my_hand.len() as i32).clamp(1, 10);
+            .map(|&rank| f32::from(rank))
+            .sum::<f32>();
     }
-
-    4
+    let observed_level = if count > 0.0 {
+        levels / count
+    } else {
+        prior_center
+    };
+    // Rank evidence is an additional gentle adjustment within each level.
+    let board_strength = (3.0 * (12.0 + 2.0 * prior_center) + ranks) / (3.0 + count);
+    let empty = f32::from(9u8.saturating_sub(view.ply)).max(1.0);
+    std::array::from_fn(|id| {
+        if forbidden[id] || cat.excluded_from_npc_tier[id] {
+            return 0;
+        }
+        let rare = cat.is_rare[id] || id >= usize::from(ttt_core::FIRST_RARE_CARD_ID);
+        let level = cat.level[id];
+        let base = if let Some(p) = prior {
+            if rare {
+                if !p.possible_rare_cards.contains(&(id as CardId)) {
+                    return 0;
+                }
+                24.0
+            } else if p.allowed_levels.contains(&level)
+                || (p.allowed_levels.is_empty() && level <= 7)
+            {
+                16.0
+            } else {
+                return 0;
+            }
+        } else {
+            let weight = (18.0 - (f32::from(level) - prior_center).abs() * 3.0).max(2.0);
+            if rare && prior_center < 7.0 {
+                weight / 4.0
+            } else {
+                weight
+            }
+        };
+        let level_likelihood = (1.0
+            + count / (count + 3.0) * (0.5 - (f32::from(level) - observed_level).abs() / 9.0))
+            .max(0.5);
+        let rank_sum = cat.ranks[id]
+            .iter()
+            .map(|&rank| f32::from(rank))
+            .sum::<f32>();
+        let strength_likelihood =
+            1.0 + count / (count + 3.0) * (0.2 - (rank_sum - board_strength).abs() / 80.0);
+        let matches = view
+            .board
+            .iter()
+            .zip(view.cell_elements)
+            .filter(|(cell, elem)| {
+                cell.is_none() && *elem != ttt_core::Element::None && *elem as u8 == cat.elem[id]
+            })
+            .count() as f32;
+        let element_likelihood = 1.0 + 0.1 * matches / empty;
+        (base * level_likelihood * strength_likelihood * element_likelihood * 16.0)
+            .round()
+            .max(1.0) as u32
+    })
 }
 
-/// Sample one legal opponent hand strictly from observable `&BotView` constraints:
-/// - Preserves every revealed card in `view.opp_known_cards` (e.g., Sudden Death carryover).
-/// - Strictly excludes Lv8–10 unique rare cards already present on the board, in `view.my_hand`,
-///   or already picked in this sampled hand.
-/// - Respects `view.opp_pool_prior` when present (allowed levels + candidate rares, excluding PuPu).
+/// Sample remaining opponent slots using only the observable prior and likelihood.
 pub fn sample_opponent_hand(
     view: &BotView,
     cat: &FastCatalog,
     rng: &mut Mulberry32,
 ) -> Vec<CardId> {
-    let opp_count = usize::from(view.opp_hand_count).min(5);
-    let mut hand: Vec<Option<CardId>> = Vec::with_capacity(opp_count);
-    for i in 0..opp_count {
-        let known = view.opp_known_cards.get(i).copied().flatten();
-        hand.push(known);
-    }
-
-    let unknown_indices: Vec<usize> = hand
-        .iter()
-        .enumerate()
-        .filter_map(|(idx, opt)| if opt.is_none() { Some(idx) } else { None })
-        .collect();
-
-    if unknown_indices.is_empty() {
-        return hand.into_iter().flatten().collect();
-    }
-
-    let mut forbidden_rare = observable_used_rares(view, cat);
-    let mut picked_in_hand = [false; CARD_COUNT];
-    for cid in hand.iter().flatten() {
-        picked_in_hand[usize::from(*cid)] = true;
-    }
-
-    let mut fill_cursor = 0usize;
-
-    if let Some(prior) = &view.opp_pool_prior {
-        // 1. Sample candidate rare cards with PS1-like decaying hit probability.
-        let mut threshold = 40u32;
-        let mut cand_rares: Vec<CardId> = prior
-            .possible_rare_cards
-            .iter()
-            .copied()
-            .filter(|&cid| {
-                let u = usize::from(cid);
-                u < CARD_COUNT && !forbidden_rare[u] && !picked_in_hand[u]
-            })
-            .collect();
-        rng.shuffle(&mut cand_rares);
-
-        for rare_id in cand_rares {
-            if fill_cursor >= unknown_indices.len() {
-                break;
-            }
-            if threshold > 0 && rng.gen_range_u32(100) < threshold {
-                let slot = unknown_indices[fill_cursor];
-                hand[slot] = Some(rare_id);
-                let u = usize::from(rare_id);
-                if cat.is_rare[u] {
-                    forbidden_rare[u] = true;
-                }
-                picked_in_hand[u] = true;
-                fill_cursor += 1;
-                threshold >>= 1;
-            }
-        }
-
-        // 2. Fill remaining unknown slots from allowed levels (excluding PuPu and forbidden rares).
-        let mut level_mask = 0u16;
-        for &lvl in &prior.allowed_levels {
-            if (1..=10).contains(&lvl) {
-                level_mask |= 1u16 << lvl;
-            }
-        }
-        if level_mask == 0 {
-            level_mask = 0b0000_0000_1111_1110; // Lv1..=7 fallback
-        }
-
-        let mut pool: Vec<CardId> = (0..CARD_COUNT as u8)
-            .filter(|&cid| {
-                let u = usize::from(cid);
-                let lvl = cat.level[u];
-                (level_mask & (1u16 << lvl)) != 0
-                    && !cat.excluded_from_npc_tier[u]
-                    && !forbidden_rare[u]
-                    && !picked_in_hand[u]
-            })
-            .collect();
-
-        // Fallback if unique pool is smaller than remaining unknown slots.
-        if pool.len() < unknown_indices.len() - fill_cursor {
-            pool = (0..CARD_COUNT as u8)
-                .filter(|&cid| {
-                    let u = usize::from(cid);
-                    !cat.excluded_from_npc_tier[u] && !forbidden_rare[u]
-                })
-                .collect();
-        }
-
-        while fill_cursor < unknown_indices.len() && !pool.is_empty() {
-            let pick = rng.gen_range_usize(pool.len());
-            let cid = pool.swap_remove(pick);
-            let slot = unknown_indices[fill_cursor];
-            hand[slot] = Some(cid);
-            let u = usize::from(cid);
-            if cat.is_rare[u] {
-                forbidden_rare[u] = true;
-            }
-            picked_in_hand[u] = true;
-            fill_cursor += 1;
-        }
-    } else {
-        // Generic belief prior without NPC table: smooth level kernel around inferred opponent level.
-        let center_lvl = infer_opponent_level(view, cat);
-        let mut weighted_pool: Vec<(CardId, u32)> = Vec::with_capacity(CARD_COUNT);
-        let mut total_weight = 0u32;
-
-        for cid in 0..CARD_COUNT as u8 {
-            let u = usize::from(cid);
-            if forbidden_rare[u] || cat.excluded_from_npc_tier[u] {
-                continue;
-            }
-            let lvl = i32::from(cat.level[u]);
-            let dist = (lvl - center_lvl).abs();
-            let mut w = (18 - dist * 3).max(1) as u32;
-            // Rare Lv8-10 cards are less frequent unless inferred level is high.
-            if cat.is_rare[u] && center_lvl < 7 {
-                w = (w / 4).max(1);
-            }
-            // Mildly prefer distinct cards inside a single opponent hand.
-            if picked_in_hand[u] {
-                w = (w / 3).max(1);
-            }
-            weighted_pool.push((cid, w));
-            total_weight += w;
-        }
-
-        while fill_cursor < unknown_indices.len() && total_weight > 0 {
-            let mut roll = rng.gen_range_u32(total_weight);
-            let mut chosen_idx = 0usize;
-            for (i, &(_, w)) in weighted_pool.iter().enumerate() {
-                if roll < w {
-                    chosen_idx = i;
-                    break;
-                }
-                roll -= w;
-            }
-
-            let (cid, w) = weighted_pool[chosen_idx];
-            let slot = unknown_indices[fill_cursor];
-            hand[slot] = Some(cid);
-            fill_cursor += 1;
-
-            let u = usize::from(cid);
-            if cat.is_rare[u] {
-                forbidden_rare[u] = true;
-                total_weight -= w;
-                weighted_pool.swap_remove(chosen_idx);
+    let mut weights = opponent_card_weights(view, cat);
+    let mut hand = Vec::with_capacity(usize::from(view.opp_hand_count));
+    for &known in &view.opp_known_cards {
+        if let Some(id) = known {
+            let index = usize::from(id);
+            weights[index] = if view.opp_pool_prior.is_some() {
+                0
             } else {
-                picked_in_hand[u] = true;
-            }
+                weights[index] / 3
+            };
         }
     }
-
-    // Final safety guarantee: never leave None (fill with lowest non-rare card if exhausted).
-    hand.into_iter().map(|opt| opt.unwrap_or(0)).collect()
+    for slot in 0..usize::from(view.opp_hand_count) {
+        if let Some(id) = view.opp_known_cards.get(slot).copied().flatten() {
+            hand.push(id);
+            continue;
+        }
+        let total: u32 = weights.iter().sum();
+        let mut roll = rng.gen_range_u32(total);
+        let index = weights
+            .iter()
+            .position(|&weight| {
+                if roll < weight {
+                    true
+                } else {
+                    roll -= weight;
+                    false
+                }
+            })
+            .expect("positive total weight must select a card");
+        hand.push(index as CardId);
+        if view.opp_pool_prior.is_some()
+            || cat.is_rare[index]
+            || index >= usize::from(ttt_core::FIRST_RARE_CARD_ID)
+        {
+            weights[index] = 0;
+        } else {
+            weights[index] = (weights[index] / 3).max(1);
+        }
+    }
+    hand
 }
 
 /// Compute effective risk-aversion weight `lambda_risk` in `[0.0, 1.0]` combining
@@ -487,6 +439,8 @@ pub fn solve_closed_belief(
     let lambda_risk = effective_risk_lambda(view, cat, config);
 
     let mut rng = Mulberry32::new(config.seed ^ 0x5EED_C105 ^ (u32::from(view.ply) << 16));
+    // Generate all world seeds before time-dependent work or thread scheduling.
+    let world_seeds: Vec<u64> = (0..target_worlds).map(|_| rng.next_u64()).collect();
     let mut total_nodes = 0u64;
 
     // Early game (ply <= 2): run SO-ISMCTS first to counter PIMC strategy fusion.
@@ -539,66 +493,87 @@ pub fn solve_closed_belief(
         .collect();
     let mut best_pv_score = vec![f32::NEG_INFINITY; root_count];
 
+    let worker_count = if target_worlds >= 4 {
+        config.threads.clamp(1, 16).min(target_worlds)
+    } else {
+        1
+    };
+    // The same per-world table capacity and isolated generation are used for every
+    // worker count. Cap private tables so Threads does not multiply a large Hash setting.
+    let table_capacity = tt.len().min(1 << 18);
+    let evaluate_worker = |worker_index: usize| {
+        let mut table = TranspositionTable::with_capacity_pow2(table_capacity);
+        let mut worlds = Vec::new();
+        let mut worker_nodes = 0u64;
+        // Strided assignment balances the worlds and prioritizes the earliest indices.
+        for index in (worker_index..target_worlds).step_by(worker_count) {
+            if index > 0
+                && (stop_flag
+                    .as_ref()
+                    .is_some_and(|flag| flag.load(Ordering::Relaxed))
+                    || deadline.is_some_and(|dl| Instant::now() >= dl)
+                    || config.max_nodes.is_some_and(|limit| worker_nodes >= limit))
+            {
+                break;
+            }
+            let seed = world_seeds[index];
+            let mut world_rng = Mulberry32::new((seed as u32) ^ ((seed >> 32) as u32));
+            let opp_hand = sample_opponent_hand(view, cat, &mut world_rng);
+            let world_state = FastState::from_bot_view_with_opp_hand(view, &opp_hand);
+            // World zero guarantees a full set of legal root evaluations even under a tiny budget.
+            let (evals, nodes, aborted) = evaluate_world_all_moves(
+                &world_state,
+                cat,
+                &mut table,
+                world_depth,
+                config.goal,
+                if index == 0 { None } else { deadline },
+                if index == 0 { None } else { stop_flag.clone() },
+            );
+            worker_nodes += nodes;
+            worlds.push((index, evals, nodes, aborted));
+            if aborted {
+                break;
+            }
+        }
+        (worlds, table.hashfull_permille())
+    };
+
+    let outputs = if worker_count == 1 {
+        vec![evaluate_worker(0)]
+    } else {
+        std::thread::scope(|scope| {
+            let handles: Vec<_> = (0..worker_count)
+                .map(|index| scope.spawn(move || evaluate_worker(index)))
+                .collect();
+            handles
+                .into_iter()
+                .map(|handle| handle.join().expect("PIMC worker panicked"))
+                .collect()
+        })
+    };
+    let mut hashfull_permille = 0;
+    let mut worlds = Vec::with_capacity(target_worlds);
+    for (worker_worlds, hashfull) in outputs {
+        hashfull_permille = hashfull_permille.max(hashfull);
+        worlds.extend(worker_worlds);
+    }
+    worlds.sort_unstable_by_key(|world| world.0);
+
+    // Commit only the contiguous prefix of complete worlds, in index order.
+    // This fixes float accumulation, CVaR tie order and PV selection across thread counts.
     let mut worlds_completed = 0usize;
-
-    for w_idx in 0..target_worlds {
-        // Always complete at least 1 world even under tight time budget.
-        if w_idx > 0 {
-            if let Some(flag) = &stop_flag
-                && flag.load(Ordering::Relaxed)
-            {
-                break;
-            }
-            if let Some(dl) = deadline
-                && Instant::now() >= dl
-            {
-                break;
-            }
-            if let Some(max_n) = config.max_nodes
-                && total_nodes >= max_n
-            {
-                break;
-            }
-        }
-
-        let opp_hand = sample_opponent_hand(view, cat, &mut rng);
-        let world_state = FastState::from_bot_view_with_opp_hand(view, &opp_hand);
-
-        let world_deadline = if w_idx == 0 { None } else { deadline };
-        let (evals, nodes, aborted) = evaluate_world_all_moves(
-            &world_state,
-            cat,
-            tt,
-            world_depth,
-            config.goal,
-            world_deadline,
-            stop_flag.clone(),
-        );
+    let mut prefix_nodes = total_nodes;
+    for (index, evals, nodes, aborted) in worlds {
         total_nodes += nodes;
-
-        if aborted || evals.len() != root_count {
-            if w_idx == 0 && !evals.is_empty() {
-                // Keep partial first world only if aborted on world 0 (shouldn't happen).
-                for (i, ev) in evals.into_iter().enumerate() {
-                    utilities[i].push(ev.utility);
-                    diff_sums[i] += ev.card_diff;
-                    if ev.outcome_sign > 0 {
-                        wins[i] += 1;
-                    } else if ev.outcome_sign < 0 {
-                        losses[i] += 1;
-                    } else {
-                        draws[i] += 1;
-                    }
-                    if ev.utility > best_pv_score[i] {
-                        best_pv_score[i] = ev.utility;
-                        best_pvs[i] = ev.pv;
-                    }
-                }
-                worlds_completed = 1;
-            }
-            break;
+        if index != worlds_completed
+            || aborted
+            || evals.len() != root_count
+            || (index > 0 && config.max_nodes.is_some_and(|limit| prefix_nodes >= limit))
+        {
+            continue;
         }
-
+        prefix_nodes += nodes;
         for (i, ev) in evals.into_iter().enumerate() {
             utilities[i].push(ev.utility);
             diff_sums[i] += ev.card_diff;
@@ -659,6 +634,6 @@ pub fn solve_closed_belief(
         nodes: total_nodes,
         elapsed_ms: start.elapsed().as_millis() as u64,
         worlds_sampled: worlds_completed,
-        hashfull_permille: tt.hashfull_permille(),
+        hashfull_permille,
     }
 }

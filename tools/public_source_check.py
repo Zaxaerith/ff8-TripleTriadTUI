@@ -15,9 +15,9 @@ Pure Python standard-library checker for Triple Triad TUI (TTT) — Python 3.5+ 
          in `assets/MANIFEST.toml` with `source = "adapted-ffrk"`.
   4. MANIFEST.toml integrity: validates 110 canonical cards (0..=109) + auxiliary assets
      and confirms 1:1 agreement between on-disk .px files and MANIFEST entries.
-  5. --check-dmca-strip: dry-run verification confirming every `adapted-ffrk` entry can
-     be cleanly stripped by MANIFEST filter without touching any `original-ttt` assets,
-     code, data, or i18n integrity.
+  5. --check-dmca-strip: dry-run verification confirming all adapted entries can
+     be stripped while retaining the complete original card backs, elements,
+     portraits and fallback assets.
 
 Exit code: 0 if all checks pass, 1 if any check fails.
 """
@@ -38,6 +38,20 @@ SPDX_TOKEN = "SPDX-License-Identifier: GPL-3.0-only"
 VALID_SOURCES = ("adapted-ffrk", "adapted-ff8-ps1", "original-ttt")
 ADAPTED_SOURCES = ("adapted-ffrk", "adapted-ff8-ps1")
 VALID_STATUSES = ("ready", "pilot", "planned")
+
+DMCA_REQUIRED_GROUPS = (
+    ("card_backs", "ui", ("card_back", "card_back_seed", "card_back_griever",
+                           "card_back_ragnarok", "card_back_chocobo")),
+    ("elements", "elements", ("earth", "fire", "water", "poison", "holy", "thunder", "wind", "ice")),
+    ("portraits", "portraits", ("portrait_queen", "portrait_cc_jack", "portrait_cc_joker",
+                                 "portrait_cc_club", "portrait_cc_diamond", "portrait_cc_spade",
+                                 "portrait_cc_heart", "portrait_kadowaki", "portrait_cc_king",
+                                 "portrait_cid", "portrait_squall", "portrait_laguna",
+                                 "portrait_caraway", "portrait_edea", "portrait_ma_dincht",
+                                 "portrait_ellone", "portrait_odine", "portrait_dobe")),
+    ("fallback", "fallback", ("fallback_monster", "fallback_boss", "fallback_gf",
+                               "fallback_character", "world_map_original")),
+)
 
 IGNORED_DIRS = {".git", "target", "__pycache__"}
 
@@ -484,7 +498,7 @@ def check_manifest_integrity(root):
 
 
 def check_dmca_strip_dry_run(root, files, manifest_data, manifest_by_path):
-    """Dry-run simulation of one-click DMCA strip of all `adapted-ffrk` entries."""
+    """Dry-run simulation of one-click DMCA strip of all adapted entries."""
     errors = []
 
     manifest_ffrk_paths = sorted(
@@ -527,25 +541,35 @@ def check_dmca_strip_dry_run(root, files, manifest_data, manifest_by_path):
                 "DMCA strip collision: '{0}' is original-ttt on disk but adapted-ffrk in MANIFEST.toml".format(p)
             )
 
-    # Ensure core UI & element icons are strictly original-ttt (never stripped by DMCA takedown)
+    # The optional adapted world map can be stripped. All other auxiliary artwork
+    # must remain original, including the separate geometric world map fallback.
     for aux_item in manifest_data.get("auxiliary", []):
-        if aux_item.get("source") != "original-ttt":
+        if aux_item.get("slug") != "world_map" and aux_item.get("source") != "original-ttt":
             errors.append(
                 "DMCA resilience: auxiliary asset '{0}' must be original-ttt (got '{1}')".format(
                     aux_item.get("slug"), aux_item.get("source")
                 )
             )
 
-    # Verify post-strip remaining materialized sprites are 100% original-ttt + GPL-clean
-    remaining_px = [p for p in materialized_orig if p not in set(manifest_ffrk_paths)]
-    if not remaining_px:
-        errors.append("DMCA strip dry-run left 0 original-ttt sprites (expected card_back + 8 elements + fallback)")
+    # Require each named asset on disk and in the retained original manifest set.
+    # Header license and source/manifest agreement are checked by the provenance gate.
+    remaining_px = set(materialized_orig) - set(manifest_ffrk_paths)
+    registered_remaining = remaining_px & set(manifest_orig_paths)
+    closure = []
+    for name, folder, slugs in DMCA_REQUIRED_GROUPS:
+        expected = {"assets/sprites/{0}/{1}.px".format(folder, slug) for slug in slugs}
+        missing = sorted(expected - registered_remaining)
+        if missing:
+            errors.append("DMCA fallback closure ({0}) missing retained original assets: {1}".format(
+                name, ", ".join(missing)))
+        closure.append("{0}={1}/{2}".format(name, len(expected & registered_remaining), len(expected)))
 
     summary = {
         "manifest_ffrk_total": len(manifest_ffrk_paths),
         "manifest_orig_total": len(manifest_orig_paths),
         "materialized_ffrk_to_strip": len(materialized_ffrk),
         "materialized_orig_preserved": len(remaining_px),
+        "closure": ", ".join(closure),
     }
     return summary, errors
 
@@ -586,11 +610,12 @@ def run_checks(root, check_dmca_strip=False):
         sections.append(
             (
                 "DMCA one-click strip dry-run (--check-dmca-strip)",
-                "strip_planned={0}, strip_on_disk={1}, preserved_original_on_disk={2}, total_original_manifest={3}".format(
+                "strip_planned={0}, strip_on_disk={1}, preserved_original_on_disk={2}, total_original_manifest={3}; {4}".format(
                     dmca_summary["manifest_ffrk_total"],
                     dmca_summary["materialized_ffrk_to_strip"],
                     dmca_summary["materialized_orig_preserved"],
                     dmca_summary["manifest_orig_total"],
+                    dmca_summary["closure"],
                 ),
                 dmca_errors,
             )

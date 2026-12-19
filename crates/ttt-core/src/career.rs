@@ -10,6 +10,8 @@ use thiserror::Error;
 
 use crate::bot_view::OpponentPoolPrior;
 use crate::cards::{CARD_COUNT, CardCatalog, FIRST_RARE_CARD_ID, PUPU_CARD_ID};
+use crate::chronicle::{CardChronicle, RareCardEventKind};
+use crate::exchange::ExchangeState;
 use crate::rng::Mulberry32;
 use crate::rules::{RuleError, TradeSettlement, deal_npc_hand, draw_random_owned_hand};
 use crate::state::MatchOutcome;
@@ -144,6 +146,11 @@ pub struct CareerProfile {
     pub completed_trials: BTreeSet<String>,
     /// Dynamic 8-region rules, trade economy, and Queen of Cards location.
     pub world_rules: WorldRulesState,
+    /// Permanent Garden card-exchange rewards (absent in earlier schema-v1 saves).
+    #[serde(default)]
+    pub exchange: ExchangeState,
+    #[serde(default)]
+    pub chronicle: CardChronicle,
 }
 
 impl Default for CareerProfile {
@@ -223,6 +230,8 @@ impl CareerProfile {
             cc_defeated: BTreeSet::new(),
             completed_trials: BTreeSet::new(),
             world_rules: WorldRulesState::from_catalog(world),
+            exchange: ExchangeState::default(),
+            chronicle: CardChronicle::default(),
         }
     }
 
@@ -280,6 +289,12 @@ impl CareerProfile {
 
     /// Update the player's default 5-card active hand after verifying card ownership.
     pub fn set_active_deck(&mut self, deck: [CardId; 5]) -> Result<(), CareerError> {
+        self.validate_owned_deck(deck)?;
+        self.active_deck = deck;
+        Ok(())
+    }
+
+    pub(crate) fn validate_owned_deck(&self, deck: [CardId; 5]) -> Result<(), CareerError> {
         let mut needed = [0u8; CARD_COUNT];
         for cid in deck {
             if usize::from(cid) >= CARD_COUNT {
@@ -291,7 +306,6 @@ impl CareerProfile {
                 return Err(CareerError::InsufficientCardCopies { card_id: cid });
             }
         }
-        self.active_deck = deck;
         Ok(())
     }
 
@@ -361,7 +375,7 @@ impl CareerProfile {
         let mut granted = Vec::new();
         for &cid in &trial.reward_card_ids {
             if self.rare_holders.get(&cid) == Some(&RareHolder::TrialLocked(trial.id.clone())) {
-                self.grant_card(cid);
+                self.grant_card(cid, trial.region_id, None);
                 granted.push(cid);
             }
         }
@@ -564,7 +578,7 @@ impl CareerProfile {
         for transfer in &settlement.transfers {
             if transfer.to == Owner::Player && transfer.from == Owner::Opponent {
                 cards_gained.push(transfer.card_id);
-                self.grant_card(transfer.card_id);
+                self.grant_card(transfer.card_id, active_region, Some(npc_id));
                 if npc.role_tag == NpcRoleTag::Queen && transfer.card_id >= FIRST_RARE_CARD_ID {
                     queen_rare_net_delta -= 1;
                 }
@@ -574,6 +588,7 @@ impl CareerProfile {
                     transfer.card_id,
                     npc_id,
                     npc.role_tag,
+                    active_region,
                     world,
                     &mut queen_rare_net_delta,
                     &mut queen_quest_created,
@@ -736,14 +751,41 @@ impl CareerProfile {
         }
     }
 
-    fn grant_card(&mut self, card_id: CardId) {
+    fn grant_card(&mut self, card_id: CardId, region: RegionId, npc_id: Option<&str>) {
         let idx = usize::from(card_id);
         if idx >= CARD_COUNT {
             return;
         }
+        let was_seen = self.seen_cards[idx];
         self.seen_cards[idx] = true;
         if Self::is_singleton_card(card_id) {
-            self.rare_holders.insert(card_id, RareHolder::Player);
+            let previous = self.rare_holders.insert(card_id, RareHolder::Player);
+            if previous != Some(RareHolder::Player) {
+                let recovered = was_seen
+                    || matches!(
+                        previous,
+                        Some(RareHolder::LostToNpc(_) | RareHolder::DolletArtistSon)
+                    )
+                    || self.chronicle.rare_events_for(card_id).any(|event| {
+                        matches!(
+                            event.kind,
+                            RareCardEventKind::LostToNpc | RareCardEventKind::GivenToQueen
+                        )
+                    });
+                let kind = if recovered {
+                    RareCardEventKind::Recovered
+                } else {
+                    RareCardEventKind::Acquired
+                };
+                self.chronicle
+                    .record_rare_event(
+                        card_id,
+                        kind,
+                        Some(region.as_str().to_owned()),
+                        npc_id.map(str::to_owned),
+                    )
+                    .expect("singleton card event");
+            }
             if card_id == PUPU_CARD_ID && idx < self.common_counts.len() {
                 self.common_counts[idx] = 1;
             }
@@ -760,6 +802,7 @@ impl CareerProfile {
         card_id: CardId,
         npc_id: &str,
         role_tag: NpcRoleTag,
+        region: RegionId,
         world: &WorldCatalog,
         queen_rare_net_delta: &mut i32,
         queen_quest_created: &mut Vec<(u8, CardId, String)>,
@@ -774,6 +817,22 @@ impl CareerProfile {
                 self.common_counts[idx] = self.common_counts[idx].saturating_sub(1);
             }
             return;
+        }
+
+        if self.rare_holders.get(&card_id) == Some(&RareHolder::Player) {
+            let kind = if role_tag == NpcRoleTag::Queen {
+                RareCardEventKind::GivenToQueen
+            } else {
+                RareCardEventKind::LostToNpc
+            };
+            self.chronicle
+                .record_rare_event(
+                    card_id,
+                    kind,
+                    Some(region.as_str().to_owned()),
+                    Some(npc_id.to_owned()),
+                )
+                .expect("singleton card event");
         }
 
         if card_id == PUPU_CARD_ID && idx < self.common_counts.len() {
@@ -829,7 +888,7 @@ impl CareerProfile {
             .insert(card_id, RareHolder::LostToNpc(npc_id.to_owned()));
     }
 
-    fn repair_active_deck(&mut self) {
+    pub(crate) fn repair_active_deck(&mut self) {
         let mut available = self.owned_counts_110();
         let mut needs_fill = [false; 5];
         for (slot, &cid) in self.active_deck.iter().enumerate() {

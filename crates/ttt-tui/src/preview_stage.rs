@@ -15,6 +15,7 @@
 //! * Entered as an in-app screen `Esc`/`Q` return to the Play Hub; a standalone `--preview`
 //!   launch exits the process instead.
 
+use crate::data::CORE_PORTRAITS;
 use crate::input::{
     ActiveInputDevice, ControlConfig, GamepadButtonToken, GamepadPromptStyle, InputAction,
     PromptGlyphs,
@@ -42,7 +43,7 @@ use ratatui::{
 };
 use std::path::PathBuf;
 use std::time::Duration;
-use ttt_core::{CARD_COUNT, CardCatalog, CardId, Element, I18nTable, Locale, Owner};
+use ttt_core::{CARD_COUNT, CardCatalog, CardCategory, CardId, Element, I18nTable, Locale, Owner};
 use unicode_width::{UnicodeWidthChar, UnicodeWidthStr};
 
 /// Kind of one gallery entry. Card entries carry their canonical `CardId` so every stat on
@@ -57,6 +58,9 @@ pub enum GalleryEntryKind {
     Element(Element),
     /// HD `ff8_world` map (no ranks, rendered full-width).
     WorldMap,
+    Portrait(usize),
+    FallbackCard(CardCategory),
+    OriginalWorldMap,
 }
 
 /// One entry of the 110-card pixel gallery.
@@ -80,9 +84,10 @@ impl PreviewCardEntry {
             GalleryEntryKind::Card(id) => {
                 format!("#{id:03} {}", I18nTable::canonical().card_name(id, locale))
             }
-            GalleryEntryKind::CardBack => {
-                tr4(locale, "卡背", "卡背", "Card Back", "カード裏面").to_string()
-            }
+            GalleryEntryKind::CardBack => I18nTable::canonical().ui
+                [crate::data::card_back_ui_key(&self.slug)]
+            .get(locale)
+            .to_owned(),
             GalleryEntryKind::Element(el) => format!(
                 "{} · {}",
                 tr4(locale, "元素", "元素", "Element", "属性"),
@@ -96,6 +101,28 @@ impl PreviewCardEntry {
                 "FFVIII ワールドマップ",
             )
             .to_string(),
+            GalleryEntryKind::Portrait(index) => {
+                let (_, aliases) = CORE_PORTRAITS[index];
+                let table = I18nTable::canonical();
+                aliases
+                    .first()
+                    .map_or_else(
+                        || table.card_name(109, locale),
+                        |id| table.npc_name(id, locale),
+                    )
+                    .to_owned()
+            }
+            GalleryEntryKind::FallbackCard(category) => I18nTable::canonical().ui[match category {
+                CardCategory::Monster => "category.monster",
+                CardCategory::Boss => "category.boss",
+                CardCategory::Gf => "category.gf",
+                CardCategory::Character => "category.character",
+            }]
+            .get(locale)
+            .to_owned(),
+            GalleryEntryKind::OriginalWorldMap => I18nTable::canonical().ui["gallery.world_map"]
+                .get(locale)
+                .to_owned(),
         }
     }
 
@@ -108,6 +135,14 @@ impl PreviewCardEntry {
             GalleryEntryKind::CardBack => tr4(locale, "卡背", "卡背", "BACK", "裏面").to_string(),
             GalleryEntryKind::Element(_) => tr4(locale, "元素", "元素", "ELEM", "属性").to_string(),
             GalleryEntryKind::WorldMap => tr4(locale, "地图", "地圖", "MAP", "地図").to_string(),
+            GalleryEntryKind::Portrait(_) => I18nTable::canonical().ui["portrait.badge_core_npc"]
+                .get(locale)
+                .to_owned(),
+            GalleryEntryKind::FallbackCard(_) | GalleryEntryKind::OriginalWorldMap => {
+                I18nTable::canonical().ui["gallery.fallback_tab"]
+                    .get(locale)
+                    .to_owned()
+            }
         }
     }
 }
@@ -160,6 +195,7 @@ pub struct PreviewStageApp {
     pub data_dir: Option<PathBuf>,
     pub sprites: SpriteRegistry,
     pub cards: Vec<PreviewCardEntry>,
+    equipped_card_back: String,
     pub selected_card: usize,
     /// First gallery entry currently drawn in the left viewport.
     pub scroll_offset: usize,
@@ -179,6 +215,7 @@ pub struct PreviewStageApp {
     theme_row_rects: Vec<HitRect>,
     button_rects: Vec<HitRect>,
     hero_card_rect: Option<HitRect>,
+    gallery_tab_rects: Vec<HitRect>,
 }
 
 impl PreviewStageApp {
@@ -208,6 +245,7 @@ impl PreviewStageApp {
             data_dir,
             sprites,
             cards,
+            equipped_card_back: ttt_core::DEFAULT_CARD_BACK_ID.to_string(),
             selected_card: 0,
             scroll_offset: 0,
             last_view_rows: 1,
@@ -220,12 +258,40 @@ impl PreviewStageApp {
             theme_row_rects: Vec::new(),
             button_rects: Vec::new(),
             hero_card_rect: None,
+            gallery_tab_rects: Vec::new(),
         }
     }
 
     /// Mark this gallery instance as the standalone `--preview` launch (Esc/Q exits the process).
     pub fn set_standalone(&mut self, standalone: bool) {
         self.standalone = standalone;
+    }
+
+    pub fn set_original_art_only(&mut self, original: bool) {
+        self.sprites.set_original_art_only(original);
+        self.cards = build_gallery_entries(&self.sprites);
+        let back = self.equipped_card_back.clone();
+        self.set_card_back(&back);
+        self.set_selected(self.selected_card);
+    }
+
+    fn gallery_group(&self) -> usize {
+        if self.selected_card < CARD_COUNT + 10 {
+            0
+        } else if self.selected_card < CARD_COUNT + 10 + CORE_PORTRAITS.len() {
+            1
+        } else {
+            2
+        }
+    }
+
+    fn jump_gallery_group(&mut self, group: usize) {
+        self.button_focus = false;
+        self.set_selected(match group {
+            0 => 0,
+            1 => CARD_COUNT + 10,
+            _ => CARD_COUNT + 10 + CORE_PORTRAITS.len(),
+        });
     }
 
     pub fn sync_gamepad_status(&mut self, style: GamepadPromptStyle, name: Option<String>) {
@@ -340,12 +406,15 @@ impl PreviewStageApp {
                     self.set_selected(idx);
                 }
             }
-            None => {
-                let level = if dir < 0 { 10 } else { 1 };
-                if let Some(idx) = self.level_start_index(level) {
-                    self.set_selected(idx);
-                }
-            }
+            None => match (self.gallery_group(), dir < 0) {
+                (0, true) => self.jump_to_level(10),
+                (0, false) => self.jump_gallery_group(1),
+                (1, true) => self.set_selected(CARD_COUNT),
+                (1, false) => self.jump_gallery_group(2),
+                (2, true) => self.jump_gallery_group(1),
+                (2, false) => self.jump_to_level(1),
+                _ => unreachable!("gallery group"),
+            },
         }
     }
 
@@ -493,6 +562,10 @@ impl PreviewStageApp {
                     self.show_help = false;
                     return;
                 }
+                if let Some(group) = hover_index(&self.gallery_tab_rects, pos) {
+                    self.jump_gallery_group(group);
+                    return;
+                }
                 if let Some(idx) = hover_index(&self.button_rects, pos) {
                     self.button_cursor = idx;
                     self.button_focus = true;
@@ -549,6 +622,7 @@ impl PreviewStageApp {
                     self.show_help = false;
                 }
                 InputAction::Quit => self.should_quit = true,
+                InputAction::AgreeDraw => {}
                 _ => {}
             }
             return;
@@ -578,6 +652,11 @@ impl PreviewStageApp {
                 }
             }
             InputAction::Quit => self.should_quit = true,
+            InputAction::AgreeDraw
+            | InputAction::TogglePracticePreview
+            | InputAction::TogglePracticeEval
+            | InputAction::OpenChronicle
+            | InputAction::WorkshopPlaytest => {}
             InputAction::InspectBoard => {
                 self.show_overlay = !self.show_overlay;
                 let msg = if self.show_overlay {
@@ -630,9 +709,16 @@ impl PreviewStageApp {
         }
     }
 
-    fn reload_assets(&mut self) {
+    pub fn set_card_back(&mut self, id: &str) {
+        self.equipped_card_back = id.to_string();
+        self.cards[CARD_COUNT].slug = crate::renderer::sprite_loader::card_back_slug(id).to_owned();
+    }
+
+    pub fn reload_assets(&mut self) {
         let sum = self.sprites.reload();
         self.cards = build_gallery_entries(&self.sprites);
+        let back = self.equipped_card_back.clone();
+        self.set_card_back(&back);
         if self.selected_card >= self.cards.len() {
             self.selected_card = self.cards.len().saturating_sub(1);
         }
@@ -722,6 +808,7 @@ impl PreviewStageApp {
 
         self.card_row_rects.clear();
         self.card_row_abs.clear();
+        self.gallery_tab_rects.clear();
         self.theme_row_rects.clear();
         self.button_rects.clear();
         self.hero_card_rect = None;
@@ -755,14 +842,39 @@ impl PreviewStageApp {
         }
 
         let header_h = 3u16;
+        let tabs_h = 3u16;
         let footer_h = 3u16;
-        let body_h = area.height.saturating_sub(header_h + footer_h);
+        let body_h = area.height.saturating_sub(header_h + tabs_h + footer_h);
 
         let header_rect = Rect::new(area.x, area.y, area.width, header_h);
-        let body_rect = Rect::new(area.x, area.y + header_h, area.width, body_h);
-        let footer_rect = Rect::new(area.x, area.y + header_h + body_h, area.width, footer_h);
+        let tabs_rect = Rect::new(area.x, area.y + header_h, area.width, tabs_h);
+        let body_rect = Rect::new(area.x, tabs_rect.bottom(), area.width, body_h);
+        let footer_rect = Rect::new(area.x, body_rect.bottom(), area.width, footer_h);
 
         self.render_header(frame, header_rect, &theme, &glyphs);
+        let table = I18nTable::canonical();
+        let tab_specs = [
+            ButtonSpec::new(table.ui["gallery.index"].get(self.locale), theme.accent),
+            ButtonSpec::new(
+                table.ui["gallery.portraits_tab"].get(self.locale),
+                theme.accent,
+            ),
+            ButtonSpec::new(
+                table.ui["gallery.fallback_tab"].get(self.locale),
+                theme.accent,
+            ),
+        ];
+        self.gallery_tab_rects = render_button_bar(
+            frame,
+            tabs_rect,
+            &tab_specs,
+            self.gallery_group(),
+            true,
+            ButtonOrientation::Horizontal,
+            1,
+            &theme,
+            &glyphs,
+        );
         self.render_body(frame, body_rect, &theme);
         self.render_footer(frame, footer_rect, &theme, &glyphs);
 
@@ -1115,7 +1227,10 @@ impl PreviewStageApp {
         let hint_y = inner.y + inner.height.saturating_sub(1);
 
         // ---- HD world map: full-width showcase (no ranks / no corner overlay) ----------------
-        if entry.kind == GalleryEntryKind::WorldMap {
+        if matches!(
+            entry.kind,
+            GalleryEntryKind::WorldMap | GalleryEntryKind::OriginalWorldMap
+        ) {
             let map_title = tr4(
                 locale,
                 "FFVIII 世界地图 · 高清宽幅",
@@ -1152,6 +1267,41 @@ impl PreviewStageApp {
                 graphics_mode,
                 true,
                 map_title,
+            );
+            self.render_center_hint(buf, Rect::new(inner.x, hint_y, inner.width, 1), theme);
+            return;
+        }
+
+        if matches!(entry.kind, GalleryEntryKind::Portrait(_)) {
+            let title = entry.title(locale);
+            draw_centered_text(
+                buf,
+                Rect::new(area.x + 1, area.y, area.width - 2, 1),
+                area.y,
+                &format!(
+                    "{} · {} · 24×30",
+                    I18nTable::canonical().ui["portrait.badge_core_npc"].get(locale),
+                    title
+                ),
+                Style::default().fg(theme.accent).bg(theme.board_mat),
+            );
+            let art = Rect::new(
+                inner.x,
+                inner.y,
+                inner.width,
+                inner.height.saturating_sub(1),
+            );
+            let grid =
+                entry_sprite(&self.sprites, &entry).and_then(|s| s.sprite.get_section(24, 30));
+            render_grid_with_backdrop(
+                buf,
+                art,
+                grid,
+                CardBackdrop::Solid(theme.board_mat),
+                theme,
+                graphics_mode,
+                true,
+                &title,
             );
             self.render_center_hint(buf, Rect::new(inner.x, hint_y, inner.width, 1), theme);
             return;
@@ -1206,7 +1356,13 @@ impl PreviewStageApp {
             }
             _ => None,
         };
-        let caption = entry.title(locale);
+        let caption = if entry.kind == GalleryEntryKind::CardBack
+            && self.sprites.card_back(&self.equipped_card_back).is_none()
+        {
+            format!("⚠ {}", entry.title(locale))
+        } else {
+            entry.title(locale)
+        };
 
         let can_show_hero_32x40 = inner.width >= 34 && inner.height >= 22;
         let can_show_side_board = inner.width >= 54 && inner.height >= 22;
@@ -1832,10 +1988,13 @@ fn entry_sprite<'a>(
     entry: &PreviewCardEntry,
 ) -> Option<&'a LoadedSprite> {
     match entry.kind {
-        GalleryEntryKind::Card(id) => sprites
-            .get_by_id(id)
-            .or_else(|| sprites.get_by_slug(&entry.slug)),
-        GalleryEntryKind::CardBack | GalleryEntryKind::WorldMap => sprites.get_by_slug(&entry.slug),
+        GalleryEntryKind::Card(id) => sprites.get_by_id(id),
+        GalleryEntryKind::CardBack => sprites.card_back(&entry.slug),
+        GalleryEntryKind::WorldMap => sprites.world_map(),
+        GalleryEntryKind::Portrait(_) => sprites.get_by_slug(&entry.slug),
+        GalleryEntryKind::OriginalWorldMap | GalleryEntryKind::FallbackCard(_) => {
+            sprites.original_sprite(&entry.slug)
+        }
         GalleryEntryKind::Element(el) => sprites
             .get_element_badge(el)
             .or_else(|| sprites.get_by_slug(&entry.slug)),
@@ -1954,7 +2113,7 @@ fn draw_card_frame(
 
 /// Build the canonical gallery list: `#000..=#109` → card back → 8 elemental badges → world map.
 fn build_gallery_entries(sprites: &SpriteRegistry) -> Vec<PreviewCardEntry> {
-    let mut entries = Vec::with_capacity(CARD_COUNT + 10);
+    let mut entries = Vec::with_capacity(CARD_COUNT + 10 + CORE_PORTRAITS.len() + 5);
     for id in 0..CARD_COUNT as CardId {
         let slug = sprites
             .get_by_id(id)
@@ -1982,6 +2141,30 @@ fn build_gallery_entries(sprites: &SpriteRegistry) -> Vec<PreviewCardEntry> {
     entries.push(PreviewCardEntry {
         slug: "ff8_world".to_string(),
         kind: GalleryEntryKind::WorldMap,
+    });
+    entries.extend(
+        CORE_PORTRAITS
+            .iter()
+            .enumerate()
+            .map(|(index, (slug, _))| PreviewCardEntry {
+                slug: (*slug).into(),
+                kind: GalleryEntryKind::Portrait(index),
+            }),
+    );
+    for category in [
+        CardCategory::Monster,
+        CardCategory::Boss,
+        CardCategory::Gf,
+        CardCategory::Character,
+    ] {
+        entries.push(PreviewCardEntry {
+            slug: crate::renderer::sprite_loader::fallback_slug(category).into(),
+            kind: GalleryEntryKind::FallbackCard(category),
+        });
+    }
+    entries.push(PreviewCardEntry {
+        slug: "world_map_original".into(),
+        kind: GalleryEntryKind::OriginalWorldMap,
     });
     entries
 }
@@ -2049,7 +2232,7 @@ mod tests {
     #[test]
     fn gallery_lists_canonical_cards_then_aux_assets_in_id_order() {
         let app = new_app(Locale::ZhHans);
-        assert_eq!(app.cards.len(), CARD_COUNT + 10);
+        assert_eq!(app.cards.len(), CARD_COUNT + 10 + CORE_PORTRAITS.len() + 5);
         let catalog = CardCatalog::canonical();
         let i18n = I18nTable::canonical();
 
@@ -2135,7 +2318,10 @@ mod tests {
             "viewport must scroll once the cursor leaves the first page"
         );
         assert!(app.scroll_offset <= 15);
-        assert!(text.contains("16/120"), "position counter missing:\n{text}");
+        assert!(
+            text.contains(&format!("16/{}", app.cards.len())),
+            "position counter missing:\n{text}"
+        );
 
         // Selected row must be on screen, and viewport rows must map to absolute indices.
         let sel_vis = app
@@ -2315,7 +2501,7 @@ mod tests {
 
         app.on_key(key(KeyCode::Char('r')));
         assert!(app.status_toast.is_some());
-        assert_eq!(app.cards.len(), CARD_COUNT + 10);
+        assert_eq!(app.cards.len(), CARD_COUNT + 10 + CORE_PORTRAITS.len() + 5);
         assert!(app.selected_card < app.cards.len());
 
         app.set_selected(9_999);

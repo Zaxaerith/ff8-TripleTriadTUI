@@ -133,6 +133,8 @@ pub struct I18nTable {
     pub regions: BTreeMap<String, LocalizedEntry>,
     pub sublocations: BTreeMap<String, LocalizedEntry>,
     pub npcs: BTreeMap<String, LocalizedEntry>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub npc_notes: BTreeMap<String, LocalizedEntry>,
     pub rules: BTreeMap<String, LocalizedEntry>,
     pub ui: BTreeMap<String, LocalizedEntry>,
 }
@@ -209,6 +211,7 @@ impl I18nTable {
             ("regions", &self.regions),
             ("sublocations", &self.sublocations),
             ("npcs", &self.npcs),
+            ("npc_notes", &self.npc_notes),
             ("rules", &self.rules),
             ("ui", &self.ui),
         ] {
@@ -259,6 +262,12 @@ impl I18nTable {
     #[inline]
     pub fn npc_name<'a>(&'a self, id: &'a str, locale: Locale) -> &'a str {
         self.npcs.get(id).map(|e| e.get(locale)).unwrap_or(id)
+    }
+
+    /// Lookup a localized NPC note, returning `None` if no note is available.
+    #[inline]
+    pub fn npc_note(&self, id: &str, locale: Locale) -> Option<&str> {
+        self.npc_notes.get(id).map(|entry| entry.get(locale))
     }
 
     /// Lookup localized rule or trade-rule name (never panics; falls back to `key`).
